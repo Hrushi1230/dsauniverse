@@ -1,50 +1,42 @@
-
 ## Scope
 
-Frontend/presentation only. No logic, no backend. Target ≥1024px desktop, no mobile redesign. Change only what visibly differs from the uploaded mockup.
+Frontend-only fixes to `src/routes/index.tsx` so the desktop hero and social-proof strip match the uploaded mockup pixel-for-pixel at ≥1280px viewports. No logic, no backend, no mobile changes.
+
+## Issues observed vs. the mockup
+
+1. **Hero headline overlap / oversize.** `See the algorithm think.` is set at 92px, which forces "algorithm" to wrap awkwardly and visually overlaps the visualizer card at 1280–1490px viewports. The mockup uses a smaller, tighter display size (~72px) with clean 3-line stacking and a small teal square period.
+2. **University row shows only text wordmarks.** The current row prints "MIT / STANFORD / BERKELEY / CARNEGIE MELLON / WATERLOO" in mono text. The mockup shows the actual institutional lockups (MIT seal + "Massachusetts Institute of Technology", "Stanford University", "Berkeley UNIVERSITY OF CALIFORNIA", "Carnegie Mellon University" with the shield, "UNIVERSITY OF WATERLOO" with the shield) in monochrome grayscale.
+3. **Hero column ratio** favors the right card too heavily (`1fr / 1.05fr`) which starves the headline column and contributes to the wrap/overlap. Mockup is closer to `1.05fr / 1fr` (text column slightly wider or equal).
 
 ## Fixes
 
-### 1. Social-proof university wordmarks
-File: `src/components/landing/SocialProof.tsx`
+### A. Hero (`Hero` component, ~lines 271–312)
+- Column ratio: change grid to `grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-16`.
+- Headline size: `text-[72px] leading-[0.98] tracking-[-0.025em]`, keep three explicit lines (`See the` / `algorithm` / `think.`).
+- Period square: keep teal `bg-primary`, size `h-3.5 w-3.5`, aligned to the baseline of "think".
+- Subhead: cap at `max-w-[420px]`, size unchanged.
+- Left column top padding reduced to `pt-2` so the badge aligns with the top of the visualizer card.
 
-- Replace long institution names with short wordmarks matching the mockup:
-  - `MIT`
-  - `STANFORD`
-  - `BERKELEY`
-  - `CARNEGIE MELLON`
-  - `WATERLOO`
-- Render each as a single-line JetBrains Mono uppercase label with `tracking-[0.18em] text-muted-foreground/70 text-sm whitespace-nowrap`.
-- Keep the 5-column flex row centered under the "Trusted by students at" caption; increase horizontal gap to `gap-14`.
+### B. Social-proof logos (`SocialProof` component, ~lines 315–334)
+- Replace the text wordmark array with 5 inline monochrome SVG lockups sitting on the paper background (no card, no box), rendered in `text-muted-foreground` with `opacity-70` and `h-9`:
+  - MIT: the three-bar seal + "Massachusetts Institute of Technology" stacked wordmark.
+  - Stanford: serif "Stanford" over mono "University".
+  - Berkeley: script "Berkeley" over "UNIVERSITY OF CALIFORNIA".
+  - Carnegie Mellon: shield + "Carnegie Mellon University".
+  - Waterloo: shield + "UNIVERSITY OF WATERLOO".
+- All SVGs are hand-authored (no external assets, no image files), using `currentColor` so they inherit the muted slate tone.
+- Row: `flex items-center justify-center gap-16`, caption "Trusted by students at" unchanged.
 
-### 2. Feature row vertical dividers
-File: `src/components/landing/Features.tsx`
-
-- Wrap the 3 feature columns in a `grid grid-cols-3 divide-x divide-border` container so hairline rules appear between (not around) the columns.
-- Add `px-10` inside each column so the icon/text doesn't touch the rules; first column gets `pl-0`, last gets `pr-0`.
-
-### 3. Nav logo graph edge
-File: `src/components/landing/Nav.tsx` (logo SVG)
-
-- Add a 1px teal (`stroke-primary`) line segment between the two dots of the algora glyph so it reads as a 2-node graph edge, matching the mockup.
-- Keep dot radii and overall glyph size unchanged.
-
-### 4. Hero trust row spacing
-File: `src/components/landing/Hero.tsx`
-
-- Tighten the trust row: change gap between `120k+ students`, `480 lessons`, `4.9★` from current spacing to `gap-x-5`, and reduce the teal dot separator size to `size-1`.
+### C. No other section touched
+Visualizer card, gamification, feature row, CTA band, footer are already correct against the mockup and stay unchanged.
 
 ## Verification
 
-- Restart-free: HMR picks up the changes.
-- Run a Playwright screenshot at `1440x2400` and diff visually against the two uploaded hero mockups. Iterate only if a listed item is still visibly off.
+- HMR reload.
+- Playwright screenshot at 1440×2400 desktop viewport; compare against the uploaded mockup for: (i) headline no longer overlapping the visualizer, (ii) five university lockups visible and evenly spaced with recognizable shapes.
 
 ## Not in scope
 
-- Any responsive/mobile work.
-- Content, links, or copy changes outside item 1.
-- Any changes to hero headline, visualizer card, gamification cards, CTA band, or footer.
-
-## Note to user
-
-Switch the preview device to **Desktop** (button above the preview) — at your current 833px width the hero stacks by design, which accounts for most of the "different from browser" impression.
+- Mobile / tablet layouts.
+- Any content, copy, or interaction change outside items A and B.
+- Switching to real logo image assets (kept as inline SVG lockups to stay license-safe and pixel-crisp).

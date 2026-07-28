@@ -271,20 +271,20 @@ function IconBtn({ children }: { children: React.ReactNode }) {
 function Hero() {
   return (
     <section className="mx-auto max-w-[1280px] px-8 pt-16 pb-20">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-14 items-start">
+      <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-16 items-start">
         {/* Left */}
-        <div className="pt-6">
+        <div className="pt-2">
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-primary-tint-strong bg-primary-tint px-3 py-1.5 font-mono text-[11px] tracking-wide text-primary">
             <span className="text-primary">◆</span> ALGORITHM MASTERY, GAMIFIED
           </div>
-          <h1 className="font-display text-[92px] font-semibold leading-[0.95] tracking-[-0.03em] text-foreground">
+          <h1 className="font-display text-[72px] font-semibold leading-[0.98] tracking-[-0.025em] text-foreground">
             See the
             <br />
             algorithm
             <br />
-            think<span className="ml-1 inline-block h-4 w-4 translate-y-[-6px] bg-primary" />
+            think<span className="ml-1 inline-block h-3.5 w-3.5 bg-primary align-baseline" />
           </h1>
-          <p className="mt-8 max-w-[440px] font-sans text-[17px] leading-relaxed text-muted-foreground">
+          <p className="mt-8 max-w-[420px] font-sans text-[17px] leading-relaxed text-muted-foreground">
             Master data structures and interview prep through synchronized
             visualization, code, and plain-English explanation.
           </p>
@@ -313,25 +313,94 @@ function Hero() {
 
 /* ------------------------------ Social proof ---------------------------- */
 function SocialProof() {
-  const logos = ["MIT", "STANFORD", "BERKELEY", "CARNEGIE MELLON", "WATERLOO"];
   return (
     <section className="mx-auto max-w-[1280px] px-8 py-10">
       <div className="mb-8 text-center font-sans text-sm text-muted-foreground">
         Trusted by students at
       </div>
-      <div className="flex items-center justify-center gap-14 opacity-80">
-        {logos.map((l) => (
-          <div
-            key={l}
-            className="whitespace-nowrap font-mono text-sm tracking-[0.18em] text-muted-foreground/80"
-          >
-            {l}
-          </div>
-        ))}
+      <div className="flex items-center justify-center gap-16 text-muted-foreground/80">
+        <MitLockup />
+        <StanfordLockup />
+        <BerkeleyLockup />
+        <CmuLockup />
+        <WaterlooLockup />
       </div>
     </section>
   );
 }
+
+function MitLockup() {
+  return (
+    <div className="flex items-center gap-2.5 h-10" aria-label="MIT">
+      {/* Three-bar seal */}
+      <svg viewBox="0 0 44 28" className="h-7" fill="currentColor" aria-hidden>
+        <rect x="0" y="4" width="6" height="20" />
+        <rect x="9" y="4" width="6" height="14" />
+        <rect x="18" y="4" width="6" height="20" />
+        <rect x="27" y="4" width="6" height="14" />
+        <rect x="27" y="20" width="17" height="4" />
+        <rect x="36" y="4" width="8" height="14" />
+      </svg>
+      <div className="leading-tight">
+        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">Massachusetts</div>
+        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">Institute of</div>
+        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">Technology</div>
+      </div>
+    </div>
+  );
+}
+
+function StanfordLockup() {
+  return (
+    <div className="flex flex-col items-center leading-none" aria-label="Stanford University">
+      <div className="font-serif text-[26px] font-semibold tracking-tight text-current">Stanford</div>
+      <div className="font-serif text-[15px] mt-1 tracking-wide text-current">University</div>
+    </div>
+  );
+}
+
+function BerkeleyLockup() {
+  return (
+    <div className="flex flex-col items-center leading-none" aria-label="Berkeley">
+      <div className="font-serif italic text-[30px] font-semibold tracking-tight text-current">Berkeley</div>
+      <div className="font-sans text-[9px] mt-1.5 tracking-[0.2em] text-current">UNIVERSITY OF CALIFORNIA</div>
+    </div>
+  );
+}
+
+function CmuLockup() {
+  return (
+    <div className="flex items-center gap-2 h-10" aria-label="Carnegie Mellon University">
+      {/* Simple shield */}
+      <svg viewBox="0 0 24 32" className="h-9" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+        <path d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z" fill="currentColor" fillOpacity="0.15" />
+        <line x1="12" y1="6" x2="12" y2="24" />
+        <line x1="4" y1="14" x2="20" y2="14" />
+      </svg>
+      <div className="font-serif text-[13px] font-semibold leading-tight tracking-tight text-current">
+        <div>Carnegie</div>
+        <div>Mellon</div>
+        <div>University</div>
+      </div>
+    </div>
+  );
+}
+
+function WaterlooLockup() {
+  return (
+    <div className="flex items-center gap-2 h-10" aria-label="University of Waterloo">
+      <svg viewBox="0 0 24 32" className="h-9" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+        <path d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z" />
+        <path d="M7 10 L9 20 L12 12 L15 20 L17 10" />
+      </svg>
+      <div className="leading-tight font-sans">
+        <div className="text-[9px] tracking-[0.22em] text-current">UNIVERSITY OF</div>
+        <div className="text-[18px] font-bold tracking-[0.06em] text-current">WATERLOO</div>
+      </div>
+    </div>
+  );
+}
+
 
 /* ------------------------------- Gamification --------------------------- */
 function GamificationSection() {
