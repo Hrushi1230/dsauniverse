@@ -156,81 +156,76 @@ function TreeSvg() {
 
 function VisualizerCard() {
   return (
-    <div className="rounded-2xl border border-hairline bg-white p-6 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_8px_28px_-12px_rgba(14,21,19,0.08)]">
+    <div className="rounded-2xl border border-hairline bg-white p-5 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_8px_28px_-12px_rgba(14,21,19,0.08)]">
       {/* Header */}
-      <div className="mb-3 flex items-start justify-between">
+      <div className="mb-4 flex items-start justify-between">
         <div className="font-mono text-sm text-foreground">Step 4 / 11</div>
-        <div className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
+        <div className="flex items-center gap-4 font-mono text-[11px] text-muted-foreground">
           <LegendDot color="#0e9c86" label="Current" />
           <LegendDot color="#cfeae4" label="Visited" />
           <LegendDot color="#ffffff" label="Unvisited" ring />
         </div>
       </div>
 
-      {/* Tree */}
-      <div className="mb-4">
-        <TreeSvg />
-      </div>
-
-      {/* Playback */}
-      <div className="mb-5 flex items-center gap-4">
-        <div className="flex items-center gap-1">
-          <IconBtn>
-            <Pause size={14} strokeWidth={2} />
-          </IconBtn>
-          <IconBtn>
-            <Play size={14} strokeWidth={2} />
-          </IconBtn>
-          <IconBtn>
-            <SkipForward size={14} strokeWidth={2} />
-          </IconBtn>
-        </div>
-        <div className="flex flex-1 items-center gap-3">
-          <span className="font-mono text-xs text-muted-foreground">Speed</span>
-          <div className="relative flex-1">
-            <div className="h-[3px] w-full rounded-full bg-secondary" />
-            <div className="absolute left-0 top-0 h-[3px] w-[70%] rounded-full bg-primary" />
-            <div className="absolute left-[calc(70%-6px)] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-primary bg-white" />
+      {/* Two-panel body: left = editor, right = graph */}
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-4">
+        {/* LEFT: Code editor */}
+        <div className="overflow-hidden rounded-xl border border-hairline">
+          <div className="flex items-center justify-between border-b border-hairline bg-[#fafcfb] px-3 py-1.5">
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">bfs.py</span>
+            <button className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+              Python <ChevronDown size={12} />
+            </button>
           </div>
-          <span className="font-mono text-xs text-foreground">1.0x</span>
-        </div>
-      </div>
-
-      {/* Code editor */}
-      <div className="mb-4 overflow-hidden rounded-xl border border-hairline">
-        <div className="flex items-center justify-end border-b border-hairline bg-[#fafcfb] px-3 py-1.5">
-          <button className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
-            Python <ChevronDown size={12} />
-          </button>
-        </div>
-        <div className="bg-white font-mono text-[12.5px] leading-[1.75]">
-          {[
-            { n: 1, t: <><Kw>from</Kw> collections <Kw>import</Kw> deque</> },
-            { n: 2, t: <>&nbsp;</> },
-            { n: 3, t: <><Kw>def</Kw> <Fn>bfs</Fn>(root):</> },
-            { n: 4, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>if</Kw> <Kw>not</Kw> root: <Kw>return</Kw> []</> },
-            { n: 5, t: <>&nbsp;&nbsp;&nbsp;&nbsp;q, order = deque([root]), []</> },
-            { n: 6, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>while</Kw> q:</> },
-            { n: 7, hl: true, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = q.popleft()</> },
-            { n: 8, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;order.append(node.val)</> },
-            { n: 9, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;q.extend([node.left, node.right])</> },
-            { n: 10, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>return</Kw> order</> },
-          ].map((row) => (
-            <div
-              key={row.n}
-              className={`flex ${row.hl ? "bg-primary-tint" : ""}`}
-            >
-              <div className="w-10 shrink-0 select-none border-r border-hairline px-2 text-right text-muted-foreground/70">
-                {row.n}
+          <div className="bg-white font-mono text-[12px] leading-[1.7]">
+            {[
+              { n: 1, t: <><Kw>from</Kw> collections <Kw>import</Kw> deque</> },
+              { n: 2, t: <>&nbsp;</> },
+              { n: 3, t: <><Kw>def</Kw> <Fn>bfs</Fn>(root):</> },
+              { n: 4, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>if</Kw> <Kw>not</Kw> root: <Kw>return</Kw> []</> },
+              { n: 5, t: <>&nbsp;&nbsp;&nbsp;&nbsp;q, order = deque([root]), []</> },
+              { n: 6, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>while</Kw> q:</> },
+              { n: 7, hl: true, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = q.popleft()</> },
+              { n: 8, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;order.append(node.val)</> },
+              { n: 9, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;q.extend([node.left, node.right])</> },
+              { n: 10, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>return</Kw> order</> },
+            ].map((row) => (
+              <div key={row.n} className={`flex ${row.hl ? "bg-primary-tint" : ""}`}>
+                <div className="w-9 shrink-0 select-none border-r border-hairline px-2 text-right text-muted-foreground/70">
+                  {row.n}
+                </div>
+                <div className="px-3 text-foreground">{row.t}</div>
               </div>
-              <div className="px-3 text-foreground">{row.t}</div>
+            ))}
+          </div>
+        </div>
+
+        {/* RIGHT: Tree + playback */}
+        <div className="flex flex-col">
+          <div className="flex-1 rounded-xl border border-hairline bg-[#fbfdfc] p-3">
+            <TreeSvg />
+          </div>
+          <div className="mt-3 flex items-center gap-3">
+            <div className="flex items-center gap-1">
+              <IconBtn><Pause size={13} strokeWidth={2} /></IconBtn>
+              <IconBtn><Play size={13} strokeWidth={2} /></IconBtn>
+              <IconBtn><SkipForward size={13} strokeWidth={2} /></IconBtn>
             </div>
-          ))}
+            <div className="flex flex-1 items-center gap-2">
+              <span className="font-mono text-[11px] text-muted-foreground">Speed</span>
+              <div className="relative flex-1">
+                <div className="h-[3px] w-full rounded-full bg-secondary" />
+                <div className="absolute left-0 top-0 h-[3px] w-[70%] rounded-full bg-primary" />
+                <div className="absolute left-[calc(70%-6px)] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-primary bg-white" />
+              </div>
+              <span className="font-mono text-[11px] text-foreground">1.0x</span>
+            </div>
+          </div>
         </div>
       </div>
 
-      {/* Explanation */}
-      <div className="rounded-xl border border-primary-tint-strong bg-primary-tint/50 p-4">
+      {/* Explanation full width */}
+      <div className="mt-4 rounded-xl border border-primary-tint-strong bg-primary-tint/50 p-4">
         <div className="mb-1 font-sans text-sm font-semibold text-primary">Explanation</div>
         <p className="font-sans text-[13.5px] leading-relaxed text-foreground/80">
           We dequeue the front node (1) from the queue and visit it.
@@ -241,6 +236,7 @@ function VisualizerCard() {
     </div>
   );
 }
+
 
 function Kw({ children }: { children: React.ReactNode }) {
   return <span className="text-[#7a3fbf]">{children}</span>;
@@ -270,33 +266,33 @@ function IconBtn({ children }: { children: React.ReactNode }) {
 /* --------------------------------- Hero --------------------------------- */
 function Hero() {
   return (
-    <section className="mx-auto max-w-[1280px] px-8 pt-16 pb-20">
-      <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-16 items-start">
+    <section className="mx-auto max-w-[1320px] px-8 pt-16 pb-20">
+      <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-12 items-start">
         {/* Left */}
         <div className="pt-2">
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-primary-tint-strong bg-primary-tint px-3 py-1.5 font-mono text-[11px] tracking-wide text-primary">
             <span className="text-primary">◆</span> ALGORITHM MASTERY, GAMIFIED
           </div>
-          <h1 className="font-display text-[72px] font-semibold leading-[0.98] tracking-[-0.025em] text-foreground">
+          <h1 className="font-display text-[60px] font-semibold leading-[1.0] tracking-[-0.025em] text-foreground">
             See the
             <br />
             algorithm
             <br />
-            think<span className="ml-1 inline-block h-3.5 w-3.5 bg-primary align-baseline" />
+            think<span className="ml-1 inline-block h-3 w-3 bg-primary align-baseline" />
           </h1>
-          <p className="mt-8 max-w-[420px] font-sans text-[17px] leading-relaxed text-muted-foreground">
+          <p className="mt-7 max-w-[380px] font-sans text-[16px] leading-relaxed text-muted-foreground">
             Master data structures and interview prep through synchronized
             visualization, code, and plain-English explanation.
           </p>
-          <div className="mt-10 flex items-center gap-3">
-            <button className="rounded-lg bg-primary px-5 py-3 text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button className="rounded-lg bg-primary px-5 py-3 text-[14px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
               Start free — no card
             </button>
-            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-3 text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
+            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-3 text-[14px] font-medium text-foreground hover:bg-secondary transition-colors">
               <Play size={14} fill="currentColor" /> Watch a traversal
             </button>
           </div>
-          <div className="mt-8 flex items-center gap-x-5 font-mono text-[13px] text-muted-foreground">
+          <div className="mt-8 flex items-center gap-x-4 font-mono text-[12px] text-muted-foreground">
             <span>120k+ students</span>
             <span className="size-1 rounded-full bg-primary/70" />
             <span>480 lessons</span>
@@ -310,6 +306,7 @@ function Hero() {
     </section>
   );
 }
+
 
 /* ------------------------------ Social proof ---------------------------- */
 function SocialProof() {
