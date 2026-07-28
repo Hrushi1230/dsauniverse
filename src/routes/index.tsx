@@ -441,15 +441,10 @@ function MasteryMap() {
               strokeLinejoin="round"
             />
           ) : (
-            <text
-              x={n.x}
-              y={n.y + 4}
-              textAnchor="middle"
-              fontSize="11"
-              fill="#a0aba7"
-            >
-              🔒
-            </text>
+            <g transform={`translate(${n.x - 4}, ${n.y - 4})`} stroke="#a0aba7" strokeWidth="1" fill="none">
+              <rect x="0" y="3" width="8" height="6" rx="1" fill="#a0aba7" />
+              <path d="M1.5 3 V1.5 A2.5 2.5 0 0 1 6.5 1.5 V3" />
+            </g>
           )}
         </g>
       ))}
