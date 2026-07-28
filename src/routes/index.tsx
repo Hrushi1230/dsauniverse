@@ -296,8 +296,12 @@ function Hero() {
               <Play size={14} fill="currentColor" /> Watch a traversal
             </button>
           </div>
-          <div className="mt-8 font-mono text-[13px] text-muted-foreground">
-            120k+ students &nbsp;·&nbsp; 480 lessons &nbsp;·&nbsp; 4.9★
+          <div className="mt-8 flex items-center gap-x-5 font-mono text-[13px] text-muted-foreground">
+            <span>120k+ students</span>
+            <span className="size-1 rounded-full bg-primary/70" />
+            <span>480 lessons</span>
+            <span className="size-1 rounded-full bg-primary/70" />
+            <span>4.9★</span>
           </div>
         </div>
         {/* Right */}
@@ -309,24 +313,17 @@ function Hero() {
 
 /* ------------------------------ Social proof ---------------------------- */
 function SocialProof() {
-  const logos = [
-    "Massachusetts Institute of Technology",
-    "Stanford University",
-    "Berkeley",
-    "Carnegie Mellon University",
-    "University of Waterloo",
-  ];
+  const logos = ["MIT", "STANFORD", "BERKELEY", "CARNEGIE MELLON", "WATERLOO"];
   return (
-    <section className="mx-auto max-w-[1280px] px-8 py-8">
+    <section className="mx-auto max-w-[1280px] px-8 py-10">
       <div className="mb-8 text-center font-sans text-sm text-muted-foreground">
         Trusted by students at
       </div>
-      <div className="flex items-center justify-between gap-8 opacity-70 grayscale">
+      <div className="flex items-center justify-center gap-14 opacity-80">
         {logos.map((l) => (
           <div
             key={l}
-            className="font-display text-[15px] font-semibold uppercase tracking-wide text-foreground/70 text-center leading-tight"
-            style={{ maxWidth: 180 }}
+            className="whitespace-nowrap font-mono text-sm tracking-[0.18em] text-muted-foreground/80"
           >
             {l}
           </div>
