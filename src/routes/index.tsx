@@ -266,33 +266,33 @@ function IconBtn({ children }: { children: React.ReactNode }) {
 /* --------------------------------- Hero --------------------------------- */
 function Hero() {
   return (
-    <section className="mx-auto max-w-[1280px] px-8 pt-16 pb-20">
-      <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-16 items-start">
+    <section className="mx-auto max-w-[1320px] px-8 pt-16 pb-20">
+      <div className="grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.35fr)] gap-12 items-start">
         {/* Left */}
         <div className="pt-2">
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-primary-tint-strong bg-primary-tint px-3 py-1.5 font-mono text-[11px] tracking-wide text-primary">
             <span className="text-primary">◆</span> ALGORITHM MASTERY, GAMIFIED
           </div>
-          <h1 className="font-display text-[72px] font-semibold leading-[0.98] tracking-[-0.025em] text-foreground">
+          <h1 className="font-display text-[60px] font-semibold leading-[1.0] tracking-[-0.025em] text-foreground">
             See the
             <br />
             algorithm
             <br />
-            think<span className="ml-1 inline-block h-3.5 w-3.5 bg-primary align-baseline" />
+            think<span className="ml-1 inline-block h-3 w-3 bg-primary align-baseline" />
           </h1>
-          <p className="mt-8 max-w-[420px] font-sans text-[17px] leading-relaxed text-muted-foreground">
+          <p className="mt-7 max-w-[380px] font-sans text-[16px] leading-relaxed text-muted-foreground">
             Master data structures and interview prep through synchronized
             visualization, code, and plain-English explanation.
           </p>
-          <div className="mt-10 flex items-center gap-3">
-            <button className="rounded-lg bg-primary px-5 py-3 text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <button className="rounded-lg bg-primary px-5 py-3 text-[14px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
               Start free — no card
             </button>
-            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-3 text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
+            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-3 text-[14px] font-medium text-foreground hover:bg-secondary transition-colors">
               <Play size={14} fill="currentColor" /> Watch a traversal
             </button>
           </div>
-          <div className="mt-8 flex items-center gap-x-5 font-mono text-[13px] text-muted-foreground">
+          <div className="mt-8 flex items-center gap-x-4 font-mono text-[12px] text-muted-foreground">
             <span>120k+ students</span>
             <span className="size-1 rounded-full bg-primary/70" />
             <span>480 lessons</span>
@@ -306,6 +306,7 @@ function Hero() {
     </section>
   );
 }
+
 
 /* ------------------------------ Social proof ---------------------------- */
 function SocialProof() {
