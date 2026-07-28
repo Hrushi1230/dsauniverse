@@ -1,24 +1,682 @@
 import { createFileRoute } from "@tanstack/react-router";
+import {
+  Play,
+  Pause,
+  SkipForward,
+  Lock,
+  Check,
+  Flame,
+  Code2,
+  SlidersHorizontal,
+  CalendarCheck,
+  ArrowRight,
+  ChevronDown,
+} from "lucide-react";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
-  component: Index,
+  component: AlgoraLanding,
+  head: () => ({
+    meta: [
+      { title: "Algora — See the algorithm think." },
+      {
+        name: "description",
+        content:
+          "Master data structures and interview prep through synchronized visualization, code, and plain-English explanation.",
+      },
+      { property: "og:title", content: "Algora — See the algorithm think." },
+      {
+        property: "og:description",
+        content:
+          "Gamified algorithm mastery through synchronized visualization, code, and plain-English explanation.",
+      },
+      { property: "og:type", content: "website" },
+    ],
+  }),
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
-function Index() {
+/* ------------------------------ Brand glyph ------------------------------ */
+function AlgoraGlyph({ size = 22 }: { size?: number }) {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
+      <line x1="8" y1="22" x2="24" y2="10" stroke="#0e9c86" strokeWidth="1.75" />
+      <circle cx="8" cy="22" r="4" fill="#ffffff" stroke="#0e9c86" strokeWidth="1.75" />
+      <circle cx="24" cy="10" r="4" fill="#0e9c86" stroke="#0e9c86" strokeWidth="1.75" />
+    </svg>
+  );
+}
+
+function Wordmark() {
+  return (
+    <div className="flex items-center gap-2">
+      <AlgoraGlyph />
+      <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
+        algora
+      </span>
+    </div>
+  );
+}
+
+/* --------------------------------- Nav ---------------------------------- */
+function Nav() {
+  const links = ["Learn", "Visualizer", "Paths", "Compete", "Pricing"];
+  return (
+    <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
+      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
+        <Wordmark />
+        <nav className="flex items-center gap-1 font-sans text-[15px] text-foreground">
+          {links.map((l, i) => (
+            <div key={l} className="flex items-center">
+              <a href="#" className="px-3 py-2 hover:text-primary transition-colors">
+                {l}
+              </a>
+              {i < links.length - 1 && (
+                <span className="text-primary text-xs select-none">•</span>
+              )}
+            </div>
+          ))}
+        </nav>
+        <div className="flex items-center gap-2">
+          <button className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors">
+            Log in
+          </button>
+          <button className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+            Start free
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+}
+
+/* --------------------------- Visualizer card ----------------------------- */
+function TreeSvg() {
+  // 1 root, children 2 & 3; 2's children: 4,5; 3's children: 6,7; 4's child: 8
+  const nodes: Record<number, { x: number; y: number; state: "current" | "visited" | "unvisited" }> = {
+    1: { x: 300, y: 40, state: "current" },
+    2: { x: 180, y: 110, state: "visited" },
+    3: { x: 420, y: 110, state: "unvisited" },
+    4: { x: 110, y: 180, state: "visited" },
+    5: { x: 250, y: 180, state: "unvisited" },
+    6: { x: 360, y: 180, state: "unvisited" },
+    7: { x: 490, y: 180, state: "unvisited" },
+    8: { x: 60, y: 250, state: "unvisited" },
+  };
+  const edges: [number, number][] = [
+    [1, 2],
+    [1, 3],
+    [2, 4],
+    [2, 5],
+    [3, 6],
+    [3, 7],
+    [4, 8],
+  ];
+  const fill = (s: string) =>
+    s === "current" ? "#0e9c86" : s === "visited" ? "#cfeae4" : "#ffffff";
+  const stroke = (s: string) => (s === "unvisited" ? "#c8d1cd" : "#0e9c86");
+  const textColor = (s: string) => (s === "current" ? "#ffffff" : "#0e1513");
+  return (
+    <svg viewBox="0 0 560 290" className="w-full">
+      {edges.map(([a, b]) => (
+        <line
+          key={`${a}-${b}`}
+          x1={nodes[a].x}
+          y1={nodes[a].y}
+          x2={nodes[b].x}
+          y2={nodes[b].y}
+          stroke="#c8d1cd"
+          strokeWidth="1.25"
+        />
+      ))}
+      {Object.entries(nodes).map(([id, n]) => (
+        <g key={id}>
+          <circle
+            cx={n.x}
+            cy={n.y}
+            r={20}
+            fill={fill(n.state)}
+            stroke={stroke(n.state)}
+            strokeWidth="1.75"
+          />
+          <text
+            x={n.x}
+            y={n.y + 5}
+            textAnchor="middle"
+            fill={textColor(n.state)}
+            fontSize="14"
+            fontFamily="JetBrains Mono, monospace"
+            fontWeight="500"
+          >
+            {id}
+          </text>
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function VisualizerCard() {
+  return (
+    <div className="rounded-2xl border border-hairline bg-white p-6 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_8px_28px_-12px_rgba(14,21,19,0.08)]">
+      {/* Header */}
+      <div className="mb-3 flex items-start justify-between">
+        <div className="font-mono text-sm text-foreground">Step 4 / 11</div>
+        <div className="space-y-1.5 font-mono text-[11px] text-muted-foreground">
+          <LegendDot color="#0e9c86" label="Current" />
+          <LegendDot color="#cfeae4" label="Visited" />
+          <LegendDot color="#ffffff" label="Unvisited" ring />
+        </div>
+      </div>
+
+      {/* Tree */}
+      <div className="mb-4">
+        <TreeSvg />
+      </div>
+
+      {/* Playback */}
+      <div className="mb-5 flex items-center gap-4">
+        <div className="flex items-center gap-1">
+          <IconBtn>
+            <Pause size={14} strokeWidth={2} />
+          </IconBtn>
+          <IconBtn>
+            <Play size={14} strokeWidth={2} />
+          </IconBtn>
+          <IconBtn>
+            <SkipForward size={14} strokeWidth={2} />
+          </IconBtn>
+        </div>
+        <div className="flex flex-1 items-center gap-3">
+          <span className="font-mono text-xs text-muted-foreground">Speed</span>
+          <div className="relative flex-1">
+            <div className="h-[3px] w-full rounded-full bg-secondary" />
+            <div className="absolute left-0 top-0 h-[3px] w-[70%] rounded-full bg-primary" />
+            <div className="absolute left-[calc(70%-6px)] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-primary bg-white" />
+          </div>
+          <span className="font-mono text-xs text-foreground">1.0x</span>
+        </div>
+      </div>
+
+      {/* Code editor */}
+      <div className="mb-4 overflow-hidden rounded-xl border border-hairline">
+        <div className="flex items-center justify-end border-b border-hairline bg-[#fafcfb] px-3 py-1.5">
+          <button className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
+            Python <ChevronDown size={12} />
+          </button>
+        </div>
+        <div className="bg-white font-mono text-[12.5px] leading-[1.75]">
+          {[
+            { n: 1, t: <><Kw>from</Kw> collections <Kw>import</Kw> deque</> },
+            { n: 2, t: <>&nbsp;</> },
+            { n: 3, t: <><Kw>def</Kw> <Fn>bfs</Fn>(root):</> },
+            { n: 4, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>if</Kw> <Kw>not</Kw> root: <Kw>return</Kw> []</> },
+            { n: 5, t: <>&nbsp;&nbsp;&nbsp;&nbsp;q, order = deque([root]), []</> },
+            { n: 6, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>while</Kw> q:</> },
+            { n: 7, hl: true, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = q.popleft()</> },
+            { n: 8, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;order.append(node.val)</> },
+            { n: 9, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;q.extend([node.left, node.right])</> },
+            { n: 10, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>return</Kw> order</> },
+          ].map((row) => (
+            <div
+              key={row.n}
+              className={`flex ${row.hl ? "bg-primary-tint" : ""}`}
+            >
+              <div className="w-10 shrink-0 select-none border-r border-hairline px-2 text-right text-muted-foreground/70">
+                {row.n}
+              </div>
+              <div className="px-3 text-foreground">{row.t}</div>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Explanation */}
+      <div className="rounded-xl border border-primary-tint-strong bg-primary-tint/50 p-4">
+        <div className="mb-1 font-sans text-sm font-semibold text-primary">Explanation</div>
+        <p className="font-sans text-[13.5px] leading-relaxed text-foreground/80">
+          We dequeue the front node (1) from the queue and visit it.
+          Then we enqueue its children (2, 3) to explore them next.
+          This is Breadth-First Search (BFS).
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function Kw({ children }: { children: React.ReactNode }) {
+  return <span className="text-[#7a3fbf]">{children}</span>;
+}
+function Fn({ children }: { children: React.ReactNode }) {
+  return <span className="text-[#0e6b9c]">{children}</span>;
+}
+function LegendDot({ color, label, ring }: { color: string; label: string; ring?: boolean }) {
+  return (
+    <div className="flex items-center gap-2">
+      <span className="font-mono">{label}</span>
+      <span
+        className="h-2.5 w-2.5 rounded-full"
+        style={{ background: color, boxShadow: ring ? "inset 0 0 0 1px #c8d1cd" : undefined }}
       />
+    </div>
+  );
+}
+function IconBtn({ children }: { children: React.ReactNode }) {
+  return (
+    <button className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-white text-foreground hover:bg-secondary">
+      {children}
+    </button>
+  );
+}
+
+/* --------------------------------- Hero --------------------------------- */
+function Hero() {
+  return (
+    <section className="mx-auto max-w-[1280px] px-8 pt-16 pb-20">
+      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-14 items-start">
+        {/* Left */}
+        <div className="pt-6">
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-primary-tint-strong bg-primary-tint px-3 py-1.5 font-mono text-[11px] tracking-wide text-primary">
+            <span className="text-primary">◆</span> ALGORITHM MASTERY, GAMIFIED
+          </div>
+          <h1 className="font-display text-[92px] font-semibold leading-[0.95] tracking-[-0.03em] text-foreground">
+            See the
+            <br />
+            algorithm
+            <br />
+            think<span className="ml-1 inline-block h-4 w-4 translate-y-[-6px] bg-primary" />
+          </h1>
+          <p className="mt-8 max-w-[440px] font-sans text-[17px] leading-relaxed text-muted-foreground">
+            Master data structures and interview prep through synchronized
+            visualization, code, and plain-English explanation.
+          </p>
+          <div className="mt-10 flex items-center gap-3">
+            <button className="rounded-lg bg-primary px-5 py-3 text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+              Start free — no card
+            </button>
+            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-3 text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
+              <Play size={14} fill="currentColor" /> Watch a traversal
+            </button>
+          </div>
+          <div className="mt-8 font-mono text-[13px] text-muted-foreground">
+            120k+ students &nbsp;·&nbsp; 480 lessons &nbsp;·&nbsp; 4.9★
+          </div>
+        </div>
+        {/* Right */}
+        <VisualizerCard />
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------ Social proof ---------------------------- */
+function SocialProof() {
+  const logos = [
+    "Massachusetts Institute of Technology",
+    "Stanford University",
+    "Berkeley",
+    "Carnegie Mellon University",
+    "University of Waterloo",
+  ];
+  return (
+    <section className="mx-auto max-w-[1280px] px-8 py-8">
+      <div className="mb-8 text-center font-sans text-sm text-muted-foreground">
+        Trusted by students at
+      </div>
+      <div className="flex items-center justify-between gap-8 opacity-70 grayscale">
+        {logos.map((l) => (
+          <div
+            key={l}
+            className="font-display text-[15px] font-semibold uppercase tracking-wide text-foreground/70 text-center leading-tight"
+            style={{ maxWidth: 180 }}
+          >
+            {l}
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------- Gamification --------------------------- */
+function GamificationSection() {
+  return (
+    <section className="mx-auto max-w-[1280px] px-8 py-20">
+      <h2 className="mb-14 text-center font-display text-[44px] font-semibold tracking-[-0.02em] text-foreground">
+        Progress you can feel
+      </h2>
+      <div className="grid grid-cols-4 gap-5">
+        <GameCard title="Mastery Map" sub="Build skills. Unlock nodes." link="View all skills">
+          <MasteryMap />
+        </GameCard>
+        <GameCard title="XP & Levels" sub="Every step earns XP." link="See rewards">
+          <XpRing />
+        </GameCard>
+        <GameCard title="Streak" sub="Consistency compounds." link="View calendar">
+          <StreakBlock />
+        </GameCard>
+        <GameCard title="Leagues" sub="Compete. Climb. Win." link="View leaderboard">
+          <Leaderboard />
+        </GameCard>
+      </div>
+    </section>
+  );
+}
+
+function GameCard({
+  title,
+  sub,
+  link,
+  children,
+}: {
+  title: string;
+  sub: string;
+  link: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div className="flex flex-col rounded-2xl border border-hairline bg-white p-6">
+      <div className="text-center">
+        <div className="font-display text-lg font-semibold text-foreground">{title}</div>
+        <div className="mt-1 font-mono text-[11px] text-muted-foreground">{sub}</div>
+      </div>
+      <div className="flex-1 py-5">{children}</div>
+      <a
+        href="#"
+        className="mt-auto flex items-center justify-center gap-1 font-mono text-[13px] text-primary hover:text-primary-glow"
+      >
+        {link} <ArrowRight size={12} />
+      </a>
+    </div>
+  );
+}
+
+function MasteryMap() {
+  const nodes = [
+    { x: 100, y: 20, unlocked: true },
+    { x: 55, y: 75, unlocked: true },
+    { x: 145, y: 75, unlocked: true },
+    { x: 175, y: 75, unlocked: false },
+    { x: 30, y: 135, unlocked: false },
+    { x: 80, y: 135, unlocked: false },
+    { x: 130, y: 135, unlocked: false },
+  ];
+  const edges: [number, number][] = [
+    [0, 1],
+    [0, 2],
+    [0, 3],
+    [1, 4],
+    [1, 5],
+    [2, 6],
+  ];
+  return (
+    <svg viewBox="0 0 200 170" className="mx-auto w-full max-w-[220px]">
+      {edges.map(([a, b], i) => (
+        <line
+          key={i}
+          x1={nodes[a].x}
+          y1={nodes[a].y}
+          x2={nodes[b].x}
+          y2={nodes[b].y}
+          stroke="#d5dcd9"
+          strokeWidth="1"
+          strokeDasharray={!nodes[b].unlocked ? "3 3" : ""}
+        />
+      ))}
+      {nodes.map((n, i) => (
+        <g key={i}>
+          <circle
+            cx={n.x}
+            cy={n.y}
+            r={14}
+            fill={n.unlocked ? "#0e9c86" : "#f0f3f2"}
+            stroke={n.unlocked ? "#0e9c86" : "#d5dcd9"}
+            strokeWidth="1.25"
+          />
+          {n.unlocked ? (
+            <path
+              d={`M${n.x - 5},${n.y} L${n.x - 1},${n.y + 4} L${n.x + 5},${n.y - 3}`}
+              stroke="#fff"
+              strokeWidth="1.75"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : (
+            <g transform={`translate(${n.x - 4}, ${n.y - 4})`} stroke="#a0aba7" strokeWidth="1" fill="none">
+              <rect x="0" y="3" width="8" height="6" rx="1" fill="#a0aba7" />
+              <path d="M1.5 3 V1.5 A2.5 2.5 0 0 1 6.5 1.5 V3" />
+            </g>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+function XpRing() {
+  const pct = 2150 / 2400;
+  const r = 52;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="flex flex-col items-center">
+      <div className="relative">
+        <svg width="140" height="140" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r={r} fill="none" stroke="#eef2f0" strokeWidth="8" />
+          <circle
+            cx="70"
+            cy="70"
+            r={r}
+            fill="none"
+            stroke="#0e9c86"
+            strokeWidth="8"
+            strokeLinecap="round"
+            strokeDasharray={c}
+            strokeDashoffset={c * (1 - pct)}
+            transform="rotate(-90 70 70)"
+          />
+        </svg>
+        <div className="absolute inset-0 flex flex-col items-center justify-center">
+          <div className="font-display text-2xl font-semibold text-foreground">Lvl 12</div>
+          <div className="font-mono text-[10px] text-muted-foreground">2,150 / 2,400 XP</div>
+        </div>
+      </div>
+      <div className="mt-2 rounded-full bg-primary-tint px-2.5 py-0.5 font-mono text-[11px] text-primary">
+        +40 XP
+      </div>
+    </div>
+  );
+}
+
+function StreakBlock() {
+  const days = ["M", "T", "W", "T", "F", "S", "S"];
+  return (
+    <div className="flex flex-col items-center">
+      <Flame size={44} className="text-primary" strokeWidth={1.75} fill="#e6f5f2" />
+      <div className="mt-2 font-display text-xl font-semibold text-foreground">23-day streak</div>
+      <div className="mt-4 grid grid-cols-7 gap-2">
+        {days.map((d, i) => (
+          <div key={i} className="flex flex-col items-center gap-1">
+            <span className="font-mono text-[10px] text-muted-foreground">{d}</span>
+            <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary">
+              <Check size={9} className="text-white" strokeWidth={3} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function Leaderboard() {
+  const rows = [
+    { rank: 1, initial: "A", name: "Arjun", xp: "3,250" },
+    { rank: 2, initial: "M", name: "Mei", xp: "3,120" },
+    { rank: 3, initial: "J", name: "Jordan", xp: "2,980" },
+  ];
+  return (
+    <div className="space-y-1.5 text-[12.5px]">
+      {rows.map((r) => (
+        <div key={r.rank} className="flex items-center gap-2 px-1.5 py-1">
+          <span className="w-4 font-mono text-muted-foreground">{r.rank}</span>
+          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary-tint font-mono text-[10px] text-primary">
+            {r.initial}
+          </span>
+          <span className="flex-1 font-sans text-foreground">{r.name}</span>
+          <span className="font-mono text-foreground">{r.xp} XP</span>
+        </div>
+      ))}
+      <div className="flex items-center gap-2 rounded-lg bg-primary-tint px-1.5 py-1.5">
+        <span className="w-4 font-mono text-primary">12</span>
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary font-mono text-[10px] text-white">
+          Y
+        </span>
+        <span className="flex-1 font-sans font-medium text-foreground">You</span>
+        <span className="font-mono text-foreground">2,150 XP</span>
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------- Features ------------------------------- */
+function Features() {
+  const feats = [
+    {
+      icon: <Code2 size={22} className="text-primary" strokeWidth={1.75} />,
+      title: "Synced code + visuals",
+      body: "See every line of code reflected in the visualization in real time.",
+    },
+    {
+      icon: <SlidersHorizontal size={22} className="text-primary" strokeWidth={1.75} />,
+      title: "Step-through debugger",
+      body: "Control execution step-by-step and inspect state as you go.",
+    },
+    {
+      icon: <CalendarCheck size={22} className="text-primary" strokeWidth={1.75} />,
+      title: "Spaced-repetition review",
+      body: "Reinforce what you learn with smart reviews that last.",
+    },
+  ];
+  return (
+    <section className="mx-auto max-w-[1280px] px-8 py-14">
+      <div className="grid grid-cols-3 divide-x divide-hairline">
+        {feats.map((f, i) => (
+          <div key={i} className="px-8 first:pl-0 last:pr-0">
+            {f.icon}
+            <div className="mt-4 font-display text-[17px] font-semibold text-foreground">
+              {f.title}
+            </div>
+            <p className="mt-2 font-sans text-sm leading-relaxed text-muted-foreground">
+              {f.body}
+            </p>
+            <a
+              href="#"
+              className="mt-4 inline-flex items-center gap-1 font-mono text-[13px] text-primary hover:text-primary-glow"
+            >
+              Learn more <ArrowRight size={12} />
+            </a>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------- CTA band ------------------------------- */
+function CtaBand() {
+  return (
+    <section className="mx-auto max-w-[1280px] px-8 py-10">
+      <div className="relative flex items-center justify-between rounded-2xl border border-primary-tint-strong bg-primary-tint px-14 py-10">
+        {/* left illustration */}
+        <div className="rounded-lg border border-primary-tint-strong bg-white p-3">
+          <div className="mb-1.5 flex gap-1">
+            <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />
+            <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />
+            <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />
+          </div>
+          <div className="flex items-center gap-2">
+            <Play size={20} className="text-primary" fill="#0e9c86" />
+            <AlgoraGlyph size={28} />
+          </div>
+        </div>
+
+        {/* Center */}
+        <div className="flex flex-1 flex-col items-center">
+          <h3 className="font-display text-[28px] font-semibold text-foreground">
+            Start your first traversal today
+          </h3>
+          <button className="mt-5 rounded-lg bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+            Create free account
+          </button>
+          <p className="mt-3 font-mono text-[12px] text-muted-foreground">
+            No credit card. Reduced-motion friendly.
+          </p>
+        </div>
+
+        {/* Right flag */}
+        <svg width="80" height="80" viewBox="0 0 80 80" className="text-primary">
+          <circle
+            cx="40"
+            cy="40"
+            r="34"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.25"
+            strokeDasharray="3 4"
+          />
+          <line x1="40" y1="18" x2="40" y2="58" stroke="currentColor" strokeWidth="1.5" />
+          <path d="M40 22 L58 28 L40 34 Z" fill="currentColor" />
+        </svg>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------- Footer -------------------------------- */
+function Footer() {
+  const cols = [
+    { h: "PRODUCT", links: ["Visualizer", "Paths", "Compete", "Pricing", "Changelog"] },
+    { h: "LEARN", links: ["Data Structures", "Algorithms", "Interview Prep", "Study Plans", "Glossary"] },
+    { h: "COMPANY", links: ["About", "Blog", "Careers", "Contact"] },
+    { h: "LEGAL", links: ["Terms", "Privacy", "Security", "Cookies"] },
+  ];
+  return (
+    <footer className="mt-10 border-t border-hairline">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_2.5fr] gap-8 px-8 py-14">
+        <div>
+          <Wordmark />
+          <div className="mt-4 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
+        </div>
+        <div className="grid grid-cols-4 gap-6">
+          {cols.map((c) => (
+            <div key={c.h}>
+              <div className="mb-3 font-mono text-[11px] tracking-wider text-primary">{c.h}</div>
+              <ul className="space-y-2">
+                {c.links.map((l) => (
+                  <li key={l}>
+                    <a href="#" className="font-sans text-sm text-foreground/80 hover:text-primary">
+                      {l}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+/* -------------------------------- Page ---------------------------------- */
+function AlgoraLanding() {
+  return (
+    <div className="min-h-screen bg-paper">
+      <Nav />
+      <Hero />
+      <SocialProof />
+      <GamificationSection />
+      <Features />
+      <CtaBand />
+      <Footer />
     </div>
   );
 }
