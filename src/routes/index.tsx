@@ -271,20 +271,20 @@ function IconBtn({ children }: { children: React.ReactNode }) {
 function Hero() {
   return (
     <section className="mx-auto max-w-[1280px] px-8 pt-16 pb-20">
-      <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-14 items-start">
+      <div className="grid grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-16 items-start">
         {/* Left */}
-        <div className="pt-6">
+        <div className="pt-2">
           <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-primary-tint-strong bg-primary-tint px-3 py-1.5 font-mono text-[11px] tracking-wide text-primary">
             <span className="text-primary">◆</span> ALGORITHM MASTERY, GAMIFIED
           </div>
-          <h1 className="font-display text-[92px] font-semibold leading-[0.95] tracking-[-0.03em] text-foreground">
+          <h1 className="font-display text-[72px] font-semibold leading-[0.98] tracking-[-0.025em] text-foreground">
             See the
             <br />
             algorithm
             <br />
-            think<span className="ml-1 inline-block h-4 w-4 translate-y-[-6px] bg-primary" />
+            think<span className="ml-1 inline-block h-3.5 w-3.5 bg-primary align-baseline" />
           </h1>
-          <p className="mt-8 max-w-[440px] font-sans text-[17px] leading-relaxed text-muted-foreground">
+          <p className="mt-8 max-w-[420px] font-sans text-[17px] leading-relaxed text-muted-foreground">
             Master data structures and interview prep through synchronized
             visualization, code, and plain-English explanation.
           </p>
