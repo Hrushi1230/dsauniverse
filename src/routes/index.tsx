@@ -296,8 +296,12 @@ function Hero() {
               <Play size={14} fill="currentColor" /> Watch a traversal
             </button>
           </div>
-          <div className="mt-8 font-mono text-[13px] text-muted-foreground">
-            120k+ students &nbsp;·&nbsp; 480 lessons &nbsp;·&nbsp; 4.9★
+          <div className="mt-8 flex items-center gap-x-5 font-mono text-[13px] text-muted-foreground">
+            <span>120k+ students</span>
+            <span className="size-1 rounded-full bg-primary/70" />
+            <span>480 lessons</span>
+            <span className="size-1 rounded-full bg-primary/70" />
+            <span>4.9★</span>
           </div>
         </div>
         {/* Right */}
