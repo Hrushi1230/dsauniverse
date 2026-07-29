@@ -13,6 +13,7 @@ import { Route as VisualizerRouteImport } from './routes/visualizer'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CampusRouteImport } from './routes/campus'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as IndexRouteImport } from './routes/index'
 
@@ -36,6 +37,11 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CampusRoute = CampusRouteImport.update({
+  id: '/campus',
+  path: '/campus',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const BlogRoute = BlogRouteImport.update({
   id: '/blog',
   path: '/blog',
@@ -50,6 +56,7 @@ const IndexRoute = IndexRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/blog': typeof BlogRoute
+  '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
@@ -58,6 +65,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/blog': typeof BlogRoute
+  '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
@@ -67,6 +75,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/blog': typeof BlogRoute
+  '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
@@ -74,13 +83,28 @@ export interface FileRoutesById {
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/blog' | '/contact' | '/paths' | '/pricing' | '/visualizer'
+  fullPaths:
+    | '/'
+    | '/blog'
+    | '/campus'
+    | '/contact'
+    | '/paths'
+    | '/pricing'
+    | '/visualizer'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/blog' | '/contact' | '/paths' | '/pricing' | '/visualizer'
+  to:
+    | '/'
+    | '/blog'
+    | '/campus'
+    | '/contact'
+    | '/paths'
+    | '/pricing'
+    | '/visualizer'
   id:
     | '__root__'
     | '/'
     | '/blog'
+    | '/campus'
     | '/contact'
     | '/paths'
     | '/pricing'
@@ -90,6 +114,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   BlogRoute: typeof BlogRoute
+  CampusRoute: typeof CampusRoute
   ContactRoute: typeof ContactRoute
   PathsRoute: typeof PathsRoute
   PricingRoute: typeof PricingRoute
@@ -126,6 +151,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/campus': {
+      id: '/campus'
+      path: '/campus'
+      fullPath: '/campus'
+      preLoaderRoute: typeof CampusRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/blog': {
       id: '/blog'
       path: '/blog'
@@ -146,6 +178,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   BlogRoute: BlogRoute,
+  CampusRoute: CampusRoute,
   ContactRoute: ContactRoute,
   PathsRoute: PathsRoute,
   PricingRoute: PricingRoute,
