@@ -21,7 +21,7 @@ export function Wordmark() {
   );
 }
 
-type NavKey = "Learn" | "Visualizer" | "Paths" | "Compete" | "Pricing";
+type NavKey = "Learn" | "Visualizer" | "Paths" | "Compete" | "Pricing" | "For educators";
 
 export function SiteNav({ active }: { active?: NavKey }) {
   const links: { label: NavKey; to: string }[] = [
@@ -30,7 +30,9 @@ export function SiteNav({ active }: { active?: NavKey }) {
     { label: "Paths", to: "/paths" },
     { label: "Compete", to: "/" },
     { label: "Pricing", to: "/pricing" },
+    { label: "For educators", to: "/campus" },
   ];
+
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
