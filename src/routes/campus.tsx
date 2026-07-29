@@ -299,7 +299,7 @@ function Testimonial() {
         <span className="-mt-2 font-display text-[64px] leading-none text-primary/70">“</span>
         <div>
           <blockquote className="font-display text-[26px] font-medium leading-[1.4] tracking-[-0.01em] text-foreground">
-            “Students finally <em className="italic">see</em>{" "}what the algorithm is doing. Office
+            “Students finally <em className="italic pr-1">see</em>what the algorithm is doing. Office
             hours got quieter — in a good way.”
           </blockquote>
           <div className="mt-8 flex items-center gap-4">
