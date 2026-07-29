@@ -3,7 +3,6 @@ import {
   Play,
   Pause,
   SkipForward,
-  Lock,
   Check,
   Flame,
   Code2,
@@ -12,6 +11,7 @@ import {
   ArrowRight,
   ChevronDown,
 } from "lucide-react";
+import { AlgoraGlyph, SiteNav, SiteFooter } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   component: AlgoraLanding,
@@ -34,59 +34,8 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-/* ------------------------------ Brand glyph ------------------------------ */
-function AlgoraGlyph({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
-      <line x1="8" y1="22" x2="24" y2="10" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="8" cy="22" r="4" fill="#ffffff" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="24" cy="10" r="4" fill="#0e9c86" stroke="#0e9c86" strokeWidth="1.75" />
-    </svg>
-  );
-}
-
-function Wordmark() {
-  return (
-    <div className="flex items-center gap-2">
-      <AlgoraGlyph />
-      <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
-        algora
-      </span>
-    </div>
-  );
-}
-
 /* --------------------------------- Nav ---------------------------------- */
-function Nav() {
-  const links = ["Learn", "Visualizer", "Paths", "Compete", "Pricing"];
-  return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
-        <Wordmark />
-        <nav className="flex items-center gap-1 font-sans text-[15px] text-foreground">
-          {links.map((l, i) => (
-            <div key={l} className="flex items-center">
-              <a href="#" className="px-3 py-2 hover:text-primary transition-colors">
-                {l}
-              </a>
-              {i < links.length - 1 && (
-                <span className="text-primary text-xs select-none">•</span>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <button className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors">
-            Log in
-          </button>
-          <button className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
-            Start free
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
+
 
 /* --------------------------- Visualizer card ----------------------------- */
 function TreeSvg() {
@@ -693,53 +642,17 @@ function CtaBand() {
   );
 }
 
-/* -------------------------------- Footer -------------------------------- */
-function Footer() {
-  const cols = [
-    { h: "PRODUCT", links: ["Visualizer", "Paths", "Compete", "Pricing", "Changelog"] },
-    { h: "LEARN", links: ["Data Structures", "Algorithms", "Interview Prep", "Study Plans", "Glossary"] },
-    { h: "COMPANY", links: ["About", "Blog", "Careers", "Contact"] },
-    { h: "LEGAL", links: ["Terms", "Privacy", "Security", "Cookies"] },
-  ];
-  return (
-    <footer className="mt-10 border-t border-hairline">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_2.5fr] gap-8 px-8 py-14">
-        <div>
-          <Wordmark />
-          <div className="mt-4 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
-        </div>
-        <div className="grid grid-cols-4 gap-6">
-          {cols.map((c) => (
-            <div key={c.h}>
-              <div className="mb-3 font-mono text-[11px] tracking-wider text-primary">{c.h}</div>
-              <ul className="space-y-2">
-                {c.links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="font-sans text-sm text-foreground/80 hover:text-primary">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 /* -------------------------------- Page ---------------------------------- */
 function AlgoraLanding() {
   return (
     <div className="min-h-screen bg-paper">
-      <Nav />
+      <SiteNav active="Learn" />
       <Hero />
       <SocialProof />
       <GamificationSection />
       <Features />
       <CtaBand />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }

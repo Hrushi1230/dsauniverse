@@ -1,42 +1,58 @@
-## Scope
+## Goal
 
-Frontend-only fixes to `src/routes/index.tsx` so the desktop hero and social-proof strip match the uploaded mockup pixel-for-pixel at ≥1280px viewports. No logic, no backend, no mobile changes.
+Add a new pixel-perfect desktop `/visualizer` page matching the uploaded mockup — a deep dive into Algora's visualizer product with a Quicksort hero demo, three feature detail rows, an algorithm grid, a stats strip, CTA band, and footer. Desktop-only (≥1280px), same light theme and design tokens as the landing page.
 
-## Issues observed vs. the mockup
+## New route
 
-1. **Hero headline overlap / oversize.** `See the algorithm think.` is set at 92px, which forces "algorithm" to wrap awkwardly and visually overlaps the visualizer card at 1280–1490px viewports. The mockup uses a smaller, tighter display size (~72px) with clean 3-line stacking and a small teal square period.
-2. **University row shows only text wordmarks.** The current row prints "MIT / STANFORD / BERKELEY / CARNEGIE MELLON / WATERLOO" in mono text. The mockup shows the actual institutional lockups (MIT seal + "Massachusetts Institute of Technology", "Stanford University", "Berkeley UNIVERSITY OF CALIFORNIA", "Carnegie Mellon University" with the shield, "UNIVERSITY OF WATERLOO" with the shield) in monochrome grayscale.
-3. **Hero column ratio** favors the right card too heavily (`1fr / 1.05fr`) which starves the headline column and contributes to the wrap/overlap. Mockup is closer to `1.05fr / 1fr` (text column slightly wider or equal).
+Create `src/routes/visualizer.tsx` with its own `head()` (unique title/description/og). Wire the nav "Visualizer" link on `/` to `<Link to="/visualizer">`.
 
-## Fixes
+## Page structure (top → bottom)
 
-### A. Hero (`Hero` component, ~lines 271–312)
-- Column ratio: change grid to `grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] gap-16`.
-- Headline size: `text-[72px] leading-[0.98] tracking-[-0.025em]`, keep three explicit lines (`See the` / `algorithm` / `think.`).
-- Period square: keep teal `bg-primary`, size `h-3.5 w-3.5`, aligned to the baseline of "think".
-- Subhead: cap at `max-w-[420px]`, size unchanged.
-- Left column top padding reduced to `pt-2` so the badge aligns with the top of the visualizer card.
+1. **Nav** — reuse the existing sticky nav (extract to `src/components/site-nav.tsx` and `site-footer.tsx` so both routes share them). Active link "Visualizer" gets teal underline.
 
-### B. Social-proof logos (`SocialProof` component, ~lines 315–334)
-- Replace the text wordmark array with 5 inline monochrome SVG lockups sitting on the paper background (no card, no box), rendered in `text-muted-foreground` with `opacity-70` and `h-9`:
-  - MIT: the three-bar seal + "Massachusetts Institute of Technology" stacked wordmark.
-  - Stanford: serif "Stanford" over mono "University".
-  - Berkeley: script "Berkeley" over "UNIVERSITY OF CALIFORNIA".
-  - Carnegie Mellon: shield + "Carnegie Mellon University".
-  - Waterloo: shield + "UNIVERSITY OF WATERLOO".
-- All SVGs are hand-authored (no external assets, no image files), using `currentColor` so they inherit the muted slate tone.
-- Row: `flex items-center justify-center gap-16`, caption "Trusted by students at" unchanged.
+2. **Hero (centered)**
+   - Pill badge `◆ THE VISUALIZER` (teal on tint).
+   - Ink headline `Watch every step.` / `Understand every line.` with teal square period.
+   - Slate subhead: "See state change in real time — the graph, the code, and the explanation always stay in sync."
+   - Buttons: solid teal `Try the demo` + ghost `See supported algorithms`.
 
-### C. No other section touched
-Visualizer card, gamification, feature row, CTA band, footer are already correct against the mockup and stay unchanged.
+3. **Big demo card** (white, hairline border, ~1180px wide) with 3 callout labels floating above (`current comparison`, `step 6 / 14`, `active line`) connected by dashed guides.
+   - Left panel: **Quicksort (Lomuto Partition)** bar chart — 9 vertical bars with values `8,3,7,4,2,6,1,5`, teal-filled bars at indices 3 and 6, a `Pivot (index 8) 5` chip top-right, curly `swap` bracket over the two teal bars.
+   - Center panel: **Code (Python) ▾** editor — 11 lines of `partition()` function with line 8 highlighted (pale teal row + teal arrow marker).
+   - Right panel: **Explanation** — plain-English paragraph about the swap.
+   - Bottom strip inside card: transport controls (`⏮ ◀ ⏸ ⏭`), teal step timeline with nodes `1 4 6 8 10 14` (6 active), Speed slider `1.0x`.
+
+4. **Three feature rows** (each: icon left, text middle, visual right OR text left, visual right — alternating). Thin hairline divider between.
+   - **Step, rewind, and replay** — arrow icon; visual = transport controls + timeline.
+   - **Code stays in sync** — visual left (mini BFS tree + code snippet), text right.
+   - **Explain-as-you-go** — chat-bubble icon; visual = an Explanation card with BFS text.
+
+5. **Every algorithm, visualized** — centered heading + 2×5 grid of white cards with teal line icons and labels: BFS, DFS, Dijkstra, **Quicksort** (Featured chip), **Merge Sort** (Featured), Binary Search, DP Table (Pro), Union-Find (Pro), Heap, And more.
+
+6. **Stats strip** — one pill-shaped card, three columns divided by hairlines: `</> 60+ algorithms`, `📖 480 lessons`, `★ 4.9 average rating` (icons as teal line SVGs, no emoji).
+
+7. **CTA band** — pale teal panel: left decorative browser-mockup icon, center `See it move. Start free.` + teal `Create free account` + mono line `No credit card. Reduced-motion friendly.`, right a dashed flag/path illustration.
+
+8. **Footer** — reuse existing footer.
+
+## Implementation notes
+
+- All illustrations are hand-authored inline SVG using `currentColor` and design tokens (`text-primary`, `text-muted-foreground`, `border-hairline`). No image files, no emojis.
+- Container: `max-w-[1280px] mx-auto px-8`. Section vertical rhythm: `py-24` between major sections, `py-16` inside cards.
+- Typography: Instrument Sans for headings (`text-[64px] leading-[1.05] tracking-[-0.02em]` for hero), JetBrains Mono for labels/badges/code/stats.
+- Callout guides above the demo card: absolutely-positioned rounded pill labels with `border-hairline`, connected via 1px dashed vertical lines to the target panels.
+- Bar-chart heights derived from values, teal fill for indices 3 & 6, gray-100 fill for others, mono index labels below and value labels inside bars.
+- Code editor: reuse the syntax-highlight pattern from `index.tsx` (`Kw`, `Fn` helpers) — extract to `src/components/code-block.tsx` to share.
+- Timeline component: reusable `<StepTimeline nodes={[1,4,6,8,10,14]} active={6} />` used in the hero card and the "Step, rewind, and replay" row.
+- Desktop-first — no responsive breakpoints below `lg`; matches the landing-page approach.
 
 ## Verification
 
-- HMR reload.
-- Playwright screenshot at 1440×2400 desktop viewport; compare against the uploaded mockup for: (i) headline no longer overlapping the visualizer, (ii) five university lockups visible and evenly spaced with recognizable shapes.
+- Build + typecheck run automatically.
+- Playwright screenshot at 1440×2400; compare against the uploaded mockup for: hero copy, three floating callouts positioned over the demo card, bars/pivot chip, code line-8 highlight, feature rows, algorithm grid with Featured/Pro chips, stats strip, CTA band, footer.
 
-## Not in scope
+## Out of scope
 
-- Mobile / tablet layouts.
-- Any content, copy, or interaction change outside items A and B.
-- Switching to real logo image assets (kept as inline SVG lockups to stay license-safe and pixel-crisp).
+- Any interactive playback logic — the visualizer is a static, pixel-accurate composition (same approach as the landing hero).
+- Mobile/tablet layouts.
+- Backend, data, or auth.
