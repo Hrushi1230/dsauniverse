@@ -43,7 +43,7 @@ export const Route = createFileRoute("/contact")({
 function ContactPage() {
   return (
     <div className="min-h-screen bg-paper text-foreground">
-      <SiteNav active="Compete" />
+      <SiteNav />
       <Hero />
       <PrimaryArea />
       <SelfServe />
