@@ -27,7 +27,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
   const links: { label: NavKey; to: string }[] = [
     { label: "Learn", to: "/" },
     { label: "Visualizer", to: "/visualizer" },
-    { label: "Paths", to: "/" },
+    { label: "Paths", to: "/paths" },
     { label: "Compete", to: "/" },
     { label: "Pricing", to: "/" },
   ];
