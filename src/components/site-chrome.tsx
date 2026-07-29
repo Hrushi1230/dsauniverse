@@ -83,7 +83,8 @@ export function SiteFooter() {
       <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_2.5fr] gap-8 px-8 py-14">
         <div>
           <Wordmark />
-          <div className="mt-4 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
+          <div className="mt-3 font-sans text-sm text-muted-foreground">See the algorithm think.</div>
+          <div className="mt-2 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
         </div>
         <div className="grid grid-cols-4 gap-6">
           {cols.map((c) => (
