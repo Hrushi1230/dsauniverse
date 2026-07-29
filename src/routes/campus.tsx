@@ -296,14 +296,10 @@ function Testimonial() {
   return (
     <section className="mx-auto max-w-[1280px] px-8 py-12">
       <div className="mx-auto flex max-w-[1000px] gap-8 rounded-2xl border border-hairline bg-card px-12 py-12">
-        <svg width="42" height="34" viewBox="0 0 42 34" className="shrink-0 text-primary" aria-hidden>
-          <text x="0" y="30" fontFamily="Instrument Sans, sans-serif" fontSize="46" fill="currentColor">
-            “
-          </text>
-        </svg>
+        <span className="-mt-2 font-display text-[64px] leading-none text-primary/70">“</span>
         <div>
           <blockquote className="font-display text-[26px] font-medium leading-[1.4] tracking-[-0.01em] text-foreground">
-            “Students finally <em className="italic">see</em> what the algorithm is doing. Office
+            “Students finally <em className="italic">see</em>{" "}what the algorithm is doing. Office
             hours got quieter — in a good way.”
           </blockquote>
           <div className="mt-8 flex items-center gap-4">
