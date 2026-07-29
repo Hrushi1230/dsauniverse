@@ -29,7 +29,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
     { label: "Visualizer", to: "/visualizer" },
     { label: "Paths", to: "/paths" },
     { label: "Compete", to: "/" },
-    { label: "Pricing", to: "/" },
+    { label: "Pricing", to: "/pricing" },
   ];
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
