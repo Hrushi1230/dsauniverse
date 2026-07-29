@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { AlgoraGlyph, SiteFooter, SiteNav } from "@/components/site-chrome";
+import { SiteFooter, SiteNav } from "@/components/site-chrome";
 import { UniversityStrip } from "@/components/university-lockups";
 
 export const Route = createFileRoute("/campus")({
@@ -441,6 +441,3 @@ function CampusPage() {
     </div>
   );
 }
-
-// keeps the shared glyph import used for brand consistency checks
-void AlgoraGlyph;
