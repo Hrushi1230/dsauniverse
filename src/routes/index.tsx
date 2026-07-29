@@ -3,7 +3,6 @@ import {
   Play,
   Pause,
   SkipForward,
-  Lock,
   Check,
   Flame,
   Code2,
@@ -12,6 +11,7 @@ import {
   ArrowRight,
   ChevronDown,
 } from "lucide-react";
+import { AlgoraGlyph, SiteNav, SiteFooter } from "@/components/site-chrome";
 
 export const Route = createFileRoute("/")({
   component: AlgoraLanding,
