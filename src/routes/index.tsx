@@ -642,53 +642,17 @@ function CtaBand() {
   );
 }
 
-/* -------------------------------- Footer -------------------------------- */
-function Footer() {
-  const cols = [
-    { h: "PRODUCT", links: ["Visualizer", "Paths", "Compete", "Pricing", "Changelog"] },
-    { h: "LEARN", links: ["Data Structures", "Algorithms", "Interview Prep", "Study Plans", "Glossary"] },
-    { h: "COMPANY", links: ["About", "Blog", "Careers", "Contact"] },
-    { h: "LEGAL", links: ["Terms", "Privacy", "Security", "Cookies"] },
-  ];
-  return (
-    <footer className="mt-10 border-t border-hairline">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_2.5fr] gap-8 px-8 py-14">
-        <div>
-          <Wordmark />
-          <div className="mt-4 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
-        </div>
-        <div className="grid grid-cols-4 gap-6">
-          {cols.map((c) => (
-            <div key={c.h}>
-              <div className="mb-3 font-mono text-[11px] tracking-wider text-primary">{c.h}</div>
-              <ul className="space-y-2">
-                {c.links.map((l) => (
-                  <li key={l}>
-                    <a href="#" className="font-sans text-sm text-foreground/80 hover:text-primary">
-                      {l}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
-        </div>
-      </div>
-    </footer>
-  );
-}
-
 /* -------------------------------- Page ---------------------------------- */
 function AlgoraLanding() {
   return (
     <div className="min-h-screen bg-paper">
-      <Nav />
+      <SiteNav active="Learn" />
       <Hero />
       <SocialProof />
       <GamificationSection />
       <Features />
       <CtaBand />
-      <Footer />
+      <SiteFooter />
     </div>
   );
 }
