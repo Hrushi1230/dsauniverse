@@ -34,59 +34,8 @@ export const Route = createFileRoute("/")({
   }),
 });
 
-/* ------------------------------ Brand glyph ------------------------------ */
-function AlgoraGlyph({ size = 22 }: { size?: number }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
-      <line x1="8" y1="22" x2="24" y2="10" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="8" cy="22" r="4" fill="#ffffff" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="24" cy="10" r="4" fill="#0e9c86" stroke="#0e9c86" strokeWidth="1.75" />
-    </svg>
-  );
-}
-
-function Wordmark() {
-  return (
-    <div className="flex items-center gap-2">
-      <AlgoraGlyph />
-      <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
-        algora
-      </span>
-    </div>
-  );
-}
-
 /* --------------------------------- Nav ---------------------------------- */
-function Nav() {
-  const links = ["Learn", "Visualizer", "Paths", "Compete", "Pricing"];
-  return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
-        <Wordmark />
-        <nav className="flex items-center gap-1 font-sans text-[15px] text-foreground">
-          {links.map((l, i) => (
-            <div key={l} className="flex items-center">
-              <a href="#" className="px-3 py-2 hover:text-primary transition-colors">
-                {l}
-              </a>
-              {i < links.length - 1 && (
-                <span className="text-primary text-xs select-none">•</span>
-              )}
-            </div>
-          ))}
-        </nav>
-        <div className="flex items-center gap-2">
-          <button className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors">
-            Log in
-          </button>
-          <button className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
-            Start free
-          </button>
-        </div>
-      </div>
-    </header>
-  );
-}
+
 
 /* --------------------------- Visualizer card ----------------------------- */
 function TreeSvg() {
