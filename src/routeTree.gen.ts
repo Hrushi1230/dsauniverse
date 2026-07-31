@@ -36,6 +36,7 @@ import { Route as PracticeResultsRouteImport } from './routes/practice.results'
 import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
+import { Route as DevEngineRouteImport } from './routes/dev.engine'
 import { Route as AlgorithmsBfsRouteImport } from './routes/algorithms.bfs'
 
 const VisualizerRoute = VisualizerRouteImport.update({
@@ -173,6 +174,11 @@ const OnboardingAssessmentRoute = OnboardingAssessmentRouteImport.update({
   path: '/onboarding/assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const DevEngineRoute = DevEngineRouteImport.update({
+  id: '/dev/engine',
+  path: '/dev/engine',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AlgorithmsBfsRoute = AlgorithmsBfsRouteImport.update({
   id: '/algorithms/bfs',
   path: '/algorithms/bfs',
@@ -201,6 +207,7 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
+  '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
@@ -231,6 +238,7 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
+  '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
@@ -262,6 +270,7 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
+  '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
@@ -294,6 +303,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/bfs'
+    | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
@@ -324,6 +334,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/bfs'
+    | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
@@ -354,6 +365,7 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/bfs'
+    | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
@@ -385,6 +397,7 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
   AlgorithmsBfsRoute: typeof AlgorithmsBfsRoute
+  DevEngineRoute: typeof DevEngineRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
   OnboardingPathRoute: typeof OnboardingPathRoute
@@ -585,6 +598,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingAssessmentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/dev/engine': {
+      id: '/dev/engine'
+      path: '/dev/engine'
+      fullPath: '/dev/engine'
+      preLoaderRoute: typeof DevEngineRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/algorithms/bfs': {
       id: '/algorithms/bfs'
       path: '/algorithms/bfs'
@@ -617,6 +637,7 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
   AlgorithmsBfsRoute: AlgorithmsBfsRoute,
+  DevEngineRoute: DevEngineRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
   OnboardingPathRoute: OnboardingPathRoute,
