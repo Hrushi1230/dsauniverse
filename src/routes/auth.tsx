@@ -399,7 +399,7 @@ function AuthTreeSvg() {
 
 function AuthFooter() {
   return (
-    <footer className="border-t border-hairline bg-white py-4">
+    <footer className="shrink-0 h-[44px] border-t border-hairline bg-white flex items-center justify-center">
       <div className="mx-auto max-w-[1280px] px-8 text-center font-mono text-[12px] text-muted-foreground">
         © 2026 Algora · Secure sign up · Reduced-motion friendly
       </div>
