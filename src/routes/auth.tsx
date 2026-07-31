@@ -44,7 +44,7 @@ function AuthPage() {
 
 function AuthTopBar() {
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
+    <header className="shrink-0 border-b border-hairline bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-8">
         <Link to="/" className="flex items-center gap-2">
           <AlgoraGlyph />
