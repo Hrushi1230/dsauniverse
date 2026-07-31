@@ -166,7 +166,7 @@ function PathResultPage() {
                       </span>
                       <span
                         className={[
-                          "mt-2 font-mono text-[11px]",
+                          "mt-2 whitespace-nowrap font-mono text-[11px]",
                           step.state === "locked" ? "text-muted-foreground" : "text-primary",
                         ].join(" ")}
                       >
