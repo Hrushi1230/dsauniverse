@@ -133,7 +133,7 @@ function DashboardPage() {
           </p>
 
           {/* Continue learning */}
-          <div className="mt-4 rounded-2xl border border-hairline bg-white px-6 py-4">
+          <div className="mt-4 rounded-2xl border border-hairline bg-white px-6 py-3">
             <div className="text-[16px] font-semibold text-foreground">Continue learning</div>
             <div className="mt-3 flex items-center gap-5">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-hairline bg-white">
@@ -192,7 +192,7 @@ function DashboardPage() {
 
           {/* Lower body */}
           <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-3.5">
-            <div className="rounded-2xl border border-hairline bg-white px-6 py-4">
+            <div className="rounded-2xl border border-hairline bg-white px-6 py-3">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Today&apos;s plan</span>
                 <span className="font-mono text-[12.5px] text-primary">View all</span>
@@ -202,7 +202,7 @@ function DashboardPage() {
                   <div
                     key={title}
                     className={[
-                      "flex items-center gap-3 py-2.5",
+                      "flex items-center gap-3 py-2",
                       i > 0 ? "border-t border-hairline" : "",
                     ].join(" ")}
                   >
@@ -226,7 +226,7 @@ function DashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-hairline bg-white px-6 py-4">
+            <div className="rounded-2xl border border-hairline bg-white px-6 py-3">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Your path</span>
                 <Link
@@ -236,7 +236,7 @@ function DashboardPage() {
                   View full path <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <div className="mt-6 flex items-start">
+              <div className="mt-4 flex items-start">
                 {PATH.map((node, i) => (
                   <div key={node.n} className="flex min-w-0 flex-1 flex-col items-center">
                     <div className="flex w-full items-center">
@@ -299,7 +299,7 @@ function DashboardPage() {
           </div>
 
           {/* Daily quest */}
-          <div className="mt-3.5 flex items-center gap-5 rounded-2xl bg-primary-tint/60 px-6 py-3.5">
+          <div className="mt-3 flex items-center gap-5 rounded-2xl bg-primary-tint/60 px-6 py-3.5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-tint">
               <Target className="h-6 w-6 text-primary" strokeWidth={1.6} />
             </span>
