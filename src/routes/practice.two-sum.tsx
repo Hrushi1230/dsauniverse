@@ -166,15 +166,13 @@ function TestCases() {
                 )}
                 <span className="font-mono text-[13px] text-foreground">Test case {t.n}</span>
               </span>
-              <span className="w-[216px] shrink-0 whitespace-nowrap font-mono text-[12px] text-muted-foreground">
-                <span className="text-muted-foreground">Input:</span>{" "}
-                <span className="text-foreground">{t.input}</span>
-              </span>
-              <span className="w-[168px] shrink-0 whitespace-nowrap font-mono text-[12px] leading-[19px] text-muted-foreground">
-                <div>
-                  Output: <span className="text-foreground">{t.output}</span>
+              <span className="min-w-0 flex-1 font-mono text-[12px] leading-[19px] text-muted-foreground">
+                <div className="truncate">
+                  Input: <span className="text-foreground">{t.input}</span>
                 </div>
-                <div>
+                <div className="truncate">
+                  Output: <span className="text-foreground">{t.output}</span>
+                  <span className="px-1.5 text-hairline">·</span>
                   Expected: <span className="text-foreground">{t.expected}</span>
                 </div>
               </span>
