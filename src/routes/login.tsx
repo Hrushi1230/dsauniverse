@@ -122,7 +122,7 @@ function LeftPanel() {
               <Label htmlFor="password" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
                 Password
               </Label>
-              <Link to="/" className="font-mono text-[11px] text-primary hover:underline">
+              <Link to="/forgot-password" className="font-mono text-[11px] text-primary hover:underline">
                 Forgot password?
               </Link>
             </div>
