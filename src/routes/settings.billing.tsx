@@ -29,7 +29,6 @@ const INVOICES = [
   { id: "INV-1938", date: "Mar 3 2024", amount: "$96.00" },
   { id: "INV-1835", date: "Mar 3 2023", amount: "$96.00" },
   { id: "INV-1732", date: "Mar 3 2022", amount: "$96.00" },
-  { id: "INV-1629", date: "Mar 3 2021", amount: "$96.00" },
 ];
 
 function CardGlyph() {
@@ -77,7 +76,7 @@ function Billing() {
             </p>
 
             {/* Current plan */}
-            <div className="relative mt-4 shrink-0 overflow-hidden rounded-2xl border border-hairline bg-white py-5 pl-7 pr-6">
+            <div className="relative mt-3.5 shrink-0 overflow-hidden rounded-2xl border border-hairline bg-white py-4 pl-7 pr-6">
               <span className="absolute left-0 top-0 h-full w-[4px] bg-primary" />
               <div className="flex items-start justify-between gap-6">
                 <div className="min-w-0">
@@ -117,7 +116,7 @@ function Billing() {
             <div className="mt-4 flex min-h-0 flex-1 gap-4">
               <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
                 {/* Payment method */}
-                <div className="shrink-0 rounded-2xl border border-hairline bg-white px-6 py-5">
+                <div className="shrink-0 rounded-2xl border border-hairline bg-white px-6 py-4">
                   <h2 className="text-[17px] font-semibold text-foreground">Payment method</h2>
                   <div className="mt-4 flex items-center gap-4">
                     <CardGlyph />
@@ -157,19 +156,19 @@ function Billing() {
                     <tbody>
                       {INVOICES.map((inv) => (
                         <tr key={inv.id} className="border-b border-hairline last:border-0">
-                          <td className="py-2.5 font-mono text-[13px] text-foreground">{inv.id}</td>
-                          <td className="py-2.5 font-mono text-[13px] text-muted-foreground">
+                          <td className="py-2 font-mono text-[13px] text-foreground">{inv.id}</td>
+                          <td className="py-2 font-mono text-[13px] text-muted-foreground">
                             {inv.date}
                           </td>
-                          <td className="py-2.5 font-mono text-[13px] text-foreground">
+                          <td className="py-2 font-mono text-[13px] text-foreground">
                             {inv.amount}
                           </td>
-                          <td className="py-2.5">
+                          <td className="py-2">
                             <span className="rounded-md bg-primary-tint px-2.5 py-1 font-mono text-[11.5px] text-primary">
                               Paid
                             </span>
                           </td>
-                          <td className="py-2.5 text-right">
+                          <td className="py-2 text-right">
                             <button className="inline-flex items-center gap-1.5 font-mono text-[12.5px] text-primary hover:underline">
                               PDF <Download className="h-3.5 w-3.5" strokeWidth={2} />
                             </button>
