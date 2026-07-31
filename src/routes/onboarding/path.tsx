@@ -136,18 +136,18 @@ function PathResultPage() {
             <div className="rounded-xl border border-hairline bg-white px-5 py-4">
               <div className="text-[14px] font-semibold text-foreground">Your skill roadmap</div>
 
-              <div className="mt-4 flex items-start">
+              <div className="mt-4 flex items-start justify-between">
                 {ROADMAP.map((step, i) => (
-                  <div key={step.n} className="flex flex-1 items-start">
+                  <div key={step.n} className="flex items-start">
                     {i > 0 && (
                       <span
                         className={[
-                          "mt-[18px] h-[2px] flex-1",
+                          "mt-[18px] h-[2px] w-3 shrink-0",
                           step.state === "locked" ? "bg-hairline" : "bg-primary",
                         ].join(" ")}
                       />
                     )}
-                    <div className="flex w-[96px] shrink-0 flex-col items-center text-center">
+                    <div className="flex w-[76px] shrink-0 flex-col items-center text-center">
                       {step.state === "locked" && (
                         <Lock className="mb-1 h-3.5 w-3.5 text-muted-foreground/70" />
                       )}
