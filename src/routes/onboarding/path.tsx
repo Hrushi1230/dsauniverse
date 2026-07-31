@@ -132,7 +132,7 @@ function PathResultPage() {
             ))}
           </div>
 
-          <div className="mt-4 grid grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] gap-4">
+          <div className="mt-4 grid grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-4">
             <div className="rounded-xl border border-hairline bg-white px-5 py-4">
               <div className="text-[14px] font-semibold text-foreground">Your skill roadmap</div>
 
@@ -147,7 +147,7 @@ function PathResultPage() {
                         ].join(" ")}
                       />
                     )}
-                    <div className="flex w-[72px] shrink-0 flex-col items-center text-center">
+                    <div className="flex w-[94px] shrink-0 flex-col items-center text-center">
                       {step.state === "locked" && (
                         <Lock className="mb-1 h-3.5 w-3.5 text-muted-foreground/70" />
                       )}
