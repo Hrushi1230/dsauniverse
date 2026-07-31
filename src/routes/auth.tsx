@@ -66,6 +66,7 @@ function AuthTopBar() {
 function LeftPanel() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(true);
+  const navigate = useNavigate();
 
   return (
     <section className="flex flex-1 items-center justify-center px-6 py-6">
