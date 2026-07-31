@@ -1,58 +1,42 @@
 ## Goal
 
-Add a new pixel-perfect desktop `/visualizer` page matching the uploaded mockup — a deep dive into Algora's visualizer product with a Quicksort hero demo, three feature detail rows, an algorithm grid, a stats strip, CTA band, and footer. Desktop-only (≥1280px), same light theme and design tokens as the landing page.
+Make the design system a single source of truth: every token you listed becomes a real Tailwind utility (`bg-paper`, `text-ink`, `text-slate`, `bg-tint`, `text-accent`, `border-hairline`, `shadow-2`, `bg-viz-active`, …), plus the `.t-*` type scale and a global reduced-motion rule. No page or component is touched.
 
-## New route
+## One deviation you should know about
 
-Create `src/routes/visualizer.tsx` with its own `head()` (unique title/description/og). Wire the nav "Visualizer" link on `/` to `<Link to="/visualizer">`.
+Your prompt assumes Vite + react-router-dom + `tailwind.config.ts` + `src/styles/tokens.css`. This project is TanStack Start with **Tailwind CSS v4**, where there is no `tailwind.config.ts` at all — theme tokens are declared in CSS via `@theme`. Creating a config file would be silently ignored, and a second `tokens.css` would fragment the source of truth. So the tokens go into the existing `src/styles.css` (which already holds the current palette). Everything you asked for still works exactly the same at the class level. Router/stack untouched.
 
-## Page structure (top → bottom)
+Fonts are already correct: Instrument Sans + JetBrains Mono are preconnected and loaded in the root head, and mapped to `font-sans` / `font-mono`.
 
-1. **Nav** — reuse the existing sticky nav (extract to `src/components/site-nav.tsx` and `site-footer.tsx` so both routes share them). Active link "Visualizer" gets teal underline.
+## Changes
 
-2. **Hero (centered)**
-   - Pill badge `◆ THE VISUALIZER` (teal on tint).
-   - Ink headline `Watch every step.` / `Understand every line.` with teal square period.
-   - Slate subhead: "See state change in real time — the graph, the code, and the explanation always stay in sync."
-   - Buttons: solid teal `Try the demo` + ghost `See supported algorithms`.
+**1. `src/styles.css` — `:root` token block (extend, keep existing shadcn vars)**
+- Brand: `--paper`, `--card`, `--hairline`, `--ink`, `--slate`, `--slate-soft`, `--accent`, `--accent-strong`, `--highlight`, `--tint`
+- Semantic: `--warning`, `--warning-tint`, `--error`, `--error-tint`
+- Radii: `--radius-sm 8px`, `--radius 12px`, `--radius-lg 16px`, `--radius-xl 24px`
+- Shadows: `--shadow-1/2/3` exactly as specified
+- Visualization states: all 14 `--viz-*` tokens (idle, active, visited, frontier, found, excluded, compare + their ink colors, edge, edge-active)
 
-3. **Big demo card** (white, hairline border, ~1180px wide) with 3 callout labels floating above (`current comparison`, `step 6 / 14`, `active line`) connected by dashed guides.
-   - Left panel: **Quicksort (Lomuto Partition)** bar chart — 9 vertical bars with values `8,3,7,4,2,6,1,5`, teal-filled bars at indices 3 and 6, a `Pivot (index 8) 5` chip top-right, curly `swap` bracket over the two teal bars.
-   - Center panel: **Code (Python) ▾** editor — 11 lines of `partition()` function with line 8 highlighted (pale teal row + teal arrow marker).
-   - Right panel: **Explanation** — plain-English paragraph about the swap.
-   - Bottom strip inside card: transport controls (`⏮ ◀ ⏸ ⏭`), teal step timeline with nodes `1 4 6 8 10 14` (6 active), Speed slider `1.0x`.
+Existing shadcn variables (`--background`, `--primary`, `--border`, …) stay and are re-pointed at the new tokens where they already match, so current screens render identically.
 
-4. **Three feature rows** (each: icon left, text middle, visual right OR text left, visual right — alternating). Thin hairline divider between.
-   - **Step, rewind, and replay** — arrow icon; visual = transport controls + timeline.
-   - **Code stays in sync** — visual left (mini BFS tree + code snippet), text right.
-   - **Explain-as-you-go** — chat-bubble icon; visual = an Explanation card with BFS text.
+**2. `src/styles.css` — `@theme inline` mapping**
+- `--color-paper/card/hairline/ink/slate/slate-soft/accent/accent-strong/highlight/tint`
+- `--color-warning`, `--color-warning-tint`, `--color-error`, `--color-error-tint`
+- `--color-viz-*` for every visualization state
+- `--radius-*` aligned to 8/12/16/24 and `--shadow-1/2/3` so `shadow-1`, `shadow-2`, `shadow-3`, `rounded-lg`, `rounded-xl` are real utilities
 
-5. **Every algorithm, visualized** — centered heading + 2×5 grid of white cards with teal line icons and labels: BFS, DFS, Dijkstra, **Quicksort** (Featured chip), **Merge Sort** (Featured), Binary Search, DP Table (Pro), Union-Find (Pro), Heap, And more.
+**3. Type scale utilities** (`@utility`, the v4 equivalent of `@layer components`)
+- `.t-display` — clamp 2.5rem→4rem, 600, tracking-tight, text-balance
+- `.t-h1` 2.25rem/600 · `.t-h2` 1.75rem/600 · `.t-h3` 1.25rem/600
+- `.t-body` 1rem/400/leading-relaxed · `.t-small` 0.875rem
+- `.t-mono-label` 0.75rem mono 500 uppercase tracking 0.08em, slate
 
-6. **Stats strip** — one pill-shaped card, three columns divided by hairlines: `</> 60+ algorithms`, `📖 480 lessons`, `★ 4.9 average rating` (icons as teal line SVGs, no emoji).
+**4. Reduced motion** — global `@media (prefers-reduced-motion: reduce)` collapsing all animation/transition durations to `0.01ms` and disabling scroll-behavior smoothing.
 
-7. **CTA band** — pale teal panel: left decorative browser-mockup icon, center `See it move. Start free.` + teal `Create free account` + mono line `No credit card. Reduced-motion friendly.`, right a dashed flag/path illustration.
+**5. Base layer** — body gets `bg-paper text-ink font-sans antialiased` with relaxed body leading; the `bg-paper` background is applied at the `html` element level too (this stack renders `<html>` from the root route, so it's set in the stylesheet rather than a hand-edited class attribute — same result, no route file edit).
 
-8. **Footer** — reuse existing footer.
+## Acceptance
 
-## Implementation notes
-
-- All illustrations are hand-authored inline SVG using `currentColor` and design tokens (`text-primary`, `text-muted-foreground`, `border-hairline`). No image files, no emojis.
-- Container: `max-w-[1280px] mx-auto px-8`. Section vertical rhythm: `py-24` between major sections, `py-16` inside cards.
-- Typography: Instrument Sans for headings (`text-[64px] leading-[1.05] tracking-[-0.02em]` for hero), JetBrains Mono for labels/badges/code/stats.
-- Callout guides above the demo card: absolutely-positioned rounded pill labels with `border-hairline`, connected via 1px dashed vertical lines to the target panels.
-- Bar-chart heights derived from values, teal fill for indices 3 & 6, gray-100 fill for others, mono index labels below and value labels inside bars.
-- Code editor: reuse the syntax-highlight pattern from `index.tsx` (`Kw`, `Fn` helpers) — extract to `src/components/code-block.tsx` to share.
-- Timeline component: reusable `<StepTimeline nodes={[1,4,6,8,10,14]} active={6} />` used in the hero card and the "Step, rewind, and replay" row.
-- Desktop-first — no responsive breakpoints below `lg`; matches the landing-page approach.
-
-## Verification
-
-- Build + typecheck run automatically.
-- Playwright screenshot at 1440×2400; compare against the uploaded mockup for: hero copy, three floating callouts positioned over the demo card, bars/pivot chip, code line-8 highlight, feature rows, algorithm grid with Featured/Pro chips, stats strip, CTA band, footer.
-
-## Out of scope
-
-- Any interactive playback logic — the visualizer is a static, pixel-accurate composition (same approach as the landing hero).
-- Mobile/tablet layouts.
-- Backend, data, or auth.
+- App still renders every existing route unchanged (spot-check `/`, `/dashboard`, `/settings`).
+- `bg-paper`, `text-accent`, `border-hairline`, `bg-viz-active`, `shadow-2`, `font-mono`, `.t-display` all produce correct output.
+- No component or page file modified.
