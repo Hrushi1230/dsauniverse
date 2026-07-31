@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as VisualizerRouteImport } from './routes/visualizer'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
+import { Route as LoginRouteImport } from './routes/login'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CampusRouteImport } from './routes/campus'
 import { Route as BlogRouteImport } from './routes/blog'
@@ -31,6 +32,11 @@ const PricingRoute = PricingRouteImport.update({
 const PathsRoute = PathsRouteImport.update({
   id: '/paths',
   path: '/paths',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LoginRoute = LoginRouteImport.update({
+  id: '/login',
+  path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -65,6 +71,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/visualizer': typeof VisualizerRoute
@@ -75,6 +82,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/visualizer': typeof VisualizerRoute
@@ -86,6 +94,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
+  '/login': typeof LoginRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/visualizer': typeof VisualizerRoute
@@ -98,6 +107,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/campus'
     | '/contact'
+    | '/login'
     | '/paths'
     | '/pricing'
     | '/visualizer'
@@ -108,6 +118,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/campus'
     | '/contact'
+    | '/login'
     | '/paths'
     | '/pricing'
     | '/visualizer'
@@ -118,6 +129,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/campus'
     | '/contact'
+    | '/login'
     | '/paths'
     | '/pricing'
     | '/visualizer'
@@ -129,6 +141,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   CampusRoute: typeof CampusRoute
   ContactRoute: typeof ContactRoute
+  LoginRoute: typeof LoginRoute
   PathsRoute: typeof PathsRoute
   PricingRoute: typeof PricingRoute
   VisualizerRoute: typeof VisualizerRoute
@@ -155,6 +168,13 @@ declare module '@tanstack/react-router' {
       path: '/paths'
       fullPath: '/paths'
       preLoaderRoute: typeof PathsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/login': {
+      id: '/login'
+      path: '/login'
+      fullPath: '/login'
+      preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -201,6 +221,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   CampusRoute: CampusRoute,
   ContactRoute: ContactRoute,
+  LoginRoute: LoginRoute,
   PathsRoute: PathsRoute,
   PricingRoute: PricingRoute,
   VisualizerRoute: VisualizerRoute,
@@ -208,3 +229,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

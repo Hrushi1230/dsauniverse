@@ -62,7 +62,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
         </nav>
         <div className="flex items-center gap-2">
           <Link
-            to="/auth"
+            to="/login"
             className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
           >
             Log in
