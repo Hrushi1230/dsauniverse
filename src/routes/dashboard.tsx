@@ -123,8 +123,8 @@ function DashboardPage() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppTopBar title="Dashboard" />
 
-        <main className="flex-1 overflow-hidden px-8 pt-6">
-          <h1 className="text-[34px] font-semibold leading-none tracking-[-0.025em] text-foreground">
+        <main className="flex-1 overflow-hidden px-8 pt-4 pb-2">
+          <h1 className="text-[30px] font-semibold leading-none tracking-[-0.025em] text-foreground">
             Welcome back, Arjun
             <TealPeriod />
           </h1>
@@ -133,7 +133,7 @@ function DashboardPage() {
           </p>
 
           {/* Continue learning */}
-          <div className="mt-5 rounded-2xl border border-hairline bg-white px-6 py-5">
+          <div className="mt-4 rounded-2xl border border-hairline bg-white px-6 py-4">
             <div className="text-[16px] font-semibold text-foreground">Continue learning</div>
             <div className="mt-3 flex items-center gap-5">
               <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-hairline bg-white">
@@ -161,7 +161,7 @@ function DashboardPage() {
           </div>
 
           {/* Stats row */}
-          <div className="mt-4 grid grid-cols-3 gap-4">
+          <div className="mt-3.5 grid grid-cols-3 gap-3.5">
             <StreakCard />
             <div className="rounded-2xl border border-hairline bg-white px-5 py-4">
               <div className="font-mono text-[13px] text-foreground">This week · 3.5 / 4h</div>
@@ -191,7 +191,7 @@ function DashboardPage() {
           </div>
 
           {/* Lower body */}
-          <div className="mt-4 grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-4">
+          <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-3.5">
             <div className="rounded-2xl border border-hairline bg-white px-6 py-4">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Today&apos;s plan</span>
@@ -202,7 +202,7 @@ function DashboardPage() {
                   <div
                     key={title}
                     className={[
-                      "flex items-center gap-3 py-3",
+                      "flex items-center gap-3 py-2.5",
                       i > 0 ? "border-t border-hairline" : "",
                     ].join(" ")}
                   >
@@ -299,7 +299,7 @@ function DashboardPage() {
           </div>
 
           {/* Daily quest */}
-          <div className="mt-4 flex items-center gap-5 rounded-2xl bg-primary-tint/60 px-6 py-4">
+          <div className="mt-3.5 flex items-center gap-5 rounded-2xl bg-primary-tint/60 px-6 py-3.5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-tint">
               <Target className="h-6 w-6 text-primary" strokeWidth={1.6} />
             </span>
