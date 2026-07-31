@@ -112,8 +112,8 @@ function SettingsProfile() {
               <h2 className="mt-3.5 text-[19px] font-semibold leading-none tracking-tight text-foreground">
                 Security
               </h2>
-              <div className="mt-3 overflow-hidden rounded-xl border border-hairline">
-                <div className="flex min-h-[42px] shrink-0 items-center gap-3 border-b border-hairline px-4">
+              <div className="mt-2.5 overflow-hidden rounded-xl border border-hairline">
+                <div className="flex min-h-[40px] shrink-0 items-center gap-3 border-b border-hairline px-4">
                   <Lock className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Password</span>
                   <span className="ml-8 font-mono text-[13px] tracking-[0.18em] text-muted-foreground">
@@ -123,14 +123,14 @@ function SettingsProfile() {
                     Change
                   </button>
                 </div>
-                <div className="flex min-h-[42px] shrink-0 items-center gap-3 border-b border-hairline px-4">
+                <div className="flex min-h-[40px] shrink-0 items-center gap-3 border-b border-hairline px-4">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Two-factor authentication</span>
                   <span className="ml-auto flex h-6 w-11 items-center rounded-full bg-primary px-0.5">
                     <span className="ml-auto h-5 w-5 rounded-full bg-white" />
                   </span>
                 </div>
-                <div className="flex min-h-[42px] shrink-0 items-center gap-3 px-4">
+                <div className="flex min-h-[40px] shrink-0 items-center gap-3 px-4">
                   <Monitor className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Active sessions</span>
                   <span className="ml-8 font-mono text-[13px] text-muted-foreground">2 devices</span>
