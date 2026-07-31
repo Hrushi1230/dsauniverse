@@ -273,12 +273,12 @@ function RightPanel() {
           </div>
         </div>
 
-        <div className="mt-8 text-center">
-          <p className="font-sans text-[22px] font-medium tracking-tight text-foreground">
+        <div className="mt-6 text-center">
+          <p className="font-sans text-[20px] font-medium tracking-tight text-foreground">
             See the algorithm think
             <span className="ml-1 inline-block h-2 w-2 bg-primary" />.
           </p>
-          <div className="mt-5 flex items-center justify-center gap-6 font-mono text-[13px] text-muted-foreground">
+          <div className="mt-4 flex items-center justify-center gap-6 font-mono text-[13px] text-muted-foreground">
             <StatItem icon={<Users className="h-4 w-4" />} value="120k+" label="students" />
             <StatItem icon={<BookOpen className="h-4 w-4" />} value="480" label="lessons" />
             <StatItem icon={<Star className="h-4 w-4" />} value="4.9★" label="rating" />
