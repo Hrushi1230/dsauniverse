@@ -144,9 +144,9 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const SettingsBillingRoute = SettingsBillingRouteImport.update({
-  id: '/billing',
-  path: '/billing',
-  getParentRoute: () => SettingsRoute,
+  id: '/settings/billing',
+  path: '/settings/billing',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const PracticeTwoSumRoute = PracticeTwoSumRouteImport.update({
   id: '/practice/two-sum',
@@ -390,6 +390,7 @@ export interface RootRouteChildren {
   OnboardingPathRoute: typeof OnboardingPathRoute
   PracticeResultsRoute: typeof PracticeResultsRoute
   PracticeTwoSumRoute: typeof PracticeTwoSumRoute
+  SettingsBillingRoute: typeof SettingsBillingRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
@@ -544,10 +545,10 @@ declare module '@tanstack/react-router' {
     }
     '/settings/billing': {
       id: '/settings/billing'
-      path: '/billing'
+      path: '/settings/billing'
       fullPath: '/settings/billing'
       preLoaderRoute: typeof SettingsBillingRouteImport
-      parentRoute: typeof SettingsRoute
+      parentRoute: typeof rootRouteImport
     }
     '/practice/two-sum': {
       id: '/practice/two-sum'
@@ -621,18 +622,9 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingPathRoute: OnboardingPathRoute,
   PracticeResultsRoute: PracticeResultsRoute,
   PracticeTwoSumRoute: PracticeTwoSumRoute,
+  SettingsBillingRoute: SettingsBillingRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
