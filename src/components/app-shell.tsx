@@ -93,6 +93,17 @@ export function AppSidebar({
           </div>
         </div>
       </div>
+
+      {collapsible && (
+        <div className="px-4 pb-4">
+          <button className="flex w-full items-center gap-3 rounded-xl px-2 py-2 font-sans text-[14px] text-muted-foreground hover:bg-secondary">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-white">
+              <ChevronsLeft className="h-4 w-4" strokeWidth={1.8} />
+            </span>
+            Collapse
+          </button>
+        </div>
+      )}
     </aside>
   );
 }
