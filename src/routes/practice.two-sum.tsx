@@ -166,7 +166,7 @@ function TestCases() {
                 )}
                 <span className="font-mono text-[13px] text-foreground">Test case {t.n}</span>
               </span>
-              <span className="min-w-0 flex-1 whitespace-nowrap font-mono text-[12px] text-muted-foreground">
+              <span className="w-[216px] shrink-0 whitespace-nowrap font-mono text-[12px] text-muted-foreground">
                 <span className="text-muted-foreground">Input:</span>{" "}
                 <span className="text-foreground">{t.input}</span>
               </span>
@@ -179,7 +179,7 @@ function TestCases() {
                 </div>
               </span>
               <span
-                className={`inline-flex h-7 w-[76px] shrink-0 items-center justify-center rounded-lg font-mono text-[12px] ${
+                className={`ml-auto inline-flex h-7 w-[76px] shrink-0 items-center justify-center rounded-lg font-mono text-[12px] ${
                   passed
                     ? "bg-primary-tint text-primary"
                     : "border border-hairline bg-white text-muted-foreground"
