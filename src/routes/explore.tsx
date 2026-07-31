@@ -478,7 +478,7 @@ function ExplorePage() {
           <div className="mt-3.5 flex items-end gap-6 rounded-2xl border border-hairline bg-white px-5 py-3">
             <div className="min-w-0">
               <div className="mb-2 font-mono text-[12px] text-muted-foreground">Category</div>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex items-center gap-2">
                 {CATEGORIES.map((c) => {
                   const active = c === "Graphs";
                   return (
@@ -499,12 +499,12 @@ function ExplorePage() {
               </div>
             </div>
 
-            <div className="ml-auto flex shrink-0 items-end gap-4">
+            <div className="ml-auto flex shrink-0 items-end gap-3">
               <div>
                 <div className="mb-2 font-mono text-[12px] text-muted-foreground">Difficulty</div>
                 <button
                   type="button"
-                  className="flex h-9 w-[140px] items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
+                  className="flex h-9 w-[124px] items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
                 >
                   All levels
                   <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
@@ -514,7 +514,7 @@ function ExplorePage() {
                 <div className="mb-2 font-mono text-[12px] text-muted-foreground">Sort:</div>
                 <button
                   type="button"
-                  className="flex h-9 w-[190px] items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
+                  className="flex h-9 w-[164px] items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
                 >
                   Recommended
                   <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
