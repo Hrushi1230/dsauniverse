@@ -147,7 +147,7 @@ function TreeCard() {
   );
 }
 
-const CODE: { kw?: string; text: string }[][] = [
+const CODE: { kw?: string; text?: string }[][] = [
   [{ kw: "from" }, { text: " collections " }, { kw: "import" }, { text: " deque" }],
   [{ kw: "def" }, { text: " traverse(root):" }],
   [{ text: "    q = deque([root])" }],
