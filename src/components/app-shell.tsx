@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   Award,
   Bell,
+  ChevronsLeft,
   Code2,
   Compass,
   Flame,
@@ -32,7 +33,13 @@ const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
   { label: "Achievements", icon: Award, to: "/dashboard" },
 ];
 
-export function AppSidebar({ active }: { active: AppNavKey }) {
+export function AppSidebar({
+  active,
+  collapsible,
+}: {
+  active: AppNavKey;
+  collapsible?: boolean;
+}) {
   return (
     <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-white">
       <div className="flex h-[68px] shrink-0 items-center px-6">
@@ -87,6 +94,17 @@ export function AppSidebar({ active }: { active: AppNavKey }) {
           </div>
         </div>
       </div>
+
+      {collapsible && (
+        <div className="px-4 pb-4">
+          <button className="flex w-full items-center gap-3 rounded-xl px-2 py-2 font-sans text-[14px] text-muted-foreground hover:bg-secondary">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-white">
+              <ChevronsLeft className="h-4 w-4" strokeWidth={1.8} />
+            </span>
+            Collapse
+          </button>
+        </div>
+      )}
     </aside>
   );
 }

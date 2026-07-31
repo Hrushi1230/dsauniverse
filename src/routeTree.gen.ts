@@ -26,6 +26,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
+import { Route as AlgorithmsBfsRouteImport } from './routes/algorithms.bfs'
 
 const VisualizerRoute = VisualizerRouteImport.update({
   id: '/visualizer',
@@ -112,6 +113,11 @@ const OnboardingAssessmentRoute = OnboardingAssessmentRouteImport.update({
   path: '/onboarding/assessment',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlgorithmsBfsRoute = AlgorithmsBfsRouteImport.update({
+  id: '/algorithms/bfs',
+  path: '/algorithms/bfs',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -128,6 +134,7 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
+  '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
@@ -147,6 +154,7 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
+  '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
@@ -167,6 +175,7 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
+  '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
@@ -188,6 +197,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/visualizer'
+    | '/algorithms/bfs'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
@@ -207,6 +217,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/visualizer'
+    | '/algorithms/bfs'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
@@ -226,6 +237,7 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/verify-email'
     | '/visualizer'
+    | '/algorithms/bfs'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
@@ -246,6 +258,7 @@ export interface RootRouteChildren {
   ResetPasswordRoute: typeof ResetPasswordRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
+  AlgorithmsBfsRoute: typeof AlgorithmsBfsRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
   OnboardingPathRoute: typeof OnboardingPathRoute
@@ -372,6 +385,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingAssessmentRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/algorithms/bfs': {
+      id: '/algorithms/bfs'
+      path: '/algorithms/bfs'
+      fullPath: '/algorithms/bfs'
+      preLoaderRoute: typeof AlgorithmsBfsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -390,6 +410,7 @@ const rootRouteChildren: RootRouteChildren = {
   ResetPasswordRoute: ResetPasswordRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
+  AlgorithmsBfsRoute: AlgorithmsBfsRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
   OnboardingPathRoute: OnboardingPathRoute,
