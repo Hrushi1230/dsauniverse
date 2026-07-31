@@ -32,6 +32,9 @@
   --color-tint: var(--tint);
   --color-hairline: var(--hairline);
 
+  --color-code-keyword: var(--code-keyword);
+  --color-code-fn: var(--code-fn);
+
   /* Semantic-only */
   --color-warning: var(--warning);
   --color-warning-tint: var(--warning-tint);
@@ -102,6 +105,10 @@
   --accent-strong: #0b7f6d;
   --highlight: #14b8a6;
   --tint: #e6f5f2;
+
+  /* Code syntax */
+  --code-keyword: #0b7f6d;
+  --code-fn: #3f5a54;
 
   /* Semantic */
   --warning: #b4791a;

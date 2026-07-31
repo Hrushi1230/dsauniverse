@@ -188,10 +188,10 @@ function VisualizerCard() {
 
 
 function Kw({ children }: { children: React.ReactNode }) {
-  return <span className="text-[#7a3fbf]">{children}</span>;
+  return <span className="text-code-keyword">{children}</span>;
 }
 function Fn({ children }: { children: React.ReactNode }) {
-  return <span className="text-[#0e6b9c]">{children}</span>;
+  return <span className="text-code-fn">{children}</span>;
 }
 function LegendDot({ color, label, ring }: { color: string; label: string; ring?: boolean }) {
   return (
