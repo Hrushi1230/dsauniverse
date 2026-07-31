@@ -197,7 +197,7 @@ function CodePane() {
                 )}
                 {n}
               </span>
-              <span className="border-l border-hairline pl-3 text-foreground">
+              <span className="whitespace-pre border-l border-hairline pl-3 text-foreground">
                 {line.length === 0 ? "\u00a0" : null}
                 {line.map((tok, k) => (
                   <span key={k} className={tok.c ? TOK_CLASS[tok.c] : undefined}>
@@ -393,7 +393,7 @@ function BfsWorkspace() {
             </div>
             <div className="px-5 py-3">
               <div className="font-mono text-[12px] text-muted-foreground">Visual options</div>
-              <div className="mt-2 flex h-9 items-center gap-5">
+              <div className="mt-2 flex h-9 items-center gap-4">
                 <CheckOption label="Show labels" checked />
                 <CheckOption label="Show queue" checked />
                 <CheckOption label="Highlight level" />
@@ -471,7 +471,7 @@ function Timeline() {
 
 function CheckOption({ label, checked }: { label: string; checked?: boolean }) {
   return (
-    <span className="inline-flex items-center gap-2 font-sans text-[13px] text-foreground">
+    <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-sans text-[13px] text-foreground">
       <span
         className={`flex h-[18px] w-[18px] items-center justify-center rounded-[6px] border ${
           checked ? "border-primary bg-primary" : "border-hairline bg-white"
