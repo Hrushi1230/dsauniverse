@@ -68,8 +68,8 @@ function LeftPanel() {
   const [agreed, setAgreed] = useState(true);
 
   return (
-    <section className="flex flex-1 items-center justify-center px-6 py-12 lg:py-0">
-      <div className="w-full max-w-[440px] rounded-2xl border border-hairline bg-white p-8 shadow-sm">
+    <section className="flex flex-1 items-center justify-center px-6 py-12">
+      <div className="w-full max-w-[500px] rounded-2xl border border-hairline bg-white p-8 my-10 shadow-sm">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] tracking-wider text-primary">
           <span className="text-[10px]">◆</span> CREATE ACCOUNT
         </div>
