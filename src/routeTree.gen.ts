@@ -16,6 +16,7 @@ import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
+import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CampusRouteImport } from './routes/campus'
 import { Route as BlogRouteImport } from './routes/blog'
@@ -58,6 +59,11 @@ const LoginRoute = LoginRouteImport.update({
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
   id: '/forgot-password',
   path: '/forgot-password',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DashboardRoute = DashboardRouteImport.update({
+  id: '/dashboard',
+  path: '/dashboard',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ContactRoute = ContactRouteImport.update({
@@ -107,6 +113,7 @@ export interface FileRoutesByFullPath {
   '/blog': typeof BlogRoute
   '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/paths': typeof PathsRoute
@@ -124,6 +131,7 @@ export interface FileRoutesByTo {
   '/blog': typeof BlogRoute
   '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/paths': typeof PathsRoute
@@ -142,6 +150,7 @@ export interface FileRoutesById {
   '/blog': typeof BlogRoute
   '/campus': typeof CampusRoute
   '/contact': typeof ContactRoute
+  '/dashboard': typeof DashboardRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
   '/paths': typeof PathsRoute
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/campus'
     | '/contact'
+    | '/dashboard'
     | '/forgot-password'
     | '/login'
     | '/paths'
@@ -178,6 +188,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/campus'
     | '/contact'
+    | '/dashboard'
     | '/forgot-password'
     | '/login'
     | '/paths'
@@ -195,6 +206,7 @@ export interface FileRouteTypes {
     | '/blog'
     | '/campus'
     | '/contact'
+    | '/dashboard'
     | '/forgot-password'
     | '/login'
     | '/paths'
@@ -213,6 +225,7 @@ export interface RootRouteChildren {
   BlogRoute: typeof BlogRoute
   CampusRoute: typeof CampusRoute
   ContactRoute: typeof ContactRoute
+  DashboardRoute: typeof DashboardRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
   PathsRoute: typeof PathsRoute
@@ -274,6 +287,13 @@ declare module '@tanstack/react-router' {
       path: '/forgot-password'
       fullPath: '/forgot-password'
       preLoaderRoute: typeof ForgotPasswordRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/dashboard': {
+      id: '/dashboard'
+      path: '/dashboard'
+      fullPath: '/dashboard'
+      preLoaderRoute: typeof DashboardRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/contact': {
@@ -341,6 +361,7 @@ const rootRouteChildren: RootRouteChildren = {
   BlogRoute: BlogRoute,
   CampusRoute: CampusRoute,
   ContactRoute: ContactRoute,
+  DashboardRoute: DashboardRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
   PathsRoute: PathsRoute,
