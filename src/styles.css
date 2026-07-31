@@ -127,6 +127,13 @@
   --warning-tint: #fbf3e3;
   --error: #c0453e;
   --error-tint: #fbeceb;
+  --success: #16785f;
+  --success-tint: #e7f4ef;
+
+  /* Motion */
+  --duration-fast-token: 120ms;
+  --duration-base-token: 220ms;
+  --duration-slow-token: 380ms;
 
   /* Visualization states */
   --viz-idle: #eef2f1;
@@ -143,8 +150,13 @@
   --viz-excluded-ink: #a7b0ad;
   --viz-compare: #c0453e;
   --viz-compare-ink: #ffffff;
+  --viz-sorted: #dceee9;
+  --viz-sorted-ink: #12564a;
   --viz-edge: #c9d2cf;
   --viz-edge-active: #0e9c86;
+  --viz-edge-tree: #0b7f6d;
+  --viz-edge-rejected: #cfd6d4;
+
 
   /* shadcn mapping */
   --background: var(--paper);
