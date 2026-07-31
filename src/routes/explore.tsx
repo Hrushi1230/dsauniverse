@@ -1,5 +1,5 @@
 import type React from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { AppSidebar, AppTopBar } from "@/components/app-shell";
 
@@ -446,12 +446,12 @@ function AlgoCard({ card }: { card: Card }) {
             style={{ width: `${card.progress}%` }}
           />
         </div>
-        <button
-          type="button"
+        <Link
+          to="/algorithms/bfs"
           className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[12.5px] text-primary transition-opacity hover:opacity-80"
         >
           Open <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.9} />
-        </button>
+        </Link>
       </div>
     </article>
   );
