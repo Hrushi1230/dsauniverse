@@ -40,6 +40,13 @@
   --color-warning-tint: var(--warning-tint);
   --color-error: var(--error);
   --color-error-tint: var(--error-tint);
+  --color-success: var(--success);
+  --color-success-tint: var(--success-tint);
+
+  /* Motion */
+  --duration-fast: var(--duration-fast-token);
+  --duration-base: var(--duration-base-token);
+  --duration-slow: var(--duration-slow-token);
 
   /* Visualization states */
   --color-viz-idle: var(--viz-idle);
@@ -56,8 +63,13 @@
   --color-viz-excluded-ink: var(--viz-excluded-ink);
   --color-viz-compare: var(--viz-compare);
   --color-viz-compare-ink: var(--viz-compare-ink);
+  --color-viz-sorted: var(--viz-sorted);
+  --color-viz-sorted-ink: var(--viz-sorted-ink);
   --color-viz-edge: var(--viz-edge);
   --color-viz-edge-active: var(--viz-edge-active);
+  --color-viz-edge-tree: var(--viz-edge-tree);
+  --color-viz-edge-rejected: var(--viz-edge-rejected);
+
 
   /* shadcn surface mapping (unchanged behaviour) */
   --color-background: var(--background);
