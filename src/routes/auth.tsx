@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff, Check, Users, BookOpen, Star } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
