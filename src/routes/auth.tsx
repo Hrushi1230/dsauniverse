@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff, Check, Users, BookOpen, Star } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
@@ -66,6 +66,7 @@ function AuthTopBar() {
 function LeftPanel() {
   const [showPassword, setShowPassword] = useState(false);
   const [agreed, setAgreed] = useState(true);
+  const navigate = useNavigate();
 
   return (
     <section className="flex flex-1 items-center justify-center px-6 py-6">
@@ -100,6 +101,7 @@ function LeftPanel() {
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
+            navigate({ to: "/verify-email" });
           }}
         >
           <div className="space-y-1.5">
