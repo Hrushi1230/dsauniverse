@@ -121,7 +121,7 @@ function Quests() {
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={[]} search />
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-5">
+        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-4">
           <div className="flex shrink-0 items-start justify-between">
             <div>
               <h1 className="text-[30px] font-semibold leading-none tracking-tight text-foreground">
@@ -153,11 +153,11 @@ function Quests() {
             ))}
           </div>
 
-          <h2 className="mt-4 shrink-0 font-mono text-[14px] text-foreground">Daily quests</h2>
+          <h2 className="mt-3 shrink-0 font-mono text-[14px] text-foreground">Daily quests</h2>
 
           <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-white">
             {DAILY.map(({ icon: Icon, title, detail, pct, count, done, flame }) => (
-              <div key={title} className="flex items-center gap-4 px-5 py-3.5">
+              <div key={title} className="flex items-center gap-4 px-5 py-3">
                 <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-hairline bg-primary-tint/60">
                   <Icon className="h-6 w-6 text-primary" strokeWidth={1.7} />
                 </span>
@@ -202,7 +202,7 @@ function Quests() {
           </div>
 
           {/* Weekly challenge */}
-          <div className="mt-4 flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-primary-tint/60 px-7 py-5">
+          <div className="mt-3 flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-primary-tint/60 px-7 py-4">
             <GraphMasterGlyph />
             <div className="min-w-0 flex-1">
               <div className="font-mono text-[13px] text-primary">Weekly challenge</div>
@@ -223,7 +223,7 @@ function Quests() {
             </button>
           </div>
 
-          <div className="mt-3.5 inline-flex shrink-0 items-center gap-2 font-mono text-[13px] text-muted-foreground">
+          <div className="mt-3 inline-flex shrink-0 items-center gap-2 font-mono text-[13px] text-muted-foreground">
             <Shield className="h-4 w-4 text-primary" strokeWidth={1.8} />
             Streak freezes: <span className="text-foreground">2 available</span>
           </div>
