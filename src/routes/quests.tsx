@@ -74,13 +74,13 @@ function Ring({ value, total }: { value: number; total: number }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 104 104" className="h-[104px] w-[104px]" role="img" aria-label={`${value} of ${total}`}>
-      <circle cx={52} cy={52} r={r} fill="none" stroke="#e4e9e7" strokeWidth={7} />
+      <circle cx={52} cy={52} r={r} fill="none" stroke="var(--hairline)" strokeWidth={7} />
       <circle
         cx={52}
         cy={52}
         r={r}
         fill="none"
-        stroke="#0e9c86"
+        stroke="var(--primary)"
         strokeWidth={7}
         strokeLinecap="round"
         strokeDasharray={`${(c * value) / total} ${c}`}
@@ -90,7 +90,7 @@ function Ring({ value, total }: { value: number; total: number }) {
         x={52}
         y={57}
         textAnchor="middle"
-        fill="#0e1513"
+        fill="var(--ink)"
         fontFamily="JetBrains Mono, monospace"
         fontSize={16}
       >
@@ -103,12 +103,12 @@ function Ring({ value, total }: { value: number; total: number }) {
 function GraphMasterGlyph() {
   return (
     <svg viewBox="0 0 88 76" className="h-[76px] w-[88px]" role="img" aria-label="Graph challenge">
-      <g stroke="#0e9c86" strokeWidth={1.8} fill="none" strokeLinecap="round">
+      <g stroke="var(--primary)" strokeWidth={1.8} fill="none" strokeLinecap="round">
         <path d="M44 14 L18 60 M44 14 L70 60 M18 60 L70 60" />
       </g>
-      <circle cx={44} cy={14} r={7.5} fill="#ffffff" stroke="#0e9c86" strokeWidth={1.8} />
-      <circle cx={18} cy={60} r={7.5} fill="#ffffff" stroke="#0e9c86" strokeWidth={1.8} />
-      <circle cx={70} cy={60} r={7.5} fill="#0e9c86" />
+      <circle cx={44} cy={14} r={7.5} fill="var(--card)" stroke="var(--primary)" strokeWidth={1.8} />
+      <circle cx={18} cy={60} r={7.5} fill="var(--card)" stroke="var(--primary)" strokeWidth={1.8} />
+      <circle cx={70} cy={60} r={7.5} fill="var(--primary)" />
     </svg>
   );
 }

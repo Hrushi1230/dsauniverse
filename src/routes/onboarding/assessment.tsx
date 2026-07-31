@@ -96,7 +96,7 @@ function TreeCard() {
                 cx={n.x}
                 cy={n.y}
                 r="17"
-                fill={isRoot ? "var(--primary)" : "#ffffff"}
+                fill={isRoot ? "var(--primary)" : "var(--card)"}
                 stroke={isRoot ? "var(--primary)" : "var(--hairline)"}
                 strokeWidth="1.5"
               />
@@ -106,7 +106,7 @@ function TreeCard() {
                 textAnchor="middle"
                 fontSize="14"
                 fontFamily="JetBrains Mono, monospace"
-                fill={isRoot ? "#ffffff" : "var(--foreground)"}
+                fill={isRoot ? "var(--card)" : "var(--foreground)"}
               >
                 {n.id}
               </text>
@@ -128,7 +128,7 @@ function TreeCard() {
             cx="182"
             cy="198"
             r="6"
-            fill="#ffffff"
+            fill="var(--card)"
             stroke="var(--hairline)"
             strokeWidth="1.5"
           />

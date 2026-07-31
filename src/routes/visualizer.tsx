@@ -50,7 +50,7 @@ function Fn({ children }: { children: React.ReactNode }) {
   return <span className="text-[#0e6b9c]">{children}</span>;
 }
 function Str({ children }: { children: React.ReactNode }) {
-  return <span className="text-[#0e9c86]">{children}</span>;
+  return <span className="text-primary">{children}</span>;
 }
 
 function CalloutPill({ children }: { children: React.ReactNode }) {
@@ -181,7 +181,7 @@ function QuicksortBars() {
         >
           <path
             d="M2 16 Q2 4 50 4 Q98 4 98 16"
-            stroke="#0e9c86"
+            stroke="var(--primary)"
             strokeWidth="1.25"
             fill="none"
           />
@@ -205,7 +205,7 @@ function QuicksortBars() {
                 className={`relative w-full rounded-t-md ${
                   isTeal
                     ? "bg-primary"
-                    : "bg-[#eef2f0] border-x border-t border-hairline"
+                    : "bg-viz-idle border-x border-t border-hairline"
                 }`}
                 style={{ height: `${(v / maxV) * 170 + 30}px` }}
               >
@@ -262,7 +262,7 @@ function QuicksortDemo() {
       <div className="rounded-2xl border border-hairline bg-card p-6 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_16px_40px_-20px_rgba(14,21,19,0.12)]">
         <div className="grid grid-cols-[1.15fr_1.1fr_0.75fr] gap-6">
           {/* LEFT: bars */}
-          <div className="rounded-xl border border-hairline bg-[#fbfdfc] p-5">
+          <div className="rounded-xl border border-hairline bg-paper p-5">
             <div className="mb-3 flex items-center justify-between">
               <span className="font-mono text-[13px] text-foreground">
                 Quicksort (Lomuto Partition)
@@ -277,7 +277,7 @@ function QuicksortDemo() {
 
           {/* CENTER: code */}
           <div className="overflow-hidden rounded-xl border border-hairline bg-card">
-            <div className="flex items-center justify-between border-b border-hairline bg-[#fafcfb] px-3 py-2">
+            <div className="flex items-center justify-between border-b border-hairline bg-paper px-3 py-2">
               <span className="font-mono text-[12px] text-foreground">
                 Code (Python)
               </span>
@@ -306,7 +306,7 @@ function QuicksortDemo() {
           </div>
 
           {/* RIGHT: explanation */}
-          <div className="rounded-xl border border-hairline bg-[#fbfdfc] p-4">
+          <div className="rounded-xl border border-hairline bg-paper p-4">
             <div className="mb-2 font-sans text-[13px] font-semibold text-foreground">
               Explanation
             </div>
@@ -454,8 +454,8 @@ function MiniBfsTree() {
     [2, 5],
   ];
   const fill = (s: string) =>
-    s === "current" ? "#0e9c86" : s === "visited" ? "#cfeae4" : "#ffffff";
-  const stroke = (s: string) => (s === "unvisited" ? "#c8d1cd" : "#0e9c86");
+    s === "current" ? "var(--primary)" : s === "visited" ? "var(--primary-tint-strong)" : "var(--card)";
+  const stroke = (s: string) => (s === "unvisited" ? "var(--viz-edge)" : "var(--primary)");
   const map = Object.fromEntries(nodes.map((n) => [n.id, n]));
   return (
     <svg viewBox="0 0 170 155" className="w-full">
@@ -466,7 +466,7 @@ function MiniBfsTree() {
           y1={map[a].y}
           x2={map[b].x}
           y2={map[b].y}
-          stroke="#c8d1cd"
+          stroke="var(--viz-edge)"
           strokeWidth="1.25"
         />
       ))}
@@ -484,7 +484,7 @@ function MiniBfsTree() {
             x={n.x}
             y={n.y + 4}
             textAnchor="middle"
-            fill={n.state === "current" ? "#fff" : "#0e1513"}
+            fill={n.state === "current" ? "var(--card)" : "var(--ink)"}
             fontSize="12"
             fontFamily="JetBrains Mono, monospace"
           >
@@ -537,9 +537,9 @@ function AlgorithmGrid() {
     <svg viewBox="0 0 40 24" className="h-6 w-10" fill="none" stroke="currentColor" strokeWidth="1.5">
       <line x1="8" y1="18" x2="20" y2="6" />
       <line x1="20" y1="6" x2="32" y2="18" />
-      <circle cx="8" cy="18" r="3" fill="#ffffff" />
+      <circle cx="8" cy="18" r="3" fill="var(--card)" />
       <circle cx="20" cy="6" r="3" fill="currentColor" />
-      <circle cx="32" cy="18" r="3" fill="#ffffff" />
+      <circle cx="32" cy="18" r="3" fill="var(--card)" />
     </svg>
   );
   const dijkstraIcon = (
@@ -547,10 +547,10 @@ function AlgorithmGrid() {
       <line x1="6" y1="12" x2="20" y2="6" />
       <line x1="20" y1="6" x2="34" y2="12" />
       <line x1="20" y1="6" x2="20" y2="20" />
-      <circle cx="6" cy="12" r="3" fill="#ffffff" />
+      <circle cx="6" cy="12" r="3" fill="var(--card)" />
       <circle cx="20" cy="6" r="3" fill="currentColor" />
-      <circle cx="34" cy="12" r="3" fill="#ffffff" />
-      <circle cx="20" cy="20" r="3" fill="#ffffff" />
+      <circle cx="34" cy="12" r="3" fill="var(--card)" />
+      <circle cx="20" cy="20" r="3" fill="var(--card)" />
     </svg>
   );
   const barsIcon = (
@@ -566,8 +566,8 @@ function AlgorithmGrid() {
       <line x1="8" y1="6" x2="20" y2="18" />
       <line x1="32" y1="6" x2="20" y2="18" />
       <line x1="20" y1="18" x2="20" y2="22" />
-      <circle cx="8" cy="6" r="2.5" fill="#ffffff" />
-      <circle cx="32" cy="6" r="2.5" fill="#ffffff" />
+      <circle cx="8" cy="6" r="2.5" fill="var(--card)" />
+      <circle cx="32" cy="6" r="2.5" fill="var(--card)" />
       <circle cx="20" cy="18" r="2.5" fill="currentColor" />
     </svg>
   );
@@ -668,7 +668,7 @@ function CtaBand() {
             <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />
           </div>
           <div className="flex items-center gap-2">
-            <Play size={20} className="text-primary" fill="#0e9c86" />
+            <Play size={20} className="text-primary" fill="var(--primary)" />
             <AlgoraGlyph size={28} />
           </div>
         </div>

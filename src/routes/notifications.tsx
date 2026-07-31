@@ -115,7 +115,7 @@ function Toggle({ on }: { on: boolean }) {
   return (
     <span
       className={`flex h-6 w-11 shrink-0 items-center rounded-full px-0.5 ${
-        on ? "bg-primary" : "bg-[#dde4e1]"
+        on ? "bg-primary" : "bg-hairline"
       }`}
     >
       <span className={`h-5 w-5 rounded-full bg-card ${on ? "ml-auto" : ""}`} />

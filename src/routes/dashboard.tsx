@@ -55,7 +55,7 @@ function StreakCard() {
                   <path
                     d="M2 5.2 L4 7.2 L8 3"
                     fill="none"
-                    stroke="#ffffff"
+                    stroke="var(--card)"
                     strokeWidth="1.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"

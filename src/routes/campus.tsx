@@ -41,7 +41,7 @@ function Check({ size = 15 }: { size?: number }) {
       <path
         d="M6 10.3 L8.7 13 L14 7.6"
         fill="none"
-        stroke="#ffffff"
+        stroke="var(--card)"
         strokeWidth="1.9"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -408,7 +408,7 @@ function CtaBand() {
         </div>
 
         <svg width="72" height="90" viewBox="0 0 72 90" className="shrink-0 text-primary" aria-hidden>
-          <rect x="8" y="8" width="56" height="74" rx="4" fill="#ffffff" stroke="currentColor" strokeWidth="1.2" />
+          <rect x="8" y="8" width="56" height="74" rx="4" fill="var(--card)" stroke="currentColor" strokeWidth="1.2" />
           <line x1="20" y1="24" x2="52" y2="24" stroke="currentColor" strokeWidth="1.4" />
           <line x1="20" y1="34" x2="52" y2="34" stroke="currentColor" strokeWidth="1.4" />
           <line x1="20" y1="44" x2="44" y2="44" stroke="currentColor" strokeWidth="1.4" />

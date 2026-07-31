@@ -435,15 +435,15 @@ function Testimonials() {
 function BrowserMockIcon() {
   return (
     <svg width="120" height="88" viewBox="0 0 120 88" fill="none" aria-hidden>
-      <rect x="1" y="1" width="118" height="86" rx="8" fill="#fff" stroke="#0e9c86" strokeWidth="1.3" />
-      <line x1="1" y1="18" x2="119" y2="18" stroke="#0e9c86" strokeWidth="1.1" />
-      <circle cx="9" cy="9.5" r="1.6" fill="#0e9c86" />
-      <circle cx="15" cy="9.5" r="1.6" fill="#0e9c86" />
-      <circle cx="21" cy="9.5" r="1.6" fill="#0e9c86" />
-      <path d="M18 68 Q40 40 60 55 T100 34" stroke="#0e9c86" strokeWidth="1.4" strokeDasharray="3 3" fill="none" />
-      <circle cx="18" cy="68" r="3" fill="#0e9c86" />
-      <path d="M98 30 v10 M98 30 h10 l-3 3 3 3 h-10" stroke="#0e9c86" strokeWidth="1.4" fill="none" />
-      <polygon points="42,38 42,54 56,46" fill="#0e9c86" />
+      <rect x="1" y="1" width="118" height="86" rx="8" fill="var(--card)" stroke="var(--primary)" strokeWidth="1.3" />
+      <line x1="1" y1="18" x2="119" y2="18" stroke="var(--primary)" strokeWidth="1.1" />
+      <circle cx="9" cy="9.5" r="1.6" fill="var(--primary)" />
+      <circle cx="15" cy="9.5" r="1.6" fill="var(--primary)" />
+      <circle cx="21" cy="9.5" r="1.6" fill="var(--primary)" />
+      <path d="M18 68 Q40 40 60 55 T100 34" stroke="var(--primary)" strokeWidth="1.4" strokeDasharray="3 3" fill="none" />
+      <circle cx="18" cy="68" r="3" fill="var(--primary)" />
+      <path d="M98 30 v10 M98 30 h10 l-3 3 3 3 h-10" stroke="var(--primary)" strokeWidth="1.4" fill="none" />
+      <polygon points="42,38 42,54 56,46" fill="var(--primary)" />
     </svg>
   );
 }
@@ -451,10 +451,10 @@ function BrowserMockIcon() {
 function FlagPathIcon() {
   return (
     <svg width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden>
-      <circle cx="60" cy="60" r="46" stroke="#0e9c86" strokeWidth="1.4" strokeDasharray="3 4" />
-      <path d="M60 40 v40" stroke="#0e9c86" strokeWidth="1.6" />
-      <path d="M60 40 h20 l-4 6 4 6 h-20" stroke="#0e9c86" strokeWidth="1.6" fill="none" />
-      <circle cx="60" cy="82" r="2.5" fill="#0e9c86" />
+      <circle cx="60" cy="60" r="46" stroke="var(--primary)" strokeWidth="1.4" strokeDasharray="3 4" />
+      <path d="M60 40 v40" stroke="var(--primary)" strokeWidth="1.6" />
+      <path d="M60 40 h20 l-4 6 4 6 h-20" stroke="var(--primary)" strokeWidth="1.6" fill="none" />
+      <circle cx="60" cy="82" r="2.5" fill="var(--primary)" />
     </svg>
   );
 }

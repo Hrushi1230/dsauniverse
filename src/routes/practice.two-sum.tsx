@@ -227,7 +227,7 @@ function PracticeChallenge() {
 
             <div className="min-h-0 flex-1 overflow-hidden px-6 pt-4">
               <div className="flex items-center gap-2.5">
-                <span className="rounded-lg border border-[#e7d9b8] bg-[#fbf5e6] px-2.5 py-1 font-mono text-[12px] text-[#8a6d1f]">
+                <span className="rounded-lg border border-warning bg-warning-tint px-2.5 py-1 font-mono text-[12px] text-warning">
                   Medium
                 </span>
                 <span className="rounded-lg border border-hairline bg-primary-tint px-2.5 py-1 font-mono text-[12px] text-primary">

@@ -57,7 +57,7 @@ function Flecks() {
           width={f.w}
           height={2.4}
           rx={1.2}
-          fill="#0e9c86"
+          fill="var(--primary)"
           opacity={0.45}
           transform={`rotate(${f.r} ${f.x} ${f.y})`}
         />
@@ -69,17 +69,17 @@ function Flecks() {
 function ComplexityCurve() {
   return (
     <svg viewBox="0 0 190 96" className="h-[96px] w-[190px]" aria-hidden="true">
-      <line x1={10} y1={4} x2={10} y2={86} stroke="#e4e9e7" strokeDasharray="3 3" />
-      <line x1={10} y1={86} x2={182} y2={86} stroke="#e4e9e7" strokeDasharray="3 3" />
+      <line x1={10} y1={4} x2={10} y2={86} stroke="var(--hairline)" strokeDasharray="3 3" />
+      <line x1={10} y1={86} x2={182} y2={86} stroke="var(--hairline)" strokeDasharray="3 3" />
       <path
         d="M14 82 C 70 80, 120 62, 158 18"
         fill="none"
-        stroke="#0e9c86"
+        stroke="var(--primary)"
         strokeWidth={2}
         strokeLinecap="round"
         opacity={0.75}
       />
-      <path d="M150 16 L162 12 L158 24 Z" fill="#0e9c86" opacity={0.75} />
+      <path d="M150 16 L162 12 L158 24 Z" fill="var(--primary)" opacity={0.75} />
     </svg>
   );
 }

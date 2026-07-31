@@ -38,10 +38,10 @@ export const Route = createFileRoute("/algorithms/bfs")({
   }),
 });
 
-const TEAL = "#0e9c86";
-const TEAL_PALE = "#c9e9e2";
-const INK = "#0e1513";
-const EDGE = "#c3cdc9";
+const TEAL = "var(--primary)";
+const TEAL_PALE = "var(--primary-tint-strong)";
+const INK = "var(--ink)";
+const EDGE = "var(--viz-edge)";
 
 /* ---------------- Tree canvas ---------------- */
 
@@ -73,7 +73,7 @@ const EDGES: [number, number][] = [
 function nodeFill(s: NodeState) {
   if (s === "current") return TEAL;
   if (s === "visited") return TEAL_PALE;
-  return "#ffffff";
+  return "var(--card)";
 }
 
 function TreeCanvas() {
@@ -119,7 +119,7 @@ function TreeCanvas() {
             x={n.x}
             y={n.y + 5}
             textAnchor="middle"
-            fill={n.state === "current" ? "#ffffff" : INK}
+            fill={n.state === "current" ? "var(--card)" : INK}
             fontFamily="JetBrains Mono, monospace"
             fontSize={15}
           >
@@ -160,9 +160,9 @@ const CODE: Tok[][] = [
 ];
 
 const TOK_CLASS: Record<string, string> = {
-  kw: "text-[#0e9c86]",
-  fn: "text-[#0e1513] font-medium",
-  str: "text-[#5b6763]",
+  kw: "text-primary",
+  fn: "text-ink font-medium",
+  str: "text-slate",
 };
 
 function CodePane() {
@@ -258,7 +258,7 @@ function BfsWorkspace() {
             <h1 className="text-[30px] font-semibold leading-none tracking-tight text-foreground">
               Breadth-First Search
             </h1>
-            <span className="rounded-lg border border-[#e7d9b8] bg-[#fbf5e6] px-2.5 py-1 font-mono text-[12px] text-[#8a6d1f]">
+            <span className="rounded-lg border border-warning bg-warning-tint px-2.5 py-1 font-mono text-[12px] text-warning">
               Medium
             </span>
             <div className="ml-auto flex items-center gap-3">
@@ -289,7 +289,7 @@ function BfsWorkspace() {
                     <LegendDot fill={TEAL_PALE} stroke={TEAL} /> Visited
                   </div>
                   <div className="flex items-center gap-2 font-mono text-[11.5px] text-foreground">
-                    <LegendDot fill="#ffffff" stroke={EDGE} /> Unvisited
+                    <LegendDot fill="var(--card)" stroke={EDGE} /> Unvisited
                   </div>
                 </div>
                 <div className="h-full pt-1">
@@ -459,7 +459,7 @@ function Timeline() {
               left: `${(i / (dots - 1)) * 100}%`,
               width: isHead ? 12 : 7,
               height: isHead ? 12 : 7,
-              background: done ? TEAL : "#ffffff",
+              background: done ? TEAL : "var(--card)",
               border: `1.5px solid ${done ? TEAL : EDGE}`,
             }}
           />

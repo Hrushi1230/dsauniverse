@@ -23,9 +23,9 @@ export const Route = createFileRoute("/mastery-map")({
   }),
 });
 
-const TEAL = "#0e9c86";
-const EDGE = "#e4e9e7";
-const MUTED = "#5b6763";
+const TEAL = "var(--primary)";
+const EDGE = "var(--hairline)";
+const MUTED = "var(--slate)";
 
 type Skill = {
   id: string;
@@ -96,7 +96,7 @@ function SkillTree() {
             x={TIER_X[i]}
             y={16}
             textAnchor="middle"
-            fill="#0e1513"
+            fill="var(--ink)"
             fontFamily="Instrument Sans, sans-serif"
             fontSize={14}
             fontWeight={600}
@@ -149,7 +149,7 @@ function SkillTree() {
                 <path
                   d={`M${s.x - 7} ${s.y} l5 5 l9 -10`}
                   fill="none"
-                  stroke="#ffffff"
+                  stroke="var(--card)"
                   strokeWidth={2.4}
                   strokeLinecap="round"
                   strokeLinejoin="round"
@@ -159,7 +159,7 @@ function SkillTree() {
 
             {s.state === "progress" && (
               <>
-                <circle cx={s.x} cy={s.y} r={R} fill="#ffffff" stroke={EDGE} strokeWidth={3} />
+                <circle cx={s.x} cy={s.y} r={R} fill="var(--card)" stroke={EDGE} strokeWidth={3} />
                 <circle
                   cx={s.x}
                   cy={s.y}
@@ -175,7 +175,7 @@ function SkillTree() {
                   x={s.x}
                   y={s.y + 4}
                   textAnchor="middle"
-                  fill="#0e1513"
+                  fill="var(--ink)"
                   fontFamily="JetBrains Mono, monospace"
                   fontSize={11}
                 >
@@ -186,7 +186,7 @@ function SkillTree() {
 
             {s.state === "locked" && (
               <>
-                <circle cx={s.x} cy={s.y} r={R} fill="#f2f5f4" stroke={EDGE} strokeWidth={1.5} />
+                <circle cx={s.x} cy={s.y} r={R} fill="var(--secondary)" stroke={EDGE} strokeWidth={1.5} />
                 <g
                   transform={`translate(${s.x - 6} ${s.y - 7})`}
                   fill="none"
@@ -204,7 +204,7 @@ function SkillTree() {
               x={s.x}
               y={s.y + R + 17}
               textAnchor="middle"
-              fill={s.state === "locked" ? MUTED : "#0e1513"}
+              fill={s.state === "locked" ? MUTED : "var(--ink)"}
               fontFamily="Instrument Sans, sans-serif"
               fontSize={12.5}
             >

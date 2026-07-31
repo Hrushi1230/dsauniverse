@@ -70,20 +70,20 @@ const BADGES: Badge[] = [
 ];
 
 function Crest({ icon: Icon, muted }: { icon: LucideIcon; muted?: boolean }) {
-  const stroke = muted ? "#a9b3b0" : "#0e9c86";
+  const stroke = muted ? "var(--slate-soft)" : "var(--primary)";
   return (
     <span className="relative flex h-[62px] w-[56px] shrink-0 items-center justify-center">
       <svg viewBox="0 0 56 62" className="absolute inset-0 h-full w-full" aria-hidden="true">
         <path
           d="M28 2 52 15.5v31L28 60 4 46.5v-31z"
-          fill={muted ? "#f4f6f5" : "#ffffff"}
+          fill={muted ? "var(--muted)" : "var(--card)"}
           stroke={stroke}
           strokeWidth={1.6}
           strokeLinejoin="round"
         />
       </svg>
       <Icon
-        className={`relative h-6 w-6 ${muted ? "text-[#a9b3b0]" : "text-primary"}`}
+        className={`relative h-6 w-6 ${muted ? "text-slate-soft" : "text-primary"}`}
         strokeWidth={1.7}
       />
     </span>
@@ -152,7 +152,7 @@ function Achievements() {
                     b.state === "earned"
                       ? "border-primary/25 bg-primary-tint/40"
                       : locked
-                        ? "border-hairline bg-[#fafbfa]"
+                        ? "border-hairline bg-paper"
                         : "border-hairline bg-card"
                   }`}
                 >

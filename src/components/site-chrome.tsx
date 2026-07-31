@@ -3,9 +3,9 @@ import { Link } from "@tanstack/react-router";
 export function AlgoraGlyph({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
-      <line x1="8" y1="22" x2="24" y2="10" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="8" cy="22" r="4" fill="#ffffff" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="24" cy="10" r="4" fill="#0e9c86" stroke="#0e9c86" strokeWidth="1.75" />
+      <line x1="8" y1="22" x2="24" y2="10" stroke="var(--primary)" strokeWidth="1.75" />
+      <circle cx="8" cy="22" r="4" fill="var(--card)" stroke="var(--primary)" strokeWidth="1.75" />
+      <circle cx="24" cy="10" r="4" fill="var(--primary)" stroke="var(--primary)" strokeWidth="1.75" />
     </svg>
   );
 }

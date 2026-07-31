@@ -80,11 +80,11 @@ function Medallion({
       <path
         d="M16 8.5 22.4 12v7L16 22.5 9.6 19v-7z"
         fill="none"
-        stroke={active ? "#ffffff" : stroke}
+        stroke={active ? "var(--card)" : stroke}
         strokeWidth={1.4}
         strokeLinejoin="round"
       />
-      <circle cx={16} cy={15.5} r={2.2} fill={active ? "#ffffff" : stroke} />
+      <circle cx={16} cy={15.5} r={2.2} fill={active ? "var(--card)" : stroke} />
     </svg>
   );
 }
@@ -93,7 +93,7 @@ const TIERS = [
   { name: "Bronze", fill: "#f3e2d3", stroke: "#b07d4e" },
   { name: "Silver", fill: "#eef1f2", stroke: "#93a1a6" },
   { name: "Gold", fill: "#fbeec4", stroke: "#c9a23c" },
-  { name: "Teal", fill: "#0e9c86", stroke: "#0e9c86", current: true },
+  { name: "Teal", fill: "var(--primary)", stroke: "var(--primary)", current: true },
   { name: "Diamond", fill: "#eaf0f4", stroke: "#7d97a8" },
 ];
 
@@ -128,7 +128,7 @@ function Move({ move }: { move: number | null }) {
   return (
     <span
       className={`inline-flex items-center gap-1 font-mono text-[13px] ${
-        up ? "text-primary" : "text-[#c2544a]"
+        up ? "text-primary" : "text-error"
       }`}
     >
       {up ? (

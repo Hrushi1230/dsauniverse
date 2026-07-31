@@ -25,9 +25,9 @@ export const Route = createFileRoute("/explore")({
   }),
 });
 
-const TEAL = "#0e9c86";
-const INK = "#0e1513";
-const LINE = "#c3cdc9";
+const TEAL = "var(--primary)";
+const INK = "var(--ink)";
+const LINE = "var(--viz-edge)";
 
 function TealPeriod() {
   return <span className="ml-1 inline-block h-2.5 w-2.5 bg-primary align-baseline" />;
@@ -54,7 +54,7 @@ function Node({
         cx={cx}
         cy={cy}
         r={r}
-        fill={filled ? TEAL : "#ffffff"}
+        fill={filled ? TEAL : "var(--card)"}
         stroke={filled ? TEAL : LINE}
         strokeWidth="1.25"
       />
@@ -64,7 +64,7 @@ function Node({
         textAnchor="middle"
         fontFamily="JetBrains Mono, monospace"
         fontSize="10"
-        fill={filled ? "#ffffff" : INK}
+        fill={filled ? "var(--card)" : INK}
       >
         {n}
       </text>
@@ -171,7 +171,7 @@ function QuicksortThumb() {
             width="22"
             height={b.h}
             rx="2"
-            fill="#ffffff"
+            fill="var(--card)"
             stroke={LINE}
             strokeDasharray="3 2"
             strokeWidth="1"
@@ -206,7 +206,7 @@ function Cell({
         width={w}
         height={h}
         rx="3"
-        fill={active ? TEAL : "#ffffff"}
+        fill={active ? TEAL : "var(--card)"}
         stroke={active ? TEAL : LINE}
         strokeWidth="1"
       />
@@ -216,7 +216,7 @@ function Cell({
         textAnchor="middle"
         fontFamily="JetBrains Mono, monospace"
         fontSize="9.5"
-        fill={active ? "#ffffff" : INK}
+        fill={active ? "var(--card)" : INK}
       >
         {v}
       </text>
@@ -282,7 +282,7 @@ function DpTableThumb() {
                 y={4 + r * 17}
                 width="25"
                 height="17"
-                fill={active ? TEAL : head ? "#f7f9f8" : "#ffffff"}
+                fill={active ? TEAL : head ? "var(--paper)" : "var(--card)"}
                 stroke={LINE}
                 strokeWidth="0.9"
               />
@@ -292,7 +292,7 @@ function DpTableThumb() {
                 textAnchor="middle"
                 fontFamily="JetBrains Mono, monospace"
                 fontSize="8.5"
-                fill={active ? "#ffffff" : INK}
+                fill={active ? "var(--card)" : INK}
               >
                 {v}
               </text>
@@ -374,8 +374,8 @@ const CATEGORIES = ["All", "Data Structures", "Graphs", "Sorting", "Searching", 
 
 const LEVEL_CLASS: Record<Card["level"], string> = {
   Easy: "bg-primary-tint text-primary",
-  Medium: "bg-[#fbf1e2] text-[#8a6420]",
-  Hard: "bg-[#fbe8e6] text-[#a53a30]",
+  Medium: "bg-warning-tint text-warning",
+  Hard: "bg-error-tint text-error",
 };
 
 function Tag({ tag }: { tag: Card["tag"] }) {

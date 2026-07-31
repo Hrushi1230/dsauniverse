@@ -27,10 +27,10 @@ export const Route = createFileRoute("/blog")({
 
 /* ---------- flat diagram thumbnails (teal / ink line art on paper) ---------- */
 
-const INK = "#0e1513";
-const TEAL = "#0e9c86";
-const TINT = "#cfeae4";
-const LINE = "#c9d3d0";
+const INK = "var(--ink)";
+const TEAL = "var(--primary)";
+const TINT = "var(--primary-tint-strong)";
+const LINE = "var(--viz-edge)";
 
 function FeaturedArt() {
   return (
@@ -47,9 +47,9 @@ function FeaturedArt() {
       </g>
       <Node x={104} y={30} label="1" fill={TINT} />
       <Node x={60} y={62} label="1" fill={TEAL} textLight />
-      <Node x={148} y={62} label="3" fill="#ffffff" />
-      <Node x={70} y={108} label="4" fill="#ffffff" />
-      <Node x={128} y={108} label="5" fill="#ffffff" />
+      <Node x={148} y={62} label="3" fill="var(--card)" />
+      <Node x={70} y={108} label="4" fill="var(--card)" />
+      <Node x={128} y={108} label="5" fill="var(--card)" />
       {/* code lines */}
       <g>
         {[0, 1, 2, 3, 4, 5, 6].map((i) => (
@@ -83,7 +83,7 @@ function FeaturedArt() {
             y={222 - (h as number)}
             width="20"
             height={h as number}
-            fill={filled ? TEAL : "#ffffff"}
+            fill={filled ? TEAL : "var(--card)"}
             stroke={filled ? TEAL : INK}
             strokeWidth="1"
           />
@@ -125,14 +125,14 @@ function Node({
 }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={r} fill={fill} stroke={fill === "#ffffff" ? INK : TEAL} strokeWidth="1.2" />
+      <circle cx={x} cy={y} r={r} fill={fill} stroke={fill === "var(--card)" ? INK : TEAL} strokeWidth="1.2" />
       <text
         x={x}
         y={y + 4}
         textAnchor="middle"
         fontFamily="JetBrains Mono, monospace"
         fontSize="10"
-        fill={textLight ? "#ffffff" : INK}
+        fill={textLight ? "var(--card)" : INK}
       >
         {label}
       </text>
@@ -153,7 +153,7 @@ function ThumbDijkstra() {
         ["1", 78, 24, TINT],
         ["3", 120, 52, TINT],
         ["4", 50, 100, TINT],
-        ["5", 104, 100, "#ffffff"],
+        ["5", 104, 100, "var(--card)"],
       ].map(([l, x, y, f]) => (
         <Node key={l as string} label={l as string} x={x as number} y={y as number} fill={f as string} r={11} />
       ))}
@@ -177,7 +177,7 @@ function ThumbDijkstra() {
       ))}
       {/* dist table */}
       <g>
-        <rect x="160" y="14" width="56" height="104" fill="#ffffff" stroke={LINE} />
+        <rect x="160" y="14" width="56" height="104" fill="var(--card)" stroke={LINE} />
         <text
           x="188"
           y="28"
@@ -224,7 +224,7 @@ function ThumbRecursion() {
             width="94"
             height="20"
             rx="3"
-            fill={i === 3 ? TINT : "#ffffff"}
+            fill={i === 3 ? TINT : "var(--card)"}
             stroke={i === 3 ? TEAL : LINE}
           />
           <text
@@ -270,7 +270,7 @@ function ThumbBigO() {
       </text>
       {["1", "2", "3", "···", "n"].map((t, i) => (
         <g key={i}>
-          <rect x={44 + i * 30} y="36" width="30" height="26" fill="#ffffff" stroke={INK} />
+          <rect x={44 + i * 30} y="36" width="30" height="26" fill="var(--card)" stroke={INK} />
           <text
             x={59 + i * 30}
             y="54"
@@ -303,7 +303,7 @@ function ThumbSpaced() {
     <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
       {["1d", "3d", "7d", "14d"].map((t, i) => (
         <g key={t}>
-          <rect x={24 + i * 46} y="42" width="34" height="26" rx="4" fill="#ffffff" stroke={INK} />
+          <rect x={24 + i * 46} y="42" width="34" height="26" rx="4" fill="var(--card)" stroke={INK} />
           <text
             x={41 + i * 46}
             y="59"
@@ -327,7 +327,7 @@ function ThumbSpaced() {
           <path
             d={`M${37 + i * 46} 90 l3 3 l5 -6`}
             fill="none"
-            stroke="#ffffff"
+            stroke="var(--card)"
             strokeWidth="1.6"
           />
         </g>
@@ -366,11 +366,11 @@ function ThumbDfsBfs() {
             )}
             <Node x={52 + ox} y={40} label="" fill={TINT} r={9} />
             <Node x={28 + ox} y={70} label="" fill={g === 0 ? TINT : TINT} r={9} />
-            <Node x={76 + ox} y={70} label="" fill={g === 0 ? "#ffffff" : TINT} r={9} />
-            <Node x={14 + ox} y={100} label="" fill={g === 0 ? TINT : "#ffffff"} r={9} />
-            <Node x={42 + ox} y={100} label="" fill="#ffffff" r={9} />
-            <Node x={62 + ox} y={100} label="" fill="#ffffff" r={9} />
-            <Node x={90 + ox} y={100} label="" fill="#ffffff" r={9} />
+            <Node x={76 + ox} y={70} label="" fill={g === 0 ? "var(--card)" : TINT} r={9} />
+            <Node x={14 + ox} y={100} label="" fill={g === 0 ? TINT : "var(--card)"} r={9} />
+            <Node x={42 + ox} y={100} label="" fill="var(--card)" r={9} />
+            <Node x={62 + ox} y={100} label="" fill="var(--card)" r={9} />
+            <Node x={90 + ox} y={100} label="" fill="var(--card)" r={9} />
           </g>
         );
       })}
@@ -391,7 +391,7 @@ function ThumbStudyPlan() {
       {checks.map((row, r) =>
         row.map((c, i) => (
           <g key={`${r}-${i}`}>
-            <rect x={36 + i * 32} y={32 + r * 20} width="32" height="20" fill="#ffffff" stroke={LINE} />
+            <rect x={36 + i * 32} y={32 + r * 20} width="32" height="20" fill="var(--card)" stroke={LINE} />
             {c === 1 && (
               <path
                 d={`M${46 + i * 32} ${42 + r * 20} l4 4 l7 -8`}
@@ -632,7 +632,7 @@ function Newsletter() {
 function NoteArt() {
   return (
     <svg width="104" height="104" viewBox="0 0 104 104" fill="none" aria-hidden>
-      <path d="M22 14 h44 l14 14 v58 h-58 z" fill="#ffffff" stroke={INK} strokeWidth="1.2" />
+      <path d="M22 14 h44 l14 14 v58 h-58 z" fill="var(--card)" stroke={INK} strokeWidth="1.2" />
       <path d="M66 14 v14 h14" fill="none" stroke={INK} strokeWidth="1.2" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
         <line
@@ -645,7 +645,7 @@ function NoteArt() {
           strokeWidth="1.4"
         />
       ))}
-      <path d="M76 76 l16 -22 l6 4 l-16 22 l-8 3 z" fill="#ffffff" stroke={INK} strokeWidth="1.2" />
+      <path d="M76 76 l16 -22 l6 4 l-16 22 l-8 3 z" fill="var(--card)" stroke={INK} strokeWidth="1.2" />
     </svg>
   );
 }

@@ -23,8 +23,8 @@ export const Route = createFileRoute("/review")({
   }),
 });
 
-const TEAL = "#0e9c86";
-const EDGE = "#c3cdc9";
+const TEAL = "var(--primary)";
+const EDGE = "var(--viz-edge)";
 
 const GNODES = [
   { id: 1, x: 34, y: 62, current: true },
@@ -69,7 +69,7 @@ function HintGraph() {
             cx={n.x}
             cy={n.y}
             r={18}
-            fill={n.current ? TEAL : "#ffffff"}
+            fill={n.current ? TEAL : "var(--card)"}
             stroke={n.current ? TEAL : n.id === 6 ? EDGE : TEAL}
             strokeWidth={1.5}
           />
@@ -77,7 +77,7 @@ function HintGraph() {
             x={n.x}
             y={n.y + 5}
             textAnchor="middle"
-            fill={n.current ? "#ffffff" : "#0e1513"}
+            fill={n.current ? "var(--card)" : "var(--ink)"}
             fontFamily="JetBrains Mono, monospace"
             fontSize={13}
           >

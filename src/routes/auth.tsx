@@ -239,7 +239,7 @@ function GitHubIcon() {
     <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path
         d="M9 0C4.027 0 0 4.027 0 9c0 3.98 2.58 7.35 6.154 8.54.45.083.615-.195.615-.433 0-.213-.008-.777-.012-1.525-2.504.544-3.03-1.207-3.03-1.207-.41-1.04-1-1.317-1-1.317-.817-.558.062-.547.062-.547.903.064 1.378.927 1.378.927.802 1.374 2.104.978 2.617.747.082-.58.314-.978.572-1.203-1.998-.227-4.096-.999-4.096-4.442 0-.981.35-1.783.925-2.41-.093-.227-.402-1.14.088-2.377 0 0 .754-.241 2.474.92A8.64 8.64 0 0 1 9 4.35a8.64 8.64 0 0 1 2.256.3c1.718-1.162 2.47-.92 2.47-.92.492 1.238.183 2.15.09 2.377.576.627.923 1.43.923 2.41 0 3.453-2.1 4.212-4.105 4.435.323.277.61.825.61 1.663 0 1.2-.01 2.168-.01 2.463 0 .24.162.52.62.432C15.424 16.347 18 12.983 18 9c0-4.973-4.027-9-9-9z"
-        fill="#0E1513"
+        fill="var(--ink)"
       />
     </svg>
   );
@@ -316,7 +316,7 @@ function ProgressRing({ progress }: { progress: number }) {
           cy="45"
           r={normalizedRadius}
           fill="transparent"
-          stroke="#e4e9e7"
+          stroke="var(--hairline)"
           strokeWidth={stroke}
         />
         <circle
@@ -324,7 +324,7 @@ function ProgressRing({ progress }: { progress: number }) {
           cy="45"
           r={normalizedRadius}
           fill="transparent"
-          stroke="#0e9c86"
+          stroke="var(--primary)"
           strokeWidth={stroke}
           strokeDasharray={circumference}
           strokeDashoffset={strokeDashoffset}
@@ -356,9 +356,9 @@ function AuthTreeSvg() {
     [3, 6],
   ];
   const fill = (s: string) =>
-    s === "current" ? "#0e9c86" : s === "visited" ? "#cfeae4" : "#ffffff";
-  const stroke = (s: string) => (s === "unvisited" ? "#c8d1cd" : "#0e9c86");
-  const textColor = (s: string) => (s === "current" ? "#ffffff" : "#0e1513");
+    s === "current" ? "var(--primary)" : s === "visited" ? "var(--primary-tint-strong)" : "var(--card)";
+  const stroke = (s: string) => (s === "unvisited" ? "var(--viz-edge)" : "var(--primary)");
+  const textColor = (s: string) => (s === "current" ? "var(--card)" : "var(--ink)");
 
   return (
     <svg viewBox="0 0 220 160" className="w-full">
@@ -369,7 +369,7 @@ function AuthTreeSvg() {
           y1={nodes[a].y}
           x2={nodes[b].x}
           y2={nodes[b].y}
-          stroke="#c8d1cd"
+          stroke="var(--viz-edge)"
           strokeWidth="1.25"
         />
       ))}

@@ -34,10 +34,10 @@ const INVOICES = [
 function CardGlyph() {
   return (
     <svg viewBox="0 0 52 34" className="h-[34px] w-[52px]" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="50.5" height="32.5" rx="5.25" fill="#ffffff" stroke="#c3cdc9" strokeWidth="1.5" />
-      <rect x="0.75" y="8" width="50.5" height="6" fill="#e6f5f2" />
-      <rect x="6" y="21" width="18" height="3" rx="1.5" fill="#c3cdc9" />
-      <rect x="28" y="21" width="8" height="3" rx="1.5" fill="#dde4e1" />
+      <rect x="0.75" y="0.75" width="50.5" height="32.5" rx="5.25" fill="var(--card)" stroke="var(--viz-edge)" strokeWidth="1.5" />
+      <rect x="0.75" y="8" width="50.5" height="6" fill="var(--tint)" />
+      <rect x="6" y="21" width="18" height="3" rx="1.5" fill="var(--viz-edge)" />
+      <rect x="28" y="21" width="8" height="3" rx="1.5" fill="var(--hairline)" />
     </svg>
   );
 }
