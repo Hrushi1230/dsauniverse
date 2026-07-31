@@ -54,14 +54,14 @@ function SettingsProfile() {
           <SettingsNav active="Profile" />
 
           <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-hairline bg-white">
-            <div className="min-h-0 flex-1 overflow-hidden px-7 pt-6">
+            <div className="min-h-0 flex-1 overflow-hidden px-7 pt-5">
               <h1 className="text-[24px] font-semibold leading-none tracking-tight text-foreground">
                 Profile
               </h1>
 
               {/* Avatar row */}
-              <div className="mt-5 flex items-center gap-5 border-b border-hairline pb-5">
-                <span className="flex h-[92px] w-[92px] shrink-0 items-center justify-center rounded-full bg-primary-tint font-mono text-[26px] text-primary">
+              <div className="mt-4 flex items-center gap-5 border-b border-hairline pb-4">
+                <span className="flex h-[76px] w-[76px] shrink-0 items-center justify-center rounded-full bg-primary-tint font-mono text-[22px] text-primary">
                   AR
                 </span>
                 <div>
@@ -76,7 +76,7 @@ function SettingsProfile() {
               </div>
 
               {/* Fields */}
-              <div className="mt-5 grid grid-cols-2 gap-x-7 gap-y-4">
+              <div className="mt-4 grid grid-cols-2 gap-x-7 gap-y-3">
                 <Field label="Full name">
                   <div className={inputBase}>Arjun Rao</div>
                 </Field>
@@ -101,7 +101,7 @@ function SettingsProfile() {
                 </Field>
                 <div className="col-span-2">
                   <Field label="Bio">
-                    <div className="min-h-[64px] rounded-xl border border-hairline bg-white px-3.5 py-3 font-mono text-[13.5px] leading-[1.6] text-foreground">
+                    <div className="min-h-[52px] rounded-xl border border-hairline bg-white px-3.5 py-3 font-mono text-[13.5px] leading-[1.6] text-foreground">
                       CS undergrad · loves graphs &amp; DP · building projects on the side.
                     </div>
                   </Field>
@@ -109,11 +109,11 @@ function SettingsProfile() {
               </div>
 
               {/* Security preview */}
-              <h2 className="mt-6 text-[19px] font-semibold leading-none tracking-tight text-foreground">
+              <h2 className="mt-5 text-[19px] font-semibold leading-none tracking-tight text-foreground">
                 Security
               </h2>
-              <div className="mt-3.5 overflow-hidden rounded-xl border border-hairline">
-                <div className="flex h-[52px] items-center gap-3 border-b border-hairline px-4">
+              <div className="mt-3 overflow-hidden rounded-xl border border-hairline">
+                <div className="flex h-[46px] items-center gap-3 border-b border-hairline px-4">
                   <Lock className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Password</span>
                   <span className="ml-8 font-mono text-[13px] tracking-[0.18em] text-muted-foreground">
@@ -123,14 +123,14 @@ function SettingsProfile() {
                     Change
                   </button>
                 </div>
-                <div className="flex h-[52px] items-center gap-3 border-b border-hairline px-4">
+                <div className="flex h-[46px] items-center gap-3 border-b border-hairline px-4">
                   <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Two-factor authentication</span>
                   <span className="ml-auto flex h-6 w-11 items-center rounded-full bg-primary px-0.5">
                     <span className="ml-auto h-5 w-5 rounded-full bg-white" />
                   </span>
                 </div>
-                <div className="flex h-[52px] items-center gap-3 px-4">
+                <div className="flex h-[46px] items-center gap-3 px-4">
                   <Monitor className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Active sessions</span>
                   <span className="ml-8 font-mono text-[13px] text-muted-foreground">2 devices</span>
@@ -142,7 +142,7 @@ function SettingsProfile() {
             </div>
 
             {/* Sticky footer */}
-            <div className="mt-4 flex h-[72px] shrink-0 items-center justify-between border-t border-hairline px-7">
+            <div className="mt-4 flex h-[68px] shrink-0 items-center justify-between border-t border-hairline px-7">
               <span className="font-mono text-[13px] text-primary">Unsaved changes</span>
               <div className="flex items-center gap-3">
                 <button className="h-11 rounded-xl border border-hairline bg-white px-6 font-sans text-[14px] text-foreground hover:bg-secondary">
