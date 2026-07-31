@@ -13,10 +13,12 @@ import { Route as VisualizerRouteImport } from './routes/visualizer'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as QuestsRouteImport } from './routes/quests'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
 import { Route as MasteryMapRouteImport } from './routes/mastery-map'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as LeaguesRouteImport } from './routes/leagues'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ExploreRouteImport } from './routes/explore'
 import { Route as DashboardRouteImport } from './routes/dashboard'
@@ -52,6 +54,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const QuestsRoute = QuestsRouteImport.update({
+  id: '/quests',
+  path: '/quests',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PricingRoute = PricingRouteImport.update({
   id: '/pricing',
   path: '/pricing',
@@ -70,6 +77,11 @@ const MasteryMapRoute = MasteryMapRouteImport.update({
 const LoginRoute = LoginRouteImport.update({
   id: '/login',
   path: '/login',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const LeaguesRoute = LeaguesRouteImport.update({
+  id: '/leagues',
+  path: '/leagues',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ForgotPasswordRoute = ForgotPasswordRouteImport.update({
@@ -152,10 +164,12 @@ export interface FileRoutesByFullPath {
   '/dashboard': typeof DashboardRoute
   '/explore': typeof ExploreRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/mastery-map': typeof MasteryMapRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
+  '/quests': typeof QuestsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -176,10 +190,12 @@ export interface FileRoutesByTo {
   '/dashboard': typeof DashboardRoute
   '/explore': typeof ExploreRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/mastery-map': typeof MasteryMapRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
+  '/quests': typeof QuestsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -201,10 +217,12 @@ export interface FileRoutesById {
   '/dashboard': typeof DashboardRoute
   '/explore': typeof ExploreRoute
   '/forgot-password': typeof ForgotPasswordRoute
+  '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/mastery-map': typeof MasteryMapRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
+  '/quests': typeof QuestsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
@@ -227,10 +245,12 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/explore'
     | '/forgot-password'
+    | '/leagues'
     | '/login'
     | '/mastery-map'
     | '/paths'
     | '/pricing'
+    | '/quests'
     | '/reset-password'
     | '/review'
     | '/verify-email'
@@ -251,10 +271,12 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/explore'
     | '/forgot-password'
+    | '/leagues'
     | '/login'
     | '/mastery-map'
     | '/paths'
     | '/pricing'
+    | '/quests'
     | '/reset-password'
     | '/review'
     | '/verify-email'
@@ -275,10 +297,12 @@ export interface FileRouteTypes {
     | '/dashboard'
     | '/explore'
     | '/forgot-password'
+    | '/leagues'
     | '/login'
     | '/mastery-map'
     | '/paths'
     | '/pricing'
+    | '/quests'
     | '/reset-password'
     | '/review'
     | '/verify-email'
@@ -300,10 +324,12 @@ export interface RootRouteChildren {
   DashboardRoute: typeof DashboardRoute
   ExploreRoute: typeof ExploreRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
+  LeaguesRoute: typeof LeaguesRoute
   LoginRoute: typeof LoginRoute
   MasteryMapRoute: typeof MasteryMapRoute
   PathsRoute: typeof PathsRoute
   PricingRoute: typeof PricingRoute
+  QuestsRoute: typeof QuestsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewRoute: typeof ReviewRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
@@ -346,6 +372,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/quests': {
+      id: '/quests'
+      path: '/quests'
+      fullPath: '/quests'
+      preLoaderRoute: typeof QuestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/pricing': {
       id: '/pricing'
       path: '/pricing'
@@ -372,6 +405,13 @@ declare module '@tanstack/react-router' {
       path: '/login'
       fullPath: '/login'
       preLoaderRoute: typeof LoginRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/leagues': {
+      id: '/leagues'
+      path: '/leagues'
+      fullPath: '/leagues'
+      preLoaderRoute: typeof LeaguesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/forgot-password': {
@@ -484,10 +524,12 @@ const rootRouteChildren: RootRouteChildren = {
   DashboardRoute: DashboardRoute,
   ExploreRoute: ExploreRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
+  LeaguesRoute: LeaguesRoute,
   LoginRoute: LoginRoute,
   MasteryMapRoute: MasteryMapRoute,
   PathsRoute: PathsRoute,
   PricingRoute: PricingRoute,
+  QuestsRoute: QuestsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewRoute: ReviewRoute,
   VerifyEmailRoute: VerifyEmailRoute,
@@ -502,3 +544,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

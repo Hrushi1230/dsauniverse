@@ -31,8 +31,8 @@ const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
   { label: "My Path", icon: MapIcon, to: "/mastery-map" },
   { label: "Practice", icon: Code2, to: "/practice/two-sum" },
   { label: "Review", icon: Notebook, to: "/review" },
-  { label: "Compete", icon: Trophy, to: "/dashboard" },
-  { label: "Achievements", icon: Award, to: "/dashboard" },
+  { label: "Compete", icon: Trophy, to: "/leagues" },
+  { label: "Achievements", icon: Award, to: "/achievements" },
 ];
 
 export function AppSidebar({
