@@ -7,7 +7,6 @@ import {
   Reply,
   Share2,
   ShieldCheck,
-  Star,
   Trophy,
   type LucideIcon,
 } from "lucide-react";
@@ -85,19 +84,13 @@ const EARLIER: Item[] = [
     detail: "You solved 18 problems and earned 1,340 XP.",
     time: "Jun 12",
   },
-  {
-    icon: Star,
-    title: "Badge unlocked: Problem Solver",
-    detail: "Solved 50 problems. Keep it up!",
-    time: "Jun 11",
-  },
 ];
 
 function Row({ item }: { item: Item }) {
   const Icon = item.icon;
   return (
     <div
-      className={`flex items-center gap-3 border-b border-hairline px-5 py-3.5 last:border-0 ${
+      className={`flex items-center gap-3 border-b border-hairline px-5 py-3 last:border-0 ${
         item.unread ? "bg-primary-tint/35" : "bg-white"
       }`}
     >
@@ -223,14 +216,14 @@ function Notifications() {
               {EARLIER.map((it) => (
                 <Row key={it.title} item={it} />
               ))}
-              <div className="py-3.5 text-center font-mono text-[13px] text-muted-foreground">
+              <div className="py-3 text-center font-mono text-[13px] text-muted-foreground">
                 That's all caught up!
               </div>
             </div>
           </section>
 
           {/* Preferences */}
-          <aside className="flex w-[340px] shrink-0 flex-col rounded-2xl border border-hairline bg-white px-5 py-5">
+          <aside className="flex w-[360px] shrink-0 flex-col rounded-2xl border border-hairline bg-white px-5 py-5">
             <h2 className="text-[22px] font-semibold leading-none tracking-tight text-foreground">
               Preferences
             </h2>
@@ -260,7 +253,7 @@ function Notifications() {
                       {desc}
                     </p>
                   </div>
-                  <div className="flex shrink-0 items-center gap-4">
+                  <div className="flex shrink-0 items-center gap-3">
                     <Toggle on={email} />
                     <Toggle on={push} />
                   </div>
