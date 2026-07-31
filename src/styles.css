@@ -5,14 +5,56 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-xs: 4px;
+  --radius-sm: var(--radius-sm-token);
+  --radius-md: 10px;
+  --radius-lg: var(--radius-lg-token);
+  --radius-xl: var(--radius-xl-token);
+  --radius-2xl: 32px;
+
+  --shadow-1: var(--shadow-1-token);
+  --shadow-2: var(--shadow-2-token);
+  --shadow-3: var(--shadow-3-token);
+
   --font-display: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-sans: "Instrument Sans", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  /* Brand surface + ink tokens */
+  --color-paper: var(--paper);
+  --color-ink: var(--ink);
+  --color-slate: var(--slate);
+  --color-slate-soft: var(--slate-soft);
+  --color-accent-strong: var(--accent-strong);
+  --color-highlight: var(--highlight);
+  --color-tint: var(--tint);
+  --color-hairline: var(--hairline);
+
+  /* Semantic-only */
+  --color-warning: var(--warning);
+  --color-warning-tint: var(--warning-tint);
+  --color-error: var(--error);
+  --color-error-tint: var(--error-tint);
+
+  /* Visualization states */
+  --color-viz-idle: var(--viz-idle);
+  --color-viz-idle-ink: var(--viz-idle-ink);
+  --color-viz-active: var(--viz-active);
+  --color-viz-active-ink: var(--viz-active-ink);
+  --color-viz-visited: var(--viz-visited);
+  --color-viz-visited-ink: var(--viz-visited-ink);
+  --color-viz-frontier: var(--viz-frontier);
+  --color-viz-frontier-ink: var(--viz-frontier-ink);
+  --color-viz-found: var(--viz-found);
+  --color-viz-found-ink: var(--viz-found-ink);
+  --color-viz-excluded: var(--viz-excluded);
+  --color-viz-excluded-ink: var(--viz-excluded-ink);
+  --color-viz-compare: var(--viz-compare);
+  --color-viz-compare-ink: var(--viz-compare-ink);
+  --color-viz-edge: var(--viz-edge);
+  --color-viz-edge-active: var(--viz-edge-active);
+
+  /* shadcn surface mapping (unchanged behaviour) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -35,36 +77,125 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-hairline: var(--hairline);
-  --color-paper: var(--paper);
 }
 
 :root {
+  /* Radii */
   --radius: 0.875rem;
+  --radius-sm-token: 8px;
+  --radius-lg-token: 16px;
+  --radius-xl-token: 24px;
+
+  /* Elevation */
+  --shadow-1-token: 0 1px 2px rgba(14, 21, 19, 0.05);
+  --shadow-2-token: 0 4px 16px -4px rgba(14, 21, 19, 0.1);
+  --shadow-3-token: 0 12px 32px -8px rgba(14, 21, 19, 0.14);
+
+  /* Brand */
   --paper: #f7f9f8;
-  --background: #f7f9f8;
-  --foreground: #0e1513;
+  --hairline: #e4e9e7;
+  --ink: #0e1513;
+  --slate: #5b6763;
+  --slate-soft: #8a9591;
+  --accent-strong: #0b7f6d;
+  --highlight: #14b8a6;
+  --tint: #e6f5f2;
+
+  /* Semantic */
+  --warning: #b4791a;
+  --warning-tint: #fbf3e3;
+  --error: #c0453e;
+  --error-tint: #fbeceb;
+
+  /* Visualization states */
+  --viz-idle: #eef2f1;
+  --viz-idle-ink: #5b6763;
+  --viz-active: #0e9c86;
+  --viz-active-ink: #ffffff;
+  --viz-visited: #b8ded6;
+  --viz-visited-ink: #0b4f44;
+  --viz-frontier: #ffe9bf;
+  --viz-frontier-ink: #7a5310;
+  --viz-found: #14b8a6;
+  --viz-found-ink: #ffffff;
+  --viz-excluded: #f1f3f2;
+  --viz-excluded-ink: #a7b0ad;
+  --viz-compare: #c0453e;
+  --viz-compare-ink: #ffffff;
+  --viz-edge: #c9d2cf;
+  --viz-edge-active: #0e9c86;
+
+  /* shadcn mapping */
+  --background: var(--paper);
+  --foreground: var(--ink);
   --card: #ffffff;
-  --card-foreground: #0e1513;
+  --card-foreground: var(--ink);
   --popover: #ffffff;
-  --popover-foreground: #0e1513;
+  --popover-foreground: var(--ink);
   --primary: #0e9c86;
   --primary-foreground: #ffffff;
-  --primary-glow: #14b8a6;
-  --primary-tint: #e6f5f2;
+  --primary-glow: var(--highlight);
+  --primary-tint: var(--tint);
   --primary-tint-strong: #cfeae4;
   --secondary: #f0f3f2;
-  --secondary-foreground: #0e1513;
+  --secondary-foreground: var(--ink);
   --muted: #f0f3f2;
-  --muted-foreground: #5b6763;
-  --accent: #e6f5f2;
+  --muted-foreground: var(--slate);
+  --accent: #0e9c86;
   --accent-foreground: #0e9c86;
-  --destructive: #c8372d;
+  --destructive: var(--error);
   --destructive-foreground: #ffffff;
-  --border: #e4e9e7;
-  --hairline: #e4e9e7;
-  --input: #e4e9e7;
+  --border: var(--hairline);
+  --input: var(--hairline);
   --ring: #0e9c86;
+}
+
+@utility t-display {
+  font-size: clamp(2.5rem, 5vw, 4rem);
+  line-height: 1.05;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-wrap: balance;
+}
+
+@utility t-h1 {
+  font-size: 2.25rem;
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+
+@utility t-h2 {
+  font-size: 1.75rem;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+@utility t-h3 {
+  font-size: 1.25rem;
+  line-height: 1.3;
+  font-weight: 600;
+}
+
+@utility t-body {
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.625;
+}
+
+@utility t-small {
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+@utility t-mono-label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--slate);
 }
 
 @layer base {
@@ -72,12 +203,36 @@
     border-color: var(--color-border);
   }
 
+  html {
+    background-color: var(--paper);
+  }
+
   html,
   body {
-    background-color: var(--color-background);
-    color: var(--color-foreground);
+    background-color: var(--paper);
+    color: var(--ink);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
+
+  body {
+    line-height: 1.625;
+  }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  html {
+    scroll-behavior: auto !important;
+  }
+}
+
