@@ -420,8 +420,8 @@ function AlgoCard({ card }: { card: Card }) {
       <div className="flex flex-1 items-center gap-2 px-3.5 pt-3 pb-2.5">
         <Thumb />
         <div className="min-w-0 flex-1">
-          <div className="flex items-center gap-2">
-            <h3 className="truncate font-mono text-[15px] font-medium leading-tight text-foreground">
+          <div className={`flex items-center gap-2 ${isTopTag ? "pr-[104px]" : ""}`}>
+            <h3 className="font-mono text-[15px] font-medium leading-tight text-foreground">
               {card.name}
             </h3>
             {isTopTag ? null : <Tag tag={card.tag} />}
@@ -478,7 +478,7 @@ function ExplorePage() {
           <div className="mt-3.5 flex items-end gap-6 rounded-2xl border border-hairline bg-white px-5 py-3">
             <div className="min-w-0">
               <div className="mb-2 font-mono text-[12px] text-muted-foreground">Category</div>
-              <div className="flex items-center gap-2">
+              <div className={`flex items-center gap-2 ${isTopTag ? "pr-[104px]" : ""}`}>
                 {CATEGORIES.map((c) => {
                   const active = c === "Graphs";
                   return (
@@ -504,7 +504,7 @@ function ExplorePage() {
                 <div className="mb-2 font-mono text-[12px] text-muted-foreground">Difficulty</div>
                 <button
                   type="button"
-                  className="flex h-9 w-[124px] items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
+                  className="flex h-9 w-[130px] items-center justify-between whitespace-nowrap rounded-xl border border-hairline bg-white px-3 font-mono text-[13px] text-foreground hover:bg-secondary"
                 >
                   All levels
                   <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
