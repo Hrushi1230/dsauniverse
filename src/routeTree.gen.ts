@@ -21,6 +21,7 @@ import { Route as CampusRouteImport } from './routes/campus'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
 
@@ -84,6 +85,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OnboardingPathRoute = OnboardingPathRouteImport.update({
+  id: '/onboarding/path',
+  path: '/onboarding/path',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingGoalsRoute = OnboardingGoalsRouteImport.update({
   id: '/onboarding/goals',
   path: '/onboarding/goals',
@@ -110,6 +116,7 @@ export interface FileRoutesByFullPath {
   '/visualizer': typeof VisualizerRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
+  '/onboarding/path': typeof OnboardingPathRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -126,6 +133,7 @@ export interface FileRoutesByTo {
   '/visualizer': typeof VisualizerRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
+  '/onboarding/path': typeof OnboardingPathRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -143,6 +151,7 @@ export interface FileRoutesById {
   '/visualizer': typeof VisualizerRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
+  '/onboarding/path': typeof OnboardingPathRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -161,6 +170,7 @@ export interface FileRouteTypes {
     | '/visualizer'
     | '/onboarding/assessment'
     | '/onboarding/goals'
+    | '/onboarding/path'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/visualizer'
     | '/onboarding/assessment'
     | '/onboarding/goals'
+    | '/onboarding/path'
   id:
     | '__root__'
     | '/'
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/visualizer'
     | '/onboarding/assessment'
     | '/onboarding/goals'
+    | '/onboarding/path'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,6 +222,7 @@ export interface RootRouteChildren {
   VisualizerRoute: typeof VisualizerRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
+  OnboardingPathRoute: typeof OnboardingPathRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -298,6 +311,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/onboarding/path': {
+      id: '/onboarding/path'
+      path: '/onboarding/path'
+      fullPath: '/onboarding/path'
+      preLoaderRoute: typeof OnboardingPathRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/goals': {
       id: '/onboarding/goals'
       path: '/onboarding/goals'
@@ -330,7 +350,18 @@ const rootRouteChildren: RootRouteChildren = {
   VisualizerRoute: VisualizerRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
+  OnboardingPathRoute: OnboardingPathRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
