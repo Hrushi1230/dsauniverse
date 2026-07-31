@@ -147,7 +147,7 @@ function PathResultPage() {
                         ].join(" ")}
                       />
                     )}
-                    <div className="flex w-[94px] shrink-0 flex-col items-center text-center">
+                    <div className="flex w-[96px] shrink-0 flex-col items-center text-center">
                       {step.state === "locked" && (
                         <Lock className="mb-1 h-3.5 w-3.5 text-muted-foreground/70" />
                       )}
