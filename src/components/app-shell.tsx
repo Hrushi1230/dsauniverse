@@ -32,7 +32,13 @@ const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
   { label: "Achievements", icon: Award, to: "/dashboard" },
 ];
 
-export function AppSidebar({ active }: { active: AppNavKey }) {
+export function AppSidebar({
+  active,
+  collapsible,
+}: {
+  active: AppNavKey;
+  collapsible?: boolean;
+}) {
   return (
     <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-white">
       <div className="flex h-[68px] shrink-0 items-center px-6">
