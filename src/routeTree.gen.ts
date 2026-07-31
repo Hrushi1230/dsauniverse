@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VisualizerRouteImport } from './routes/visualizer'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
+import { Route as MasteryMapRouteImport } from './routes/mastery-map'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as ForgotPasswordRouteImport } from './routes/forgot-password'
 import { Route as ExploreRouteImport } from './routes/explore'
@@ -23,6 +25,8 @@ import { Route as CampusRouteImport } from './routes/campus'
 import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as PracticeTwoSumRouteImport } from './routes/practice.two-sum'
+import { Route as PracticeResultsRouteImport } from './routes/practice.results'
 import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
@@ -38,6 +42,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ReviewRoute = ReviewRouteImport.update({
+  id: '/review',
+  path: '/review',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ResetPasswordRoute = ResetPasswordRouteImport.update({
   id: '/reset-password',
   path: '/reset-password',
@@ -51,6 +60,11 @@ const PricingRoute = PricingRouteImport.update({
 const PathsRoute = PathsRouteImport.update({
   id: '/paths',
   path: '/paths',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasteryMapRoute = MasteryMapRouteImport.update({
+  id: '/mastery-map',
+  path: '/mastery-map',
   getParentRoute: () => rootRouteImport,
 } as any)
 const LoginRoute = LoginRouteImport.update({
@@ -98,6 +112,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PracticeTwoSumRoute = PracticeTwoSumRouteImport.update({
+  id: '/practice/two-sum',
+  path: '/practice/two-sum',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeResultsRoute = PracticeResultsRouteImport.update({
+  id: '/practice/results',
+  path: '/practice/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingPathRoute = OnboardingPathRouteImport.update({
   id: '/onboarding/path',
   path: '/onboarding/path',
@@ -129,15 +153,19 @@ export interface FileRoutesByFullPath {
   '/explore': typeof ExploreRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mastery-map': typeof MasteryMapRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/results': typeof PracticeResultsRoute
+  '/practice/two-sum': typeof PracticeTwoSumRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -149,15 +177,19 @@ export interface FileRoutesByTo {
   '/explore': typeof ExploreRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mastery-map': typeof MasteryMapRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/results': typeof PracticeResultsRoute
+  '/practice/two-sum': typeof PracticeTwoSumRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -170,15 +202,19 @@ export interface FileRoutesById {
   '/explore': typeof ExploreRoute
   '/forgot-password': typeof ForgotPasswordRoute
   '/login': typeof LoginRoute
+  '/mastery-map': typeof MasteryMapRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/results': typeof PracticeResultsRoute
+  '/practice/two-sum': typeof PracticeTwoSumRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -192,15 +228,19 @@ export interface FileRouteTypes {
     | '/explore'
     | '/forgot-password'
     | '/login'
+    | '/mastery-map'
     | '/paths'
     | '/pricing'
     | '/reset-password'
+    | '/review'
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/bfs'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/results'
+    | '/practice/two-sum'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -212,15 +252,19 @@ export interface FileRouteTypes {
     | '/explore'
     | '/forgot-password'
     | '/login'
+    | '/mastery-map'
     | '/paths'
     | '/pricing'
     | '/reset-password'
+    | '/review'
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/bfs'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/results'
+    | '/practice/two-sum'
   id:
     | '__root__'
     | '/'
@@ -232,15 +276,19 @@ export interface FileRouteTypes {
     | '/explore'
     | '/forgot-password'
     | '/login'
+    | '/mastery-map'
     | '/paths'
     | '/pricing'
     | '/reset-password'
+    | '/review'
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/bfs'
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/results'
+    | '/practice/two-sum'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -253,15 +301,19 @@ export interface RootRouteChildren {
   ExploreRoute: typeof ExploreRoute
   ForgotPasswordRoute: typeof ForgotPasswordRoute
   LoginRoute: typeof LoginRoute
+  MasteryMapRoute: typeof MasteryMapRoute
   PathsRoute: typeof PathsRoute
   PricingRoute: typeof PricingRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ReviewRoute: typeof ReviewRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
   AlgorithmsBfsRoute: typeof AlgorithmsBfsRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
   OnboardingPathRoute: typeof OnboardingPathRoute
+  PracticeResultsRoute: typeof PracticeResultsRoute
+  PracticeTwoSumRoute: typeof PracticeTwoSumRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -278,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/verify-email'
       fullPath: '/verify-email'
       preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/review': {
+      id: '/review'
+      path: '/review'
+      fullPath: '/review'
+      preLoaderRoute: typeof ReviewRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/reset-password': {
@@ -299,6 +358,13 @@ declare module '@tanstack/react-router' {
       path: '/paths'
       fullPath: '/paths'
       preLoaderRoute: typeof PathsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/mastery-map': {
+      id: '/mastery-map'
+      path: '/mastery-map'
+      fullPath: '/mastery-map'
+      preLoaderRoute: typeof MasteryMapRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/login': {
@@ -364,6 +430,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/practice/two-sum': {
+      id: '/practice/two-sum'
+      path: '/practice/two-sum'
+      fullPath: '/practice/two-sum'
+      preLoaderRoute: typeof PracticeTwoSumRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/results': {
+      id: '/practice/results'
+      path: '/practice/results'
+      fullPath: '/practice/results'
+      preLoaderRoute: typeof PracticeResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/path': {
       id: '/onboarding/path'
       path: '/onboarding/path'
@@ -405,15 +485,19 @@ const rootRouteChildren: RootRouteChildren = {
   ExploreRoute: ExploreRoute,
   ForgotPasswordRoute: ForgotPasswordRoute,
   LoginRoute: LoginRoute,
+  MasteryMapRoute: MasteryMapRoute,
   PathsRoute: PathsRoute,
   PricingRoute: PricingRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ReviewRoute: ReviewRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
   AlgorithmsBfsRoute: AlgorithmsBfsRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
   OnboardingPathRoute: OnboardingPathRoute,
+  PracticeResultsRoute: PracticeResultsRoute,
+  PracticeTwoSumRoute: PracticeTwoSumRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
