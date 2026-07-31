@@ -68,27 +68,27 @@ function LeftPanel() {
   const [agreed, setAgreed] = useState(true);
 
   return (
-    <section className="flex flex-1 items-center justify-center px-6 py-12">
-      <div className="w-full max-w-[500px] rounded-2xl border border-hairline bg-white p-8 my-10 shadow-sm">
+    <section className="flex flex-1 items-center justify-center px-6 py-6">
+      <div className="w-full max-w-[500px] rounded-2xl border border-hairline bg-white p-7 shadow-sm">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] tracking-wider text-primary">
           <span className="text-[10px]">◆</span> CREATE ACCOUNT
         </div>
 
-        <h1 className="mt-5 font-sans text-[36px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
+        <h1 className="mt-4 font-sans text-[32px] font-semibold leading-[1.1] tracking-[-0.02em] text-foreground">
           Start learning free
           <span className="ml-1.5 inline-block h-2.5 w-2.5 bg-primary" />.
         </h1>
 
-        <p className="mt-3 font-sans text-[15px] text-muted-foreground">
+        <p className="mt-2.5 font-sans text-[15px] text-muted-foreground">
           480 lessons, 60+ visualized algorithms, no credit card.
         </p>
 
-        <div className="mt-6 space-y-3">
+        <div className="mt-5 space-y-2.5">
           <SocialButton provider="google">Continue with Google</SocialButton>
           <SocialButton provider="github">Continue with GitHub</SocialButton>
         </div>
 
-        <div className="relative my-6 flex items-center">
+        <div className="relative my-5 flex items-center">
           <div className="flex-1 border-t border-hairline" />
           <span className="px-3 font-mono text-[12px] text-muted-foreground">
             or sign up with email
@@ -97,19 +97,19 @@ function LeftPanel() {
         </div>
 
         <form
-          className="space-y-4"
+          className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
           }}
         >
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="fullName" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
               Full name
             </Label>
-            <Input id="fullName" placeholder="Enter your full name" className="h-11 rounded-xl border-hairline bg-white font-sans text-[15px] placeholder:text-muted-foreground/70" />
+            <Input id="fullName" placeholder="Enter your full name" className="h-10 rounded-xl border-hairline bg-white font-sans text-[15px] placeholder:text-muted-foreground/70" />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="email" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
               Email
             </Label>
@@ -117,11 +117,11 @@ function LeftPanel() {
               id="email"
               type="email"
               placeholder="Enter your email"
-              className="h-11 rounded-xl border-hairline bg-white font-sans text-[15px] placeholder:text-muted-foreground/70"
+              className="h-10 rounded-xl border-hairline bg-white font-sans text-[15px] placeholder:text-muted-foreground/70"
             />
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5">
             <Label htmlFor="password" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
               Password
             </Label>
@@ -130,7 +130,7 @@ function LeftPanel() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Create a password"
-                className="h-11 rounded-xl border-hairline bg-white pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
+                className="h-10 rounded-xl border-hairline bg-white pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
               />
               <button
                 type="button"
@@ -156,7 +156,7 @@ function LeftPanel() {
             <p className="font-mono text-[11px] text-muted-foreground">8+ characters, one number.</p>
           </div>
 
-          <div className="flex items-start gap-2 pt-1">
+          <div className="flex items-start gap-2 pt-0.5">
             <Checkbox
               id="terms"
               checked={agreed}
@@ -177,13 +177,13 @@ function LeftPanel() {
 
           <button
             type="submit"
-            className="h-11 w-full rounded-xl bg-primary font-sans text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+            className="h-10 w-full rounded-xl bg-primary font-sans text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
           >
             Create account
           </button>
         </form>
 
-        <p className="mt-4 text-center font-mono text-[12px] text-muted-foreground">
+        <p className="mt-3 text-center font-mono text-[12px] text-muted-foreground">
           No credit card. Cancel anytime.
         </p>
       </div>
