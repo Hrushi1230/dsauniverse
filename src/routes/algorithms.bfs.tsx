@@ -383,7 +383,7 @@ function BfsWorkspace() {
           </div>
 
           {/* Bottom options row */}
-          <div className="grid shrink-0 grid-cols-3 divide-x divide-hairline rounded-2xl border border-hairline bg-white">
+          <div className="grid shrink-0 grid-cols-[1fr_1.2fr_1fr] divide-x divide-hairline rounded-2xl border border-hairline bg-white">
             <div className="px-5 py-3">
               <div className="font-mono text-[12px] text-muted-foreground">Example graph</div>
               <button className="mt-2 flex h-9 w-full items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
