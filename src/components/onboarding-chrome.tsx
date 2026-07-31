@@ -14,7 +14,7 @@ export function OnboardingTopBar({
   right: React.ReactNode;
 }) {
   return (
-    <header className="shrink-0 border-b border-hairline bg-white">
+    <header className="shrink-0 border-b border-hairline bg-card">
       <div className="mx-auto flex h-[68px] max-w-[1280px] items-center justify-between px-8">
         <Link to="/" className="flex items-center gap-2">
           <AlgoraGlyph />
@@ -36,7 +36,7 @@ export function OnboardingTopBar({
                     className={[
                       "flex h-6 w-6 items-center justify-center rounded-full font-mono text-[12px]",
                       state === "upcoming"
-                        ? "border border-hairline bg-white text-muted-foreground"
+                        ? "border border-hairline bg-card text-muted-foreground"
                         : "bg-primary text-primary-foreground",
                     ].join(" ")}
                   >

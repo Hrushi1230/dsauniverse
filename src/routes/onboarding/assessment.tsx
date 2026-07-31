@@ -50,7 +50,7 @@ const EDGES: [number, number][] = [
 function TreeCard() {
   const byId = (id: number) => NODES.find((n) => n.id === id)!;
   return (
-    <div className="rounded-xl border border-hairline bg-white p-4">
+    <div className="rounded-xl border border-hairline bg-card p-4">
       <svg viewBox="0 0 320 210" className="h-[196px] w-full">
         <g>
           <text
@@ -96,7 +96,7 @@ function TreeCard() {
                 cx={n.x}
                 cy={n.y}
                 r="17"
-                fill={isRoot ? "var(--primary)" : "#ffffff"}
+                fill={isRoot ? "var(--primary)" : "var(--card)"}
                 stroke={isRoot ? "var(--primary)" : "var(--hairline)"}
                 strokeWidth="1.5"
               />
@@ -106,7 +106,7 @@ function TreeCard() {
                 textAnchor="middle"
                 fontSize="14"
                 fontFamily="JetBrains Mono, monospace"
-                fill={isRoot ? "#ffffff" : "var(--foreground)"}
+                fill={isRoot ? "var(--card)" : "var(--foreground)"}
               >
                 {n.id}
               </text>
@@ -128,7 +128,7 @@ function TreeCard() {
             cx="182"
             cy="198"
             r="6"
-            fill="#ffffff"
+            fill="var(--card)"
             stroke="var(--hairline)"
             strokeWidth="1.5"
           />
@@ -160,7 +160,7 @@ const CODE: { kw?: string; text?: string }[][] = [
 
 function CodeCard() {
   return (
-    <div className="overflow-hidden rounded-xl border border-hairline bg-white">
+    <div className="overflow-hidden rounded-xl border border-hairline bg-card">
       <div className="flex items-center justify-between border-b border-hairline px-4 py-2.5">
         <span className="font-mono text-[13px] text-foreground">Traversal</span>
         <span className="inline-flex items-center gap-1 font-mono text-[12px] text-muted-foreground">
@@ -202,7 +202,7 @@ function AssessmentPage() {
       <OnboardingTopBar current={2} right={<Link to="/onboarding/path">Skip assessment</Link>} />
 
       <main className="flex flex-1 min-h-0 items-center justify-center overflow-hidden px-6">
-        <div className="w-full max-w-[940px] rounded-2xl border border-hairline bg-white px-9 py-6 shadow-sm">
+        <div className="w-full max-w-[940px] rounded-2xl border border-hairline bg-card px-9 py-6 shadow-sm">
           <div className="flex items-center justify-between">
             <StepBadge>QUESTION 4 OF 8</StepBadge>
             <div className="flex items-center gap-3">
@@ -235,10 +235,10 @@ function AssessmentPage() {
                   "flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors",
                   selected
                     ? "border-primary bg-primary-tint/50"
-                    : "border-hairline bg-white hover:bg-secondary/60",
+                    : "border-hairline bg-card hover:bg-secondary/60",
                 ].join(" ")}
               >
-                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-white font-mono text-[12px] text-foreground">
+                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-card font-mono text-[12px] text-foreground">
                   {letter}
                 </span>
                 <span
@@ -263,7 +263,7 @@ function AssessmentPage() {
           <div className="mt-5 flex items-center justify-between">
             <Link
               to="/onboarding/goals"
-              className="flex h-11 items-center rounded-xl border border-hairline bg-white px-8 font-mono text-[14px] text-foreground transition-colors hover:bg-secondary"
+              className="flex h-11 items-center rounded-xl border border-hairline bg-card px-8 font-mono text-[14px] text-foreground transition-colors hover:bg-secondary"
             >
               Back
             </Link>

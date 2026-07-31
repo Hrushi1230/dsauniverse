@@ -40,7 +40,7 @@ function Pill({ children, tone = "teal" }: { children: React.ReactNode; tone?: "
       ? "border-primary/30 text-primary bg-primary/5"
       : tone === "amber"
       ? "border-amber-500/40 text-amber-700 bg-amber-50"
-      : "border-hairline text-muted-foreground bg-white";
+      : "border-hairline text-muted-foreground bg-card";
   return (
     <span className={`inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-[11px] tracking-wider ${styles}`}>
       {children}
@@ -64,7 +64,7 @@ function Hero() {
         <button className="rounded-md bg-primary px-5 py-3 font-sans text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
           Choose your path
         </button>
-        <button className="rounded-md border border-hairline bg-white px-5 py-3 font-sans text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
+        <button className="rounded-md border border-hairline bg-card px-5 py-3 font-sans text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
           Browse all lessons
         </button>
       </div>
@@ -88,7 +88,7 @@ type PathCard = {
 function PathTile({ card }: { card: PathCard }) {
   return (
     <div
-      className={`relative rounded-2xl border bg-white p-7 ${
+      className={`relative rounded-2xl border bg-card p-7 ${
         card.featured ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]" : "border-hairline"
       }`}
     >
@@ -136,8 +136,8 @@ function PathTile({ card }: { card: PathCard }) {
                 s.done
                   ? "border-primary bg-primary text-primary-foreground"
                   : s.current
-                  ? "border-primary bg-white text-primary"
-                  : "border-hairline bg-white text-muted-foreground"
+                  ? "border-primary bg-card text-primary"
+                  : "border-hairline bg-card text-muted-foreground"
               }`}
             >
               {s.done && <Check size={12} strokeWidth={3} />}
@@ -149,7 +149,7 @@ function PathTile({ card }: { card: PathCard }) {
         ))}
       </div>
 
-      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-white px-4 py-3 font-sans text-[14px] font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors">
+      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-card px-4 py-3 font-sans text-[14px] font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors">
         Start path <ArrowRight size={15} />
       </button>
     </div>
@@ -229,7 +229,7 @@ function MasteryNode({
           state === "done"
             ? "border-primary bg-primary text-primary-foreground"
             : state === "current"
-            ? "border-primary bg-white text-primary"
+            ? "border-primary bg-card text-primary"
             : "border-hairline bg-secondary text-muted-foreground"
         }`}
         style={{ width: size, height: size }}
@@ -289,7 +289,7 @@ function MasteryMap() {
 
   return (
     <section className="mx-auto mt-8 max-w-[1280px] px-8">
-      <div className="rounded-2xl border border-hairline bg-white p-8">
+      <div className="rounded-2xl border border-hairline bg-card p-8">
         <div className="mb-8 flex items-start justify-between">
           <div>
             <h3 className="font-sans text-[22px] font-medium tracking-[-0.01em] text-foreground">
@@ -307,7 +307,7 @@ function MasteryMap() {
               Mastered
             </span>
             <span className="flex items-center gap-2">
-              <span className="inline-block size-5 rounded-full border-2 border-primary bg-white" />
+              <span className="inline-block size-5 rounded-full border-2 border-primary bg-card" />
               In progress
             </span>
             <span className="flex items-center gap-2">
@@ -417,7 +417,7 @@ function Testimonials() {
     <section className="mx-auto mt-16 max-w-[1280px] px-8">
       <div className="grid grid-cols-3 gap-6">
         {items.map((t) => (
-          <div key={t.author} className="rounded-2xl border border-hairline bg-white p-6">
+          <div key={t.author} className="rounded-2xl border border-hairline bg-card p-6">
             <div className="flex items-center gap-1 text-primary">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} size={16} fill="currentColor" strokeWidth={0} />
@@ -435,15 +435,15 @@ function Testimonials() {
 function BrowserMockIcon() {
   return (
     <svg width="120" height="88" viewBox="0 0 120 88" fill="none" aria-hidden>
-      <rect x="1" y="1" width="118" height="86" rx="8" fill="#fff" stroke="#0e9c86" strokeWidth="1.3" />
-      <line x1="1" y1="18" x2="119" y2="18" stroke="#0e9c86" strokeWidth="1.1" />
-      <circle cx="9" cy="9.5" r="1.6" fill="#0e9c86" />
-      <circle cx="15" cy="9.5" r="1.6" fill="#0e9c86" />
-      <circle cx="21" cy="9.5" r="1.6" fill="#0e9c86" />
-      <path d="M18 68 Q40 40 60 55 T100 34" stroke="#0e9c86" strokeWidth="1.4" strokeDasharray="3 3" fill="none" />
-      <circle cx="18" cy="68" r="3" fill="#0e9c86" />
-      <path d="M98 30 v10 M98 30 h10 l-3 3 3 3 h-10" stroke="#0e9c86" strokeWidth="1.4" fill="none" />
-      <polygon points="42,38 42,54 56,46" fill="#0e9c86" />
+      <rect x="1" y="1" width="118" height="86" rx="8" fill="var(--card)" stroke="var(--primary)" strokeWidth="1.3" />
+      <line x1="1" y1="18" x2="119" y2="18" stroke="var(--primary)" strokeWidth="1.1" />
+      <circle cx="9" cy="9.5" r="1.6" fill="var(--primary)" />
+      <circle cx="15" cy="9.5" r="1.6" fill="var(--primary)" />
+      <circle cx="21" cy="9.5" r="1.6" fill="var(--primary)" />
+      <path d="M18 68 Q40 40 60 55 T100 34" stroke="var(--primary)" strokeWidth="1.4" strokeDasharray="3 3" fill="none" />
+      <circle cx="18" cy="68" r="3" fill="var(--primary)" />
+      <path d="M98 30 v10 M98 30 h10 l-3 3 3 3 h-10" stroke="var(--primary)" strokeWidth="1.4" fill="none" />
+      <polygon points="42,38 42,54 56,46" fill="var(--primary)" />
     </svg>
   );
 }
@@ -451,10 +451,10 @@ function BrowserMockIcon() {
 function FlagPathIcon() {
   return (
     <svg width="120" height="120" viewBox="0 0 120 120" fill="none" aria-hidden>
-      <circle cx="60" cy="60" r="46" stroke="#0e9c86" strokeWidth="1.4" strokeDasharray="3 4" />
-      <path d="M60 40 v40" stroke="#0e9c86" strokeWidth="1.6" />
-      <path d="M60 40 h20 l-4 6 4 6 h-20" stroke="#0e9c86" strokeWidth="1.6" fill="none" />
-      <circle cx="60" cy="82" r="2.5" fill="#0e9c86" />
+      <circle cx="60" cy="60" r="46" stroke="var(--primary)" strokeWidth="1.4" strokeDasharray="3 4" />
+      <path d="M60 40 v40" stroke="var(--primary)" strokeWidth="1.6" />
+      <path d="M60 40 h20 l-4 6 4 6 h-20" stroke="var(--primary)" strokeWidth="1.6" fill="none" />
+      <circle cx="60" cy="82" r="2.5" fill="var(--primary)" />
     </svg>
   );
 }

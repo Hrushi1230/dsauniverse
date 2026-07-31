@@ -80,11 +80,11 @@ function Medallion({
       <path
         d="M16 8.5 22.4 12v7L16 22.5 9.6 19v-7z"
         fill="none"
-        stroke={active ? "#ffffff" : stroke}
+        stroke={active ? "var(--card)" : stroke}
         strokeWidth={1.4}
         strokeLinejoin="round"
       />
-      <circle cx={16} cy={15.5} r={2.2} fill={active ? "#ffffff" : stroke} />
+      <circle cx={16} cy={15.5} r={2.2} fill={active ? "var(--card)" : stroke} />
     </svg>
   );
 }
@@ -93,7 +93,7 @@ const TIERS = [
   { name: "Bronze", fill: "#f3e2d3", stroke: "#b07d4e" },
   { name: "Silver", fill: "#eef1f2", stroke: "#93a1a6" },
   { name: "Gold", fill: "#fbeec4", stroke: "#c9a23c" },
-  { name: "Teal", fill: "#0e9c86", stroke: "#0e9c86", current: true },
+  { name: "Teal", fill: "var(--primary)", stroke: "var(--primary)", current: true },
   { name: "Diamond", fill: "#eaf0f4", stroke: "#7d97a8" },
 ];
 
@@ -128,7 +128,7 @@ function Move({ move }: { move: number | null }) {
   return (
     <span
       className={`inline-flex items-center gap-1 font-mono text-[13px] ${
-        up ? "text-primary" : "text-[#c2544a]"
+        up ? "text-primary" : "text-error"
       }`}
     >
       {up ? (
@@ -159,13 +159,13 @@ function Leagues() {
                 Top 10 advance to the Diamond League. 3 days left.
               </p>
             </div>
-            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13px] text-foreground">
+            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13px] text-foreground">
               <CalendarDays className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> Week 24
             </span>
           </div>
 
           {/* League bar */}
-          <div className="mt-3 flex shrink-0 items-center gap-1 rounded-2xl border border-hairline bg-white px-5 py-2.5">
+          <div className="mt-3 flex shrink-0 items-center gap-1 rounded-2xl border border-hairline bg-card px-5 py-2.5">
             {TIERS.map((t, i) => (
               <div key={t.name} className="flex items-center">
                 <div
@@ -198,7 +198,7 @@ function Leagues() {
 
           <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_310px] gap-4 pb-2">
             {/* Leaderboard */}
-            <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-white">
+            <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-card">
               <div className="grid shrink-0 grid-cols-[64px_minmax(0,1fr)_120px_92px] items-center border-b border-hairline px-5 py-2.5 font-mono text-[12.5px] text-muted-foreground">
                 <span>Rank</span>
                 <span>Player</span>
@@ -288,7 +288,7 @@ function Leagues() {
             </section>
 
             {/* Your standing */}
-            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-white p-5">
+            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-5">
               <h2 className="text-[16px] font-semibold text-foreground">Your standing</h2>
               <div className="mt-2 font-mono text-[42px] font-medium leading-none text-primary">#8</div>
               <div className="mt-3 font-mono text-[14px] text-foreground">1,180 XP this week</div>

@@ -29,7 +29,7 @@ export const Route = createFileRoute("/forgot-password")({
 function ForgotPasswordPage() {
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
-      <header className="shrink-0 border-b border-hairline bg-white">
+      <header className="shrink-0 border-b border-hairline bg-card">
         <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-8">
           <Link to="/" className="flex items-center gap-2">
             <AlgoraGlyph />
@@ -48,7 +48,7 @@ function ForgotPasswordPage() {
 
       <main className="flex flex-1 min-h-0 items-center justify-center overflow-hidden px-6">
         <div className="w-full max-w-[440px]">
-          <div className="rounded-2xl border border-hairline bg-white px-8 py-9 shadow-sm">
+          <div className="rounded-2xl border border-hairline bg-card px-8 py-9 shadow-sm">
             <div className="flex justify-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-tint">
                 <KeyRound className="h-7 w-7 text-primary" strokeWidth={1.75} />
@@ -89,7 +89,7 @@ function ForgotPasswordPage() {
                     id="reset-email"
                     type="email"
                     placeholder="Enter your email address"
-                    className="h-12 rounded-xl border-hairline bg-white pl-11 font-mono text-[14px] placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+                    className="h-12 rounded-xl border-hairline bg-card pl-11 font-mono text-[14px] placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
                   />
                 </div>
               </div>
@@ -103,7 +103,7 @@ function ForgotPasswordPage() {
 
               <Link
                 to="/login"
-                className="flex h-12 w-full items-center justify-center rounded-xl border border-hairline bg-white font-mono text-[15px] font-medium text-foreground transition-colors hover:bg-secondary"
+                className="flex h-12 w-full items-center justify-center rounded-xl border border-hairline bg-card font-mono text-[15px] font-medium text-foreground transition-colors hover:bg-secondary"
               >
                 Back to log in
               </Link>
@@ -123,7 +123,7 @@ function ForgotPasswordPage() {
         </div>
       </main>
 
-      <footer className="flex h-[44px] shrink-0 items-center justify-center border-t border-hairline bg-white">
+      <footer className="flex h-[44px] shrink-0 items-center justify-center border-t border-hairline bg-card">
         <div className="text-center font-mono text-[12px] text-muted-foreground">
           © 2026 Algora · Account security
         </div>

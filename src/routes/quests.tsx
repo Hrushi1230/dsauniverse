@@ -74,13 +74,13 @@ function Ring({ value, total }: { value: number; total: number }) {
   const c = 2 * Math.PI * r;
   return (
     <svg viewBox="0 0 104 104" className="h-[104px] w-[104px]" role="img" aria-label={`${value} of ${total}`}>
-      <circle cx={52} cy={52} r={r} fill="none" stroke="#e4e9e7" strokeWidth={7} />
+      <circle cx={52} cy={52} r={r} fill="none" stroke="var(--hairline)" strokeWidth={7} />
       <circle
         cx={52}
         cy={52}
         r={r}
         fill="none"
-        stroke="#0e9c86"
+        stroke="var(--primary)"
         strokeWidth={7}
         strokeLinecap="round"
         strokeDasharray={`${(c * value) / total} ${c}`}
@@ -90,7 +90,7 @@ function Ring({ value, total }: { value: number; total: number }) {
         x={52}
         y={57}
         textAnchor="middle"
-        fill="#0e1513"
+        fill="var(--ink)"
         fontFamily="JetBrains Mono, monospace"
         fontSize={16}
       >
@@ -103,12 +103,12 @@ function Ring({ value, total }: { value: number; total: number }) {
 function GraphMasterGlyph() {
   return (
     <svg viewBox="0 0 88 76" className="h-[76px] w-[88px]" role="img" aria-label="Graph challenge">
-      <g stroke="#0e9c86" strokeWidth={1.8} fill="none" strokeLinecap="round">
+      <g stroke="var(--primary)" strokeWidth={1.8} fill="none" strokeLinecap="round">
         <path d="M44 14 L18 60 M44 14 L70 60 M18 60 L70 60" />
       </g>
-      <circle cx={44} cy={14} r={7.5} fill="#ffffff" stroke="#0e9c86" strokeWidth={1.8} />
-      <circle cx={18} cy={60} r={7.5} fill="#ffffff" stroke="#0e9c86" strokeWidth={1.8} />
-      <circle cx={70} cy={60} r={7.5} fill="#0e9c86" />
+      <circle cx={44} cy={14} r={7.5} fill="var(--card)" stroke="var(--primary)" strokeWidth={1.8} />
+      <circle cx={18} cy={60} r={7.5} fill="var(--card)" stroke="var(--primary)" strokeWidth={1.8} />
+      <circle cx={70} cy={60} r={7.5} fill="var(--primary)" />
     </svg>
   );
 }
@@ -131,12 +131,12 @@ function Quests() {
                 Complete goals to earn XP, badges, and streak freezes.
               </p>
             </div>
-            <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+            <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
               <Clock className="h-4 w-4 text-primary" strokeWidth={1.8} /> Resets in 08:12:47
             </span>
           </div>
 
-          <div className="mt-4 flex shrink-0 overflow-hidden rounded-xl border border-hairline bg-white">
+          <div className="mt-4 flex shrink-0 overflow-hidden rounded-xl border border-hairline bg-card">
             {["Daily", "Weekly", "Special"].map((t, i) => (
               <button
                 key={t}
@@ -155,7 +155,7 @@ function Quests() {
 
           <h2 className="mt-3 shrink-0 font-mono text-[14px] text-foreground">Daily quests</h2>
 
-          <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-white">
+          <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-card">
             {DAILY.map(({ icon: Icon, title, detail, pct, count, done, flame }) => (
               <div key={title} className="flex items-center gap-4 px-5 py-3">
                 <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-hairline bg-primary-tint/60">
@@ -177,7 +177,7 @@ function Quests() {
                   {flame && <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} />}
                 </span>
 
-                <span className="shrink-0 rounded-lg border border-hairline bg-white px-3 py-1.5 font-mono text-[12.5px] text-primary">
+                <span className="shrink-0 rounded-lg border border-hairline bg-card px-3 py-1.5 font-mono text-[12.5px] text-primary">
                   +50 XP
                 </span>
 

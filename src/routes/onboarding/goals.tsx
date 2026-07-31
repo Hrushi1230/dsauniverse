@@ -58,7 +58,7 @@ const GOALS = [
 
 function Segmented({ options, active }: { options: string[]; active: string }) {
   return (
-    <div className="inline-flex overflow-hidden rounded-xl border border-hairline bg-white">
+    <div className="inline-flex overflow-hidden rounded-xl border border-hairline bg-card">
       {options.map((option, i) => (
         <button
           key={option}
@@ -84,7 +84,7 @@ function GoalsPage() {
       <OnboardingTopBar current={1} right={<Link to="/paths">Skip for now</Link>} />
 
       <main className="flex flex-1 min-h-0 items-center justify-center overflow-hidden px-6">
-        <div className="w-full max-w-[920px] rounded-2xl border border-hairline bg-white px-10 py-7 shadow-sm">
+        <div className="w-full max-w-[920px] rounded-2xl border border-hairline bg-card px-10 py-7 shadow-sm">
           <StepBadge>STEP 1 OF 3</StepBadge>
 
           <h1 className="mt-4 font-sans text-[34px] font-semibold leading-[1.1] tracking-[-0.025em] text-foreground">
@@ -104,7 +104,7 @@ function GoalsPage() {
                   "flex items-center gap-4 rounded-xl border px-5 py-4 text-left transition-colors",
                   selected
                     ? "border-primary bg-primary-tint/50"
-                    : "border-hairline bg-white hover:bg-secondary/60",
+                    : "border-hairline bg-card hover:bg-secondary/60",
                 ].join(" ")}
               >
                 <Icon className="h-7 w-7 shrink-0 text-primary" strokeWidth={1.6} />
@@ -147,7 +147,7 @@ function GoalsPage() {
             <button
               type="button"
               disabled
-              className="h-11 rounded-xl border border-hairline bg-white px-8 font-mono text-[14px] text-muted-foreground/60"
+              className="h-11 rounded-xl border border-hairline bg-card px-8 font-mono text-[14px] text-muted-foreground/60"
             >
               Back
             </button>

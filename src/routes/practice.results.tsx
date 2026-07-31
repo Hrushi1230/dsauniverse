@@ -57,7 +57,7 @@ function Flecks() {
           width={f.w}
           height={2.4}
           rx={1.2}
-          fill="#0e9c86"
+          fill="var(--primary)"
           opacity={0.45}
           transform={`rotate(${f.r} ${f.x} ${f.y})`}
         />
@@ -69,17 +69,17 @@ function Flecks() {
 function ComplexityCurve() {
   return (
     <svg viewBox="0 0 190 96" className="h-[96px] w-[190px]" aria-hidden="true">
-      <line x1={10} y1={4} x2={10} y2={86} stroke="#e4e9e7" strokeDasharray="3 3" />
-      <line x1={10} y1={86} x2={182} y2={86} stroke="#e4e9e7" strokeDasharray="3 3" />
+      <line x1={10} y1={4} x2={10} y2={86} stroke="var(--hairline)" strokeDasharray="3 3" />
+      <line x1={10} y1={86} x2={182} y2={86} stroke="var(--hairline)" strokeDasharray="3 3" />
       <path
         d="M14 82 C 70 80, 120 62, 158 18"
         fill="none"
-        stroke="#0e9c86"
+        stroke="var(--primary)"
         strokeWidth={2}
         strokeLinecap="round"
         opacity={0.75}
       />
-      <path d="M150 16 L162 12 L158 24 Z" fill="#0e9c86" opacity={0.75} />
+      <path d="M150 16 L162 12 L158 24 Z" fill="var(--primary)" opacity={0.75} />
     </svg>
   );
 }
@@ -93,7 +93,7 @@ function ChallengeResults() {
         <AppWorkspaceBar crumbs={["Practice", "Two Sum II", "Results"]} xp="2,230 XP" />
 
         <main className="flex min-h-0 flex-1 items-start justify-center overflow-hidden px-6 py-4">
-          <section className="relative w-full max-w-[900px] rounded-2xl border border-hairline bg-white px-8 pb-6 pt-5">
+          <section className="relative w-full max-w-[900px] rounded-2xl border border-hairline bg-card px-8 pb-6 pt-5">
             <Flecks />
 
             {/* Header */}
@@ -117,7 +117,7 @@ function ChallengeResults() {
               {STATS.map((s) => (
                 <div
                   key={s.label}
-                  className="rounded-2xl border border-hairline bg-white px-5 py-3.5 text-center"
+                  className="rounded-2xl border border-hairline bg-card px-5 py-3.5 text-center"
                 >
                   <div className="font-mono text-[12.5px] text-muted-foreground">
                     {s.label} <span className="text-primary">·</span>
@@ -140,7 +140,7 @@ function ChallengeResults() {
             </div>
 
             {/* Complexity */}
-            <div className="mt-4 flex items-center gap-5 rounded-2xl border border-hairline bg-white px-5 py-4">
+            <div className="mt-4 flex items-center gap-5 rounded-2xl border border-hairline bg-card px-5 py-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-tint">
                 <LineChart className="h-5 w-5 text-primary" strokeWidth={1.9} />
               </span>
@@ -168,11 +168,11 @@ function ChallengeResults() {
                   Lvl 12 <span className="text-primary">·</span>{" "}
                   <span className="text-muted-foreground">2,230 / 2,400 XP</span>
                 </div>
-                <div className="mt-2 h-2 overflow-hidden rounded-full bg-white">
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-card">
                   <div className="h-full w-[93%] rounded-full bg-primary" />
                 </div>
               </div>
-              <span className="inline-flex h-9 shrink-0 items-center rounded-xl border border-primary/40 bg-white px-3.5 font-mono text-[12.5px] text-primary">
+              <span className="inline-flex h-9 shrink-0 items-center rounded-xl border border-primary/40 bg-card px-3.5 font-mono text-[12.5px] text-primary">
                 +80 XP
               </span>
               <span className="shrink-0 font-mono text-[12.5px] text-muted-foreground">
@@ -181,7 +181,7 @@ function ChallengeResults() {
             </div>
 
             {/* What's next */}
-            <div className="mt-4 rounded-2xl border border-hairline bg-white p-4">
+            <div className="mt-4 rounded-2xl border border-hairline bg-card p-4">
               <h2 className="text-[15px] font-semibold text-foreground">What&rsquo;s next</h2>
               <div className="mt-3 grid grid-cols-2 gap-4">
                 {[
@@ -200,7 +200,7 @@ function ChallengeResults() {
                 ].map(({ icon: Icon, title, meta, body }) => (
                   <div
                     key={title}
-                    className="flex items-center gap-4 rounded-xl border border-hairline bg-white px-4 py-3"
+                    className="flex items-center gap-4 rounded-xl border border-hairline bg-card px-4 py-3"
                   >
                     <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-tint">
                       <Icon className="h-5 w-5 text-primary" strokeWidth={1.8} />
@@ -226,11 +226,11 @@ function ChallengeResults() {
             <div className="mt-5 flex items-center">
               <Link
                 to="/practice/two-sum"
-                className="inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary bg-white px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint"
+                className="inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.9} /> Back to problem
               </Link>
-              <button className="mx-auto inline-flex h-11 items-center rounded-xl border border-primary bg-white px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint">
+              <button className="mx-auto inline-flex h-11 items-center rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint">
                 View solution
               </button>
               <Link

@@ -42,7 +42,7 @@ const WEEK = ["M", "T", "W", "T", "F", "S", "S"];
 
 function StreakCard() {
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-hairline bg-white px-5 py-4">
+    <div className="flex items-center gap-4 rounded-2xl border border-hairline bg-card px-5 py-4">
       <Flame className="h-8 w-8 shrink-0 text-primary" strokeWidth={1.6} />
       <div className="min-w-0">
         <div className="font-mono text-[13px] text-foreground">Streak · 23 days</div>
@@ -55,7 +55,7 @@ function StreakCard() {
                   <path
                     d="M2 5.2 L4 7.2 L8 3"
                     fill="none"
-                    stroke="#ffffff"
+                    stroke="var(--card)"
                     strokeWidth="1.6"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -133,10 +133,10 @@ function DashboardPage() {
           </p>
 
           {/* Continue learning */}
-          <div className="mt-4 rounded-2xl border border-hairline bg-white px-6 py-3">
+          <div className="mt-4 rounded-2xl border border-hairline bg-card px-6 py-3">
             <div className="text-[16px] font-semibold text-foreground">Continue learning</div>
             <div className="mt-3 flex items-center gap-5">
-              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-hairline bg-white">
+              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-hairline bg-card">
                 <Grid2x2 className="h-6 w-6 text-primary" strokeWidth={1.6} />
               </span>
               <div className="min-w-0 flex-1">
@@ -163,7 +163,7 @@ function DashboardPage() {
           {/* Stats row */}
           <div className="mt-3.5 grid grid-cols-3 gap-3.5">
             <StreakCard />
-            <div className="rounded-2xl border border-hairline bg-white px-5 py-4">
+            <div className="rounded-2xl border border-hairline bg-card px-5 py-4">
               <div className="font-mono text-[13px] text-foreground">This week · 3.5 / 4h</div>
               <div className="mt-2 flex items-center gap-4">
                 <Ring pct={87} />
@@ -175,7 +175,7 @@ function DashboardPage() {
                 </div>
               </div>
             </div>
-            <div className="rounded-2xl border border-hairline bg-white px-5 py-4">
+            <div className="rounded-2xl border border-hairline bg-card px-5 py-4">
               <div className="font-mono text-[13px] text-foreground">
                 XP today · <span className="text-primary">+180</span>
               </div>
@@ -192,7 +192,7 @@ function DashboardPage() {
 
           {/* Lower body */}
           <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-3.5">
-            <div className="rounded-2xl border border-hairline bg-white px-6 py-3">
+            <div className="rounded-2xl border border-hairline bg-card px-6 py-3">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Today&apos;s plan</span>
                 <span className="font-mono text-[12.5px] text-primary">View all</span>
@@ -206,7 +206,7 @@ function DashboardPage() {
                       i > 0 ? "border-t border-hairline" : "",
                     ].join(" ")}
                   >
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-white">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-card">
                       <Icon className="h-4 w-4 text-primary" strokeWidth={1.7} />
                     </span>
                     <span className="text-[14.5px] text-foreground">{title}</span>
@@ -226,7 +226,7 @@ function DashboardPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-hairline bg-white px-6 py-3">
+            <div className="rounded-2xl border border-hairline bg-card px-6 py-3">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Your path</span>
                 <Link

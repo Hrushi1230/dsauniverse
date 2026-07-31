@@ -28,7 +28,7 @@ const ITEMS: { label: SettingsNavKey; icon: LucideIcon; to: string; muted?: bool
 
 export function SettingsNav({ active }: { active: SettingsNavKey }) {
   return (
-    <nav className="w-[220px] shrink-0 space-y-1 self-start rounded-2xl border border-hairline bg-white p-3">
+    <nav className="w-[220px] shrink-0 space-y-1 self-start rounded-2xl border border-hairline bg-card p-3">
       {ITEMS.map(({ label, icon: Icon, to, muted }) => {
         const isActive = label === active;
         return (

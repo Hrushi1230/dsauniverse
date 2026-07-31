@@ -92,14 +92,14 @@ function Label({ children, required }: { children: React.ReactNode; required?: b
 }
 
 const inputCls =
-  "w-full rounded-lg border border-hairline bg-white px-3.5 py-3 font-sans text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition";
+  "w-full rounded-lg border border-hairline bg-card px-3.5 py-3 font-sans text-[14px] text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/25 transition";
 
 function PrimaryArea() {
   return (
     <section className="mx-auto max-w-[1280px] px-8 pb-16">
       <div className="grid grid-cols-[1.9fr_1fr] gap-6">
         {/* Form */}
-        <div className="rounded-2xl border border-hairline bg-white p-8">
+        <div className="rounded-2xl border border-hairline bg-card p-8">
           <h2 className="font-sans text-[28px] tracking-[-0.01em] text-foreground">Send us a message</h2>
           <p className="mt-2 font-sans text-[14px] text-muted-foreground">
             Tell us what you need, and we'll route your message to the right person.
@@ -207,7 +207,7 @@ function RouteCard({
   email: string;
 }) {
   return (
-    <a className="group rounded-2xl border border-hairline bg-white p-6 hover:border-primary/40 transition-colors">
+    <a className="group rounded-2xl border border-hairline bg-card p-6 hover:border-primary/40 transition-colors">
       <Icon className="size-7 text-primary" strokeWidth={1.75} />
       <div className="mt-4 font-sans text-[20px] tracking-[-0.01em] text-foreground">{title}</div>
       <p className="mt-2 font-sans text-[14px] leading-[1.55] text-muted-foreground">{body}</p>
@@ -234,7 +234,7 @@ function SelfServe() {
       </p>
       <div className="mt-9 grid grid-cols-4 gap-5 text-left">
         {items.map((it) => (
-          <div key={it.title} className="rounded-2xl border border-hairline bg-white p-6">
+          <div key={it.title} className="rounded-2xl border border-hairline bg-card p-6">
             <it.Icon className="size-6 text-primary" strokeWidth={1.75} />
             <div className="mt-4 font-sans text-[17px] tracking-[-0.01em] text-foreground">{it.title}</div>
             {it.status ? (
@@ -269,7 +269,7 @@ function FaqSection() {
   ];
   return (
     <section className="mx-auto max-w-[1280px] px-8 pb-16">
-      <div className="rounded-2xl border border-hairline bg-white p-10">
+      <div className="rounded-2xl border border-hairline bg-card p-10">
         <div className="grid grid-cols-[1fr_1.8fr] gap-10">
           <div>
             <div className="font-mono text-[11px] tracking-wider text-primary">COMMON QUESTIONS</div>
@@ -314,7 +314,7 @@ function CtaBand() {
       <div className="rounded-2xl bg-primary-tint px-10 py-8">
         <div className="grid grid-cols-[auto_1fr_auto] items-center gap-8">
           {/* Browser icon */}
-          <div className="w-[150px] rounded-lg border border-primary/30 bg-white p-3">
+          <div className="w-[150px] rounded-lg border border-primary/30 bg-card p-3">
             <div className="flex gap-1">
               <span className="size-1.5 rounded-full bg-primary/40" />
               <span className="size-1.5 rounded-full bg-primary/40" />
@@ -343,7 +343,7 @@ function CtaBand() {
               <button className="rounded-full bg-primary px-5 py-2.5 font-sans text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
                 Start learning free
               </button>
-              <button className="rounded-full border border-primary/40 bg-white px-5 py-2.5 font-sans text-sm font-medium text-primary hover:bg-primary-tint transition-colors">
+              <button className="rounded-full border border-primary/40 bg-card px-5 py-2.5 font-sans text-sm font-medium text-primary hover:bg-primary-tint transition-colors">
                 Explore the visualizer
               </button>
             </div>

@@ -3,9 +3,9 @@ import { Link } from "@tanstack/react-router";
 export function AlgoraGlyph({ size = 22 }: { size?: number }) {
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
-      <line x1="8" y1="22" x2="24" y2="10" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="8" cy="22" r="4" fill="#ffffff" stroke="#0e9c86" strokeWidth="1.75" />
-      <circle cx="24" cy="10" r="4" fill="#0e9c86" stroke="#0e9c86" strokeWidth="1.75" />
+      <line x1="8" y1="22" x2="24" y2="10" stroke="var(--primary)" strokeWidth="1.75" />
+      <circle cx="8" cy="22" r="4" fill="var(--card)" stroke="var(--primary)" strokeWidth="1.75" />
+      <circle cx="24" cy="10" r="4" fill="var(--primary)" stroke="var(--primary)" strokeWidth="1.75" />
     </svg>
   );
 }
@@ -34,7 +34,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-card/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
         <Wordmark />
         <nav className="flex items-center gap-1 font-sans text-[15px] text-foreground">
@@ -63,7 +63,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
         <div className="flex items-center gap-2">
           <Link
             to="/login"
-            className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+            className="rounded-full border border-hairline bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
           >
             Log in
           </Link>
