@@ -2,6 +2,7 @@ import { Link } from "@tanstack/react-router";
 import {
   Award,
   Bell,
+  ChevronsLeft,
   Code2,
   Compass,
   Flame,
