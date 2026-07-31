@@ -23,7 +23,9 @@ export type AppNavKey =
   | "Practice"
   | "Review"
   | "Compete"
-  | "Achievements";
+  | "Achievements"
+  | "Settings"
+  | "Notifications";
 
 const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
   { label: "Dashboard", icon: LayoutGrid, to: "/dashboard" },
