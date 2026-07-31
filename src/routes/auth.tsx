@@ -245,9 +245,9 @@ function GitHubIcon() {
 
 function RightPanel() {
   return (
-    <section className="relative hidden flex-1 items-center justify-center bg-primary-tint px-8 py-12 lg:flex">
-      <div className="w-full max-w-[480px]">
-        <div className="rounded-2xl border border-hairline bg-white p-6 shadow-sm">
+    <section className="relative hidden flex-1 items-center justify-center bg-primary-tint px-8 py-8 lg:flex">
+      <div className="w-full max-w-[440px]">
+        <div className="rounded-2xl border border-hairline bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[13px] text-foreground">Binary Tree — Level Order Traversal</span>
             <div className="flex items-center gap-3">
