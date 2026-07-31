@@ -141,8 +141,10 @@
   --secondary-foreground: var(--ink);
   --muted: #f0f3f2;
   --muted-foreground: var(--slate);
-  --accent: #0e9c86;
+  --accent: var(--tint);
   --accent-foreground: #0e9c86;
+  --teal: #0e9c86;
+
   --destructive: var(--error);
   --destructive-foreground: #ffffff;
   --border: var(--hairline);
