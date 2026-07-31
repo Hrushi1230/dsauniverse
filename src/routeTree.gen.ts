@@ -16,6 +16,7 @@ import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as QuestsRouteImport } from './routes/quests'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
+import { Route as NotificationsRouteImport } from './routes/notifications'
 import { Route as MasteryMapRouteImport } from './routes/mastery-map'
 import { Route as LoginRouteImport } from './routes/login'
 import { Route as LeaguesRouteImport } from './routes/leagues'
@@ -28,6 +29,8 @@ import { Route as BlogRouteImport } from './routes/blog'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as SettingsIndexRouteImport } from './routes/settings.index'
+import { Route as SettingsBillingRouteImport } from './routes/settings.billing'
 import { Route as PracticeTwoSumRouteImport } from './routes/practice.two-sum'
 import { Route as PracticeResultsRouteImport } from './routes/practice.results'
 import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
@@ -68,6 +71,11 @@ const PricingRoute = PricingRouteImport.update({
 const PathsRoute = PathsRouteImport.update({
   id: '/paths',
   path: '/paths',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const NotificationsRoute = NotificationsRouteImport.update({
+  id: '/notifications',
+  path: '/notifications',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MasteryMapRoute = MasteryMapRouteImport.update({
@@ -130,6 +138,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SettingsIndexRoute = SettingsIndexRouteImport.update({
+  id: '/settings/',
+  path: '/settings/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsBillingRoute = SettingsBillingRouteImport.update({
+  id: '/billing',
+  path: '/billing',
+  getParentRoute: () => SettingsRoute,
+} as any)
 const PracticeTwoSumRoute = PracticeTwoSumRouteImport.update({
   id: '/practice/two-sum',
   path: '/practice/two-sum',
@@ -174,6 +192,7 @@ export interface FileRoutesByFullPath {
   '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/mastery-map': typeof MasteryMapRoute
+  '/notifications': typeof NotificationsRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/quests': typeof QuestsRoute
@@ -187,6 +206,8 @@ export interface FileRoutesByFullPath {
   '/onboarding/path': typeof OnboardingPathRoute
   '/practice/results': typeof PracticeResultsRoute
   '/practice/two-sum': typeof PracticeTwoSumRoute
+  '/settings/billing': typeof SettingsBillingRoute
+  '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -201,6 +222,7 @@ export interface FileRoutesByTo {
   '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/mastery-map': typeof MasteryMapRoute
+  '/notifications': typeof NotificationsRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/quests': typeof QuestsRoute
@@ -214,6 +236,8 @@ export interface FileRoutesByTo {
   '/onboarding/path': typeof OnboardingPathRoute
   '/practice/results': typeof PracticeResultsRoute
   '/practice/two-sum': typeof PracticeTwoSumRoute
+  '/settings/billing': typeof SettingsBillingRoute
+  '/settings': typeof SettingsIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -229,6 +253,7 @@ export interface FileRoutesById {
   '/leagues': typeof LeaguesRoute
   '/login': typeof LoginRoute
   '/mastery-map': typeof MasteryMapRoute
+  '/notifications': typeof NotificationsRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
   '/quests': typeof QuestsRoute
@@ -242,6 +267,8 @@ export interface FileRoutesById {
   '/onboarding/path': typeof OnboardingPathRoute
   '/practice/results': typeof PracticeResultsRoute
   '/practice/two-sum': typeof PracticeTwoSumRoute
+  '/settings/billing': typeof SettingsBillingRoute
+  '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -258,6 +285,7 @@ export interface FileRouteTypes {
     | '/leagues'
     | '/login'
     | '/mastery-map'
+    | '/notifications'
     | '/paths'
     | '/pricing'
     | '/quests'
@@ -271,6 +299,8 @@ export interface FileRouteTypes {
     | '/onboarding/path'
     | '/practice/results'
     | '/practice/two-sum'
+    | '/settings/billing'
+    | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -285,6 +315,7 @@ export interface FileRouteTypes {
     | '/leagues'
     | '/login'
     | '/mastery-map'
+    | '/notifications'
     | '/paths'
     | '/pricing'
     | '/quests'
@@ -298,6 +329,8 @@ export interface FileRouteTypes {
     | '/onboarding/path'
     | '/practice/results'
     | '/practice/two-sum'
+    | '/settings/billing'
+    | '/settings'
   id:
     | '__root__'
     | '/'
@@ -312,6 +345,7 @@ export interface FileRouteTypes {
     | '/leagues'
     | '/login'
     | '/mastery-map'
+    | '/notifications'
     | '/paths'
     | '/pricing'
     | '/quests'
@@ -325,6 +359,8 @@ export interface FileRouteTypes {
     | '/onboarding/path'
     | '/practice/results'
     | '/practice/two-sum'
+    | '/settings/billing'
+    | '/settings/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -340,6 +376,7 @@ export interface RootRouteChildren {
   LeaguesRoute: typeof LeaguesRoute
   LoginRoute: typeof LoginRoute
   MasteryMapRoute: typeof MasteryMapRoute
+  NotificationsRoute: typeof NotificationsRoute
   PathsRoute: typeof PathsRoute
   PricingRoute: typeof PricingRoute
   QuestsRoute: typeof QuestsRoute
@@ -353,6 +390,7 @@ export interface RootRouteChildren {
   OnboardingPathRoute: typeof OnboardingPathRoute
   PracticeResultsRoute: typeof PracticeResultsRoute
   PracticeTwoSumRoute: typeof PracticeTwoSumRoute
+  SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -404,6 +442,13 @@ declare module '@tanstack/react-router' {
       path: '/paths'
       fullPath: '/paths'
       preLoaderRoute: typeof PathsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/notifications': {
+      id: '/notifications'
+      path: '/notifications'
+      fullPath: '/notifications'
+      preLoaderRoute: typeof NotificationsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/mastery-map': {
@@ -490,6 +535,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/settings/': {
+      id: '/settings/'
+      path: '/settings'
+      fullPath: '/settings/'
+      preLoaderRoute: typeof SettingsIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings/billing': {
+      id: '/settings/billing'
+      path: '/billing'
+      fullPath: '/settings/billing'
+      preLoaderRoute: typeof SettingsBillingRouteImport
+      parentRoute: typeof SettingsRoute
+    }
     '/practice/two-sum': {
       id: '/practice/two-sum'
       path: '/practice/two-sum'
@@ -548,6 +607,7 @@ const rootRouteChildren: RootRouteChildren = {
   LeaguesRoute: LeaguesRoute,
   LoginRoute: LoginRoute,
   MasteryMapRoute: MasteryMapRoute,
+  NotificationsRoute: NotificationsRoute,
   PathsRoute: PathsRoute,
   PricingRoute: PricingRoute,
   QuestsRoute: QuestsRoute,
@@ -561,7 +621,18 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingPathRoute: OnboardingPathRoute,
   PracticeResultsRoute: PracticeResultsRoute,
   PracticeTwoSumRoute: PracticeTwoSumRoute,
+  SettingsIndexRoute: SettingsIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}

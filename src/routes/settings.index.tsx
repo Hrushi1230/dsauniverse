@@ -3,7 +3,7 @@ import { Check, ChevronDown, Lock, Monitor, ShieldCheck, Upload } from "lucide-r
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
 import { SettingsNav } from "@/components/settings-nav";
 
-export const Route = createFileRoute("/settings")({
+export const Route = createFileRoute("/settings/")({
   component: SettingsProfile,
   head: () => ({
     meta: [
