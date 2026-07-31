@@ -240,7 +240,7 @@ function MasteryMap() {
               { label: "In progress", value: "6", dot: true },
               { label: "Locked", value: "36", lock: true },
             ].map((s) => (
-              <div key={s.label} className="rounded-2xl border border-hairline bg-white px-5 py-3">
+              <div key={s.label} className="rounded-2xl border border-hairline bg-card px-5 py-3">
                 <div className="font-mono text-[12.5px] text-muted-foreground">{s.label}</div>
                 <div className="mt-1 flex items-center gap-2">
                   <span
@@ -260,13 +260,13 @@ function MasteryMap() {
 
           <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px] gap-4 pb-2">
             {/* Canvas */}
-            <section className="relative flex min-h-0 flex-col rounded-2xl border border-hairline bg-white p-4">
+            <section className="relative flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-4">
               <div className="min-h-0 flex-1">
                 <SkillTree />
               </div>
 
               <div className="mt-2 flex shrink-0 items-center">
-                <div className="inline-flex items-center gap-5 rounded-xl border border-hairline bg-white px-4 py-2">
+                <div className="inline-flex items-center gap-5 rounded-xl border border-hairline bg-card px-4 py-2">
                   <span className="inline-flex items-center gap-2 font-mono text-[12px] text-foreground">
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary">
                       <Check className="h-2.5 w-2.5 text-primary-foreground" strokeWidth={3.4} />
@@ -286,17 +286,17 @@ function MasteryMap() {
                 <div className="ml-auto flex items-center gap-2">
                   <button
                     aria-label="Zoom out"
-                    className="flex h-9 w-10 items-center justify-center rounded-xl border border-hairline bg-white text-foreground hover:bg-secondary"
+                    className="flex h-9 w-10 items-center justify-center rounded-xl border border-hairline bg-card text-foreground hover:bg-secondary"
                   >
                     <Minus className="h-4 w-4" strokeWidth={1.9} />
                   </button>
                   <button
                     aria-label="Zoom in"
-                    className="flex h-9 w-10 items-center justify-center rounded-xl border border-hairline bg-white text-foreground hover:bg-secondary"
+                    className="flex h-9 w-10 items-center justify-center rounded-xl border border-hairline bg-card text-foreground hover:bg-secondary"
                   >
                     <Plus className="h-4 w-4" strokeWidth={1.9} />
                   </button>
-                  <button className="h-9 rounded-xl border border-hairline bg-white px-4 font-mono text-[12.5px] text-foreground hover:bg-secondary">
+                  <button className="h-9 rounded-xl border border-hairline bg-card px-4 font-mono text-[12.5px] text-foreground hover:bg-secondary">
                     Fit
                   </button>
                 </div>
@@ -304,7 +304,7 @@ function MasteryMap() {
             </section>
 
             {/* Recommended next */}
-            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-white p-5">
+            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-5">
               <h2 className="text-[16px] font-semibold text-foreground">Recommended next</h2>
               <p className="mt-2 font-mono text-[12px] leading-[1.6] text-muted-foreground">
                 Keep learning to unlock the next set of powerful skills.
@@ -341,7 +341,7 @@ function MasteryMap() {
                     {prereqs.map((p) => (
                       <span
                         key={p}
-                        className="rounded-lg border border-hairline bg-white px-2.5 py-1 font-mono text-[11.5px] text-muted-foreground"
+                        className="rounded-lg border border-hairline bg-card px-2.5 py-1 font-mono text-[11.5px] text-muted-foreground"
                       >
                         {p}
                       </span>

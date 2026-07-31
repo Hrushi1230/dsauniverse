@@ -106,7 +106,7 @@ function ReviewQueue() {
 
         <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-4">
           {/* Progress strip */}
-          <div className="flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-white px-6 py-3.5">
+          <div className="flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-card px-6 py-3.5">
             <div className="min-w-0 flex-1">
               <div className="font-mono text-[13.5px] text-foreground">Card 3 of 12</div>
               <div className="mt-2.5 h-2 overflow-hidden rounded-full bg-secondary">
@@ -114,16 +114,16 @@ function ReviewQueue() {
               </div>
             </div>
             <span className="shrink-0 font-mono text-[13px] text-muted-foreground">~8 min left</span>
-            <span className="inline-flex h-10 shrink-0 items-center rounded-xl border border-primary/40 bg-white px-4 font-mono text-[13px] text-primary">
+            <span className="inline-flex h-10 shrink-0 items-center rounded-xl border border-primary/40 bg-card px-4 font-mono text-[13px] text-primary">
               Due today · 12
             </span>
           </div>
 
           {/* Card deck */}
           <div className="relative mx-auto mt-5 w-[720px] shrink-0">
-            <div className="absolute -top-2 left-4 right-4 h-full rounded-2xl border border-hairline bg-white/70" />
-            <div className="absolute -top-1 left-2 right-2 h-full rounded-2xl border border-hairline bg-white/90" />
-            <div className="relative rounded-2xl border border-hairline bg-white px-7 pb-6 pt-5 shadow-[0_10px_30px_-18px_rgba(14,21,19,0.25)]">
+            <div className="absolute -top-2 left-4 right-4 h-full rounded-2xl border border-hairline bg-card/70" />
+            <div className="absolute -top-1 left-2 right-2 h-full rounded-2xl border border-hairline bg-card/90" />
+            <div className="relative rounded-2xl border border-hairline bg-card px-7 pb-6 pt-5 shadow-[0_10px_30px_-18px_rgba(14,21,19,0.25)]">
               <div className="flex items-start justify-between">
                 <span className="rounded-lg bg-primary-tint px-3 py-1.5 font-mono text-[12.5px] text-primary">
                   Graphs · BFS
@@ -175,7 +175,7 @@ function ReviewQueue() {
                     className={`h-12 w-full rounded-xl font-mono text-[14px] transition-colors ${
                       g.active
                         ? "bg-primary text-primary-foreground hover:bg-primary-glow"
-                        : "border border-primary/50 bg-white text-primary hover:bg-primary-tint"
+                        : "border border-primary/50 bg-card text-primary hover:bg-primary-tint"
                     }`}
                   >
                     {g.label}

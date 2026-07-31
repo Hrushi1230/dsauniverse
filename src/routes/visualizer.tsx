@@ -55,7 +55,7 @@ function Str({ children }: { children: React.ReactNode }) {
 
 function CalloutPill({ children }: { children: React.ReactNode }) {
   return (
-    <div className="rounded-md border border-hairline bg-white px-3 py-1.5 font-mono text-[11px] text-muted-foreground shadow-[0_1px_2px_rgba(14,21,19,0.04)]">
+    <div className="rounded-md border border-hairline bg-card px-3 py-1.5 font-mono text-[11px] text-muted-foreground shadow-[0_1px_2px_rgba(14,21,19,0.04)]">
       {children}
     </div>
   );
@@ -67,7 +67,7 @@ function TransportControls() {
       {[ChevronsLeft, ChevronLeft, Pause, ChevronsRight].map((Icon, i) => (
         <button
           key={i}
-          className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-white text-foreground hover:bg-secondary"
+          className="flex h-8 w-8 items-center justify-center rounded-md border border-hairline bg-card text-foreground hover:bg-secondary"
         >
           <Icon size={14} strokeWidth={2} />
         </button>
@@ -101,10 +101,10 @@ function StepTimeline({
               <span
                 className={`block rounded-full border-2 ${
                   isActive
-                    ? "h-5 w-5 border-primary bg-white"
+                    ? "h-5 w-5 border-primary bg-card"
                     : isPast
                       ? "h-[10px] w-[10px] border-primary bg-primary mt-[5px]"
-                      : "h-[10px] w-[10px] border-hairline bg-white mt-[5px]"
+                      : "h-[10px] w-[10px] border-hairline bg-card mt-[5px]"
                 }`}
               />
               <span className="font-mono text-[11px] text-muted-foreground">{n}</span>
@@ -123,7 +123,7 @@ function SpeedSlider() {
       <div className="relative h-4 w-[200px]">
         <div className="absolute inset-x-0 top-[7px] h-[3px] rounded-full bg-secondary" />
         <div className="absolute left-0 top-[7px] h-[3px] w-[65%] rounded-full bg-primary" />
-        <div className="absolute left-[calc(65%-7px)] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-primary bg-white" />
+        <div className="absolute left-[calc(65%-7px)] top-1/2 h-3.5 w-3.5 -translate-y-1/2 rounded-full border-2 border-primary bg-card" />
       </div>
       <span className="font-mono text-[12px] text-foreground">1.0x</span>
     </div>
@@ -151,7 +151,7 @@ function Hero() {
         <button className="rounded-lg bg-primary px-6 py-3 text-[14px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
           Try the demo
         </button>
-        <button className="rounded-lg border border-hairline bg-white px-6 py-3 text-[14px] font-medium text-foreground hover:bg-secondary transition-colors">
+        <button className="rounded-lg border border-hairline bg-card px-6 py-3 text-[14px] font-medium text-foreground hover:bg-secondary transition-colors">
           See supported algorithms
         </button>
       </div>
@@ -187,7 +187,7 @@ function QuicksortBars() {
           />
         </svg>
         <div
-          className="absolute -translate-x-1/2 rounded bg-white px-1"
+          className="absolute -translate-x-1/2 rounded bg-card px-1"
           style={{
             left: `${((6 - 3) / 2 / 8) * 100 * 4}px`,
             top: -14,
@@ -211,7 +211,7 @@ function QuicksortBars() {
               >
                 <span
                   className={`absolute inset-x-0 bottom-2 text-center font-mono text-[13px] ${
-                    isTeal ? "text-white" : "text-foreground"
+                    isTeal ? "text-primary-foreground" : "text-foreground"
                   }`}
                 >
                   {v}
@@ -259,7 +259,7 @@ function QuicksortDemo() {
         </div>
       </div>
 
-      <div className="rounded-2xl border border-hairline bg-white p-6 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_16px_40px_-20px_rgba(14,21,19,0.12)]">
+      <div className="rounded-2xl border border-hairline bg-card p-6 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_16px_40px_-20px_rgba(14,21,19,0.12)]">
         <div className="grid grid-cols-[1.15fr_1.1fr_0.75fr] gap-6">
           {/* LEFT: bars */}
           <div className="rounded-xl border border-hairline bg-[#fbfdfc] p-5">
@@ -267,7 +267,7 @@ function QuicksortDemo() {
               <span className="font-mono text-[13px] text-foreground">
                 Quicksort (Lomuto Partition)
               </span>
-              <div className="flex flex-col items-end rounded-md border border-hairline bg-white px-3 py-1.5 font-mono text-[11px]">
+              <div className="flex flex-col items-end rounded-md border border-hairline bg-card px-3 py-1.5 font-mono text-[11px]">
                 <span className="text-muted-foreground">Pivot (index 8)</span>
                 <span className="text-[15px] text-foreground">5</span>
               </div>
@@ -276,7 +276,7 @@ function QuicksortDemo() {
           </div>
 
           {/* CENTER: code */}
-          <div className="overflow-hidden rounded-xl border border-hairline bg-white">
+          <div className="overflow-hidden rounded-xl border border-hairline bg-card">
             <div className="flex items-center justify-between border-b border-hairline bg-[#fafcfb] px-3 py-2">
               <span className="font-mono text-[12px] text-foreground">
                 Code (Python)
@@ -361,7 +361,7 @@ function FeatureRows() {
             </a>
           </div>
         </div>
-        <div className="rounded-xl border border-hairline bg-white p-5">
+        <div className="rounded-xl border border-hairline bg-card p-5">
           <div className="grid grid-cols-[auto_1fr] items-center gap-6">
             <TransportControls />
             <StepTimeline nodes={[1, 4, 6, 8, 10, 14]} active={6} />
@@ -376,7 +376,7 @@ function FeatureRows() {
 
       {/* Row 2: visual left, text right */}
       <div className="grid grid-cols-[1.1fr_1fr] items-center gap-16 py-16">
-        <div className="grid grid-cols-[0.7fr_1fr] gap-3 rounded-xl border border-hairline bg-white p-5">
+        <div className="grid grid-cols-[0.7fr_1fr] gap-3 rounded-xl border border-hairline bg-card p-5">
           <MiniBfsTree />
           <MiniBfsCode />
         </div>
@@ -421,7 +421,7 @@ function FeatureRows() {
             </a>
           </div>
         </div>
-        <div className="rounded-xl border border-hairline bg-white p-5">
+        <div className="rounded-xl border border-hairline bg-card p-5">
           <div className="mb-2 font-sans text-[13px] font-semibold text-foreground">
             Explanation
           </div>
@@ -596,7 +596,7 @@ function AlgorithmGrid() {
           return (
             <div
               key={it.label}
-              className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border bg-white px-4 py-6 ${
+              className={`relative flex flex-col items-center justify-center gap-3 rounded-xl border bg-card px-4 py-6 ${
                 featured ? "border-primary" : "border-hairline"
               }`}
             >
@@ -637,7 +637,7 @@ function StatsStrip() {
   ];
   return (
     <section className="mx-auto max-w-[1200px] px-8 py-6">
-      <div className="grid grid-cols-3 divide-x divide-hairline rounded-2xl border border-hairline bg-white px-4 py-6">
+      <div className="grid grid-cols-3 divide-x divide-hairline rounded-2xl border border-hairline bg-card px-4 py-6">
         {stats.map((s) => (
           <div key={s.label} className="flex items-center justify-center gap-4">
             <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-hairline text-primary">
@@ -661,7 +661,7 @@ function CtaBand() {
   return (
     <section className="mx-auto max-w-[1200px] px-8 py-8">
       <div className="relative flex items-center justify-between rounded-2xl border border-primary-tint-strong bg-primary-tint px-14 py-10">
-        <div className="rounded-lg border border-primary-tint-strong bg-white p-3">
+        <div className="rounded-lg border border-primary-tint-strong bg-card p-3">
           <div className="mb-1.5 flex gap-1">
             <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />
             <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />

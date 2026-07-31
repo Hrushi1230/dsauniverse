@@ -167,7 +167,7 @@ const TOK_CLASS: Record<string, string> = {
 
 function CodePane() {
   return (
-    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-hairline bg-white">
+    <section className="flex min-h-0 flex-1 flex-col rounded-2xl border border-hairline bg-card">
       <div className="flex h-11 shrink-0 items-center justify-between border-b border-hairline px-4">
         <span className="font-mono text-[13px] text-foreground">Code (Python)</span>
         <div className="flex items-center gap-4">
@@ -222,7 +222,7 @@ function BfsWorkspace() {
 
       <div className="flex min-w-0 flex-1 flex-col">
         {/* Top bar with breadcrumb */}
-        <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-white px-6">
+        <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-card px-6">
           <button aria-label="Toggle navigation" className="text-muted-foreground hover:text-foreground">
             <Menu className="h-5 w-5" strokeWidth={1.8} />
           </button>
@@ -236,10 +236,10 @@ function BfsWorkspace() {
             <span className="font-medium text-foreground">BFS</span>
           </nav>
           <div className="ml-auto flex shrink-0 items-center gap-3">
-            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
               <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
             </span>
-            <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+            <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
               2,150 XP
             </span>
             <span className="relative">
@@ -262,7 +262,7 @@ function BfsWorkspace() {
               Medium
             </span>
             <div className="ml-auto flex items-center gap-3">
-              <button className="h-10 rounded-xl border border-hairline bg-white px-5 font-sans text-[14px] font-medium text-foreground hover:bg-secondary">
+              <button className="h-10 rounded-xl border border-hairline bg-card px-5 font-sans text-[14px] font-medium text-foreground hover:bg-secondary">
                 Mark as complete
               </button>
               <button className="inline-flex h-10 items-center gap-2 rounded-xl bg-primary px-5 font-sans text-[14px] font-medium text-primary-foreground hover:bg-primary-glow">
@@ -274,14 +274,14 @@ function BfsWorkspace() {
           {/* Panels */}
           <div className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_530px] gap-3">
             {/* Canvas */}
-            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-white">
+            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card">
               <div className="relative min-h-0 flex-1 px-4 pt-3">
                 <div className="absolute left-4 top-3 z-10">
-                  <button className="inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-white px-3.5 font-mono text-[12.5px] text-foreground hover:bg-secondary">
+                  <button className="inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-card px-3.5 font-mono text-[12.5px] text-foreground hover:bg-secondary">
                     Graph view <ChevronDown className="h-3.5 w-3.5" strokeWidth={1.8} />
                   </button>
                 </div>
-                <div className="absolute right-4 top-3 z-10 space-y-1.5 rounded-xl border border-hairline bg-white px-3 py-2">
+                <div className="absolute right-4 top-3 z-10 space-y-1.5 rounded-xl border border-hairline bg-card px-3 py-2">
                   <div className="flex items-center gap-2 font-mono text-[11.5px] text-foreground">
                     <LegendDot fill={TEAL} stroke={TEAL} /> Current
                   </div>
@@ -299,10 +299,10 @@ function BfsWorkspace() {
 
               {/* Callout tags */}
               <div className="flex shrink-0 items-center justify-center gap-8 px-4 pb-3">
-                <span className="rounded-xl border border-hairline bg-white px-4 py-2 font-mono text-[12.5px] text-muted-foreground">
+                <span className="rounded-xl border border-hairline bg-card px-4 py-2 font-mono text-[12.5px] text-muted-foreground">
                   current node: <span className="text-foreground">1</span>
                 </span>
-                <span className="rounded-xl border border-hairline bg-white px-4 py-2 font-mono text-[12.5px] text-muted-foreground">
+                <span className="rounded-xl border border-hairline bg-card px-4 py-2 font-mono text-[12.5px] text-muted-foreground">
                   queue: <span className="text-primary">[2, 3, 4]</span>
                 </span>
               </div>
@@ -343,7 +343,7 @@ function BfsWorkspace() {
                     <span className="absolute left-[56%] top-1/2 h-4 w-4 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-white bg-primary shadow-sm" />
                   </div>
                   <span className="font-mono text-[12.5px] text-foreground">1.0x</span>
-                  <button className="ml-auto inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-white px-3.5 font-mono text-[12.5px] text-foreground hover:bg-secondary">
+                  <button className="ml-auto inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-card px-3.5 font-mono text-[12.5px] text-foreground hover:bg-secondary">
                     <Play className="h-3.5 w-3.5 fill-current" strokeWidth={0} /> Auto play
                   </button>
                 </div>
@@ -371,10 +371,10 @@ function BfsWorkspace() {
                   Next, we will visit node 2.
                 </p>
                 <div className="mt-3 flex items-center justify-between">
-                  <button className="inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-white px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
+                  <button className="inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-card px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
                     <ChevronLeft className="h-4 w-4" strokeWidth={1.9} /> Previous
                   </button>
-                  <button className="inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-white px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
+                  <button className="inline-flex h-9 items-center gap-2 rounded-xl border border-hairline bg-card px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
                     Next <ChevronRight className="h-4 w-4" strokeWidth={1.9} />
                   </button>
                 </div>
@@ -383,10 +383,10 @@ function BfsWorkspace() {
           </div>
 
           {/* Bottom options row */}
-          <div className="grid shrink-0 grid-cols-[1fr_1.2fr_1fr] divide-x divide-hairline rounded-2xl border border-hairline bg-white">
+          <div className="grid shrink-0 grid-cols-[1fr_1.2fr_1fr] divide-x divide-hairline rounded-2xl border border-hairline bg-card">
             <div className="px-5 py-3">
               <div className="font-mono text-[12px] text-muted-foreground">Example graph</div>
-              <button className="mt-2 flex h-9 w-full items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
+              <button className="mt-2 flex h-9 w-full items-center justify-between rounded-xl border border-hairline bg-card px-3.5 font-sans text-[13px] text-foreground hover:bg-secondary">
                 Binary Tree (9 nodes)
                 <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
               </button>
@@ -431,7 +431,7 @@ function TransportButton({ label, children }: { label: string; children: React.R
   return (
     <button
       aria-label={label}
-      className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-white text-foreground hover:bg-secondary"
+      className="flex h-10 w-10 items-center justify-center rounded-xl border border-hairline bg-card text-foreground hover:bg-secondary"
     >
       {children}
     </button>
@@ -474,7 +474,7 @@ function CheckOption({ label, checked }: { label: string; checked?: boolean }) {
     <span className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-sans text-[13px] text-foreground">
       <span
         className={`flex h-[18px] w-[18px] items-center justify-center rounded-[6px] border ${
-          checked ? "border-primary bg-primary" : "border-hairline bg-white"
+          checked ? "border-primary bg-primary" : "border-hairline bg-card"
         }`}
       >
         {checked && <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />}

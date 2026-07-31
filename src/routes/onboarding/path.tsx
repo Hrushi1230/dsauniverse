@@ -97,7 +97,7 @@ function PathResultPage() {
       <OnboardingTopBar current={3} right={<span>Signed in as arjun@stanford.edu</span>} />
 
       <main className="flex flex-1 min-h-0 items-center justify-center overflow-hidden px-6">
-        <div className="w-full max-w-[960px] rounded-2xl border border-hairline bg-white px-9 py-6 shadow-sm">
+        <div className="w-full max-w-[960px] rounded-2xl border border-hairline bg-card px-9 py-6 shadow-sm">
           <StepBadge>YOUR PATH IS READY</StepBadge>
 
           <h1 className="mt-3 font-sans text-[34px] font-semibold leading-[1.1] tracking-[-0.03em] text-foreground">
@@ -112,7 +112,7 @@ function PathResultPage() {
             {STATS.map(({ icon: Icon, label, value, teal }) => (
               <div
                 key={label}
-                className="flex items-center gap-3 rounded-xl border border-hairline bg-white px-4 py-3"
+                className="flex items-center gap-3 rounded-xl border border-hairline bg-card px-4 py-3"
               >
                 <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary-tint">
                   <Icon className="h-5 w-5 text-primary" strokeWidth={1.7} />
@@ -133,7 +133,7 @@ function PathResultPage() {
           </div>
 
           <div className="mt-4 grid grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)] gap-4">
-            <div className="rounded-xl border border-hairline bg-white px-5 py-4">
+            <div className="rounded-xl border border-hairline bg-card px-5 py-4">
               <div className="text-[14px] font-semibold text-foreground">Your skill roadmap</div>
 
               <div className="mt-4 flex items-start justify-between">
@@ -193,12 +193,12 @@ function PathResultPage() {
               </div>
             </div>
 
-            <div className="rounded-xl border border-hairline bg-white px-5 py-4">
+            <div className="rounded-xl border border-hairline bg-card px-5 py-4">
               <div className="text-[14px] font-semibold text-foreground">First 3 lessons</div>
               <div className="mt-3 space-y-2.5">
                 {LESSONS.map(({ icon: Icon, title, time }) => (
                   <div key={title} className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-white">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-lg border border-hairline bg-card">
                       <Icon className="h-4.5 w-4.5 text-primary" strokeWidth={1.7} />
                     </span>
                     <span className="flex-1 text-[14px] text-foreground">{title}</span>
@@ -226,7 +226,7 @@ function PathResultPage() {
           <div className="mt-4 flex items-start justify-between border-t border-hairline pt-4">
             <Link
               to="/onboarding/goals"
-              className="flex h-11 items-center rounded-xl border border-primary bg-white px-7 font-mono text-[14px] text-primary transition-colors hover:bg-primary-tint/60"
+              className="flex h-11 items-center rounded-xl border border-primary bg-card px-7 font-mono text-[14px] text-primary transition-colors hover:bg-primary-tint/60"
             >
               Adjust goals
             </Link>

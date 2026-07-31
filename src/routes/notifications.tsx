@@ -91,7 +91,7 @@ function Row({ item }: { item: Item }) {
   return (
     <div
       className={`flex items-center gap-3 border-b border-hairline px-5 py-3 last:border-0 ${
-        item.unread ? "bg-primary-tint/35" : "bg-white"
+        item.unread ? "bg-primary-tint/35" : "bg-card"
       }`}
     >
       <span className="flex w-2 shrink-0 justify-center">
@@ -118,7 +118,7 @@ function Toggle({ on }: { on: boolean }) {
         on ? "bg-primary" : "bg-[#dde4e1]"
       }`}
     >
-      <span className={`h-5 w-5 rounded-full bg-white ${on ? "ml-auto" : ""}`} />
+      <span className={`h-5 w-5 rounded-full bg-card ${on ? "ml-auto" : ""}`} />
     </span>
   );
 }
@@ -171,7 +171,7 @@ function Notifications() {
 
         <main className="flex min-h-0 flex-1 gap-5 overflow-hidden px-8 py-5">
           {/* Inbox */}
-          <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-hairline bg-white">
+          <section className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-2xl border border-hairline bg-card">
             <div className="flex shrink-0 items-center gap-3 px-5 pt-5">
               <h1 className="text-[24px] font-semibold leading-none tracking-tight text-foreground">
                 Notifications
@@ -194,7 +194,7 @@ function Notifications() {
                     } ${
                       i === 0
                         ? "bg-primary text-primary-foreground"
-                        : "bg-white text-foreground hover:bg-secondary"
+                        : "bg-card text-foreground hover:bg-secondary"
                     }`}
                   >
                     {t}
@@ -210,7 +210,7 @@ function Notifications() {
               {TODAY.map((it) => (
                 <Row key={it.title} item={it} />
               ))}
-              <div className="border-b border-hairline bg-white px-5 py-2 font-mono text-[12px] text-muted-foreground">
+              <div className="border-b border-hairline bg-card px-5 py-2 font-mono text-[12px] text-muted-foreground">
                 Earlier
               </div>
               {EARLIER.map((it) => (
@@ -223,7 +223,7 @@ function Notifications() {
           </section>
 
           {/* Preferences */}
-          <aside className="flex w-[360px] shrink-0 flex-col rounded-2xl border border-hairline bg-white px-5 py-5">
+          <aside className="flex w-[360px] shrink-0 flex-col rounded-2xl border border-hairline bg-card px-5 py-5">
             <h2 className="text-[22px] font-semibold leading-none tracking-tight text-foreground">
               Preferences
             </h2>
@@ -269,7 +269,7 @@ function Notifications() {
                   Pause notifications during this time.
                 </p>
               </div>
-              <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-hairline bg-white px-2.5 py-1.5 font-mono text-[12px] text-foreground">
+              <span className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-hairline bg-card px-2.5 py-1.5 font-mono text-[12px] text-foreground">
                 22:00 – 08:00
                 <Pencil className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
               </span>

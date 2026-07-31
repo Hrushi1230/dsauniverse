@@ -44,7 +44,7 @@ function AuthPage() {
 
 function AuthTopBar() {
   return (
-    <header className="shrink-0 border-b border-hairline bg-white/95 backdrop-blur">
+    <header className="shrink-0 border-b border-hairline bg-card/95 backdrop-blur">
       <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-8">
         <Link to="/" className="flex items-center gap-2">
           <AlgoraGlyph />
@@ -70,7 +70,7 @@ function LeftPanel() {
 
   return (
     <section className="flex flex-1 items-center justify-center px-6 py-6">
-      <div className="w-full max-w-[500px] rounded-2xl border border-hairline bg-white p-7 shadow-sm">
+      <div className="w-full max-w-[500px] rounded-2xl border border-hairline bg-card p-7 shadow-sm">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] tracking-wider text-primary">
           <span className="text-[10px]">◆</span> CREATE ACCOUNT
         </div>
@@ -108,7 +108,7 @@ function LeftPanel() {
             <Label htmlFor="fullName" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
               Full name
             </Label>
-            <Input id="fullName" placeholder="Enter your full name" className="h-10 rounded-xl border-hairline bg-white font-sans text-[15px] placeholder:text-muted-foreground/70" />
+            <Input id="fullName" placeholder="Enter your full name" className="h-10 rounded-xl border-hairline bg-card font-sans text-[15px] placeholder:text-muted-foreground/70" />
           </div>
 
           <div className="space-y-1.5">
@@ -119,7 +119,7 @@ function LeftPanel() {
               id="email"
               type="email"
               placeholder="Enter your email"
-              className="h-10 rounded-xl border-hairline bg-white font-sans text-[15px] placeholder:text-muted-foreground/70"
+              className="h-10 rounded-xl border-hairline bg-card font-sans text-[15px] placeholder:text-muted-foreground/70"
             />
           </div>
 
@@ -132,7 +132,7 @@ function LeftPanel() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Create a password"
-                className="h-10 rounded-xl border-hairline bg-white pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
+                className="h-10 rounded-xl border-hairline bg-card pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
               />
               <button
                 type="button"
@@ -203,7 +203,7 @@ function SocialButton({
   return (
     <button
       type="button"
-      className="flex h-10 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-white font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
+      className="flex h-10 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-card font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
     >
       {provider === "google" ? <GoogleIcon /> : <GitHubIcon />}
       {children}
@@ -249,7 +249,7 @@ function RightPanel() {
   return (
     <section className="relative hidden flex-1 items-center justify-center bg-primary-tint px-8 py-8 lg:flex">
       <div className="w-full max-w-[440px]">
-        <div className="rounded-2xl border border-hairline bg-white p-5 shadow-sm">
+        <div className="rounded-2xl border border-hairline bg-card p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <span className="font-mono text-[13px] text-foreground">Binary Tree — Level Order Traversal</span>
             <div className="flex items-center gap-3">
@@ -401,7 +401,7 @@ function AuthTreeSvg() {
 
 function AuthFooter() {
   return (
-    <footer className="shrink-0 h-[44px] border-t border-hairline bg-white flex items-center justify-center">
+    <footer className="shrink-0 h-[44px] border-t border-hairline bg-card flex items-center justify-center">
       <div className="mx-auto max-w-[1280px] px-8 text-center font-mono text-[12px] text-muted-foreground">
         © 2026 Algora · Secure sign up · Reduced-motion friendly
       </div>

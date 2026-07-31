@@ -77,7 +77,7 @@ function Hero() {
           <button className="rounded-lg bg-primary px-6 py-3.5 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow">
             Request campus access
           </button>
-          <button className="rounded-lg border border-hairline bg-white px-6 py-3.5 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary">
+          <button className="rounded-lg border border-hairline bg-card px-6 py-3.5 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary">
             Book a walkthrough
           </button>
         </div>
@@ -343,7 +343,7 @@ function Plans() {
               ),
             )}
           </ul>
-          <button className="mt-8 w-full rounded-lg border border-hairline bg-white py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary">
+          <button className="mt-8 w-full rounded-lg border border-hairline bg-card py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary">
             Start a club
           </button>
         </div>
@@ -398,7 +398,7 @@ function CtaBand() {
             <button className="rounded-lg bg-primary px-6 py-3 text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow">
               Request campus access
             </button>
-            <button className="rounded-lg border border-primary-tint-strong bg-white px-6 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary">
+            <button className="rounded-lg border border-primary-tint-strong bg-card px-6 py-3 text-[15px] font-medium text-foreground transition-colors hover:bg-secondary">
               Download one-pager (PDF)
             </button>
           </div>

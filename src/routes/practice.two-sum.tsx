@@ -74,9 +74,9 @@ const TOK_CLASS: Record<string, string> = {
 
 function CodeEditor() {
   return (
-    <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-white">
+    <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card">
       <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-hairline px-5">
-        <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13px] text-foreground hover:bg-secondary">
+        <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13px] text-foreground hover:bg-secondary">
           Python <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
         </button>
         <button className="inline-flex items-center gap-2 font-mono text-[13px] text-primary hover:underline">
@@ -144,7 +144,7 @@ const TESTS = [
 
 function TestCases() {
   return (
-    <section className="shrink-0 rounded-2xl border border-hairline bg-white">
+    <section className="shrink-0 rounded-2xl border border-hairline bg-card">
       <div className="flex h-[52px] items-center justify-between border-b border-hairline px-5">
         <h2 className="text-[15px] font-semibold text-foreground">Test cases</h2>
         <button className="inline-flex items-center gap-2 font-mono text-[12.5px] text-muted-foreground hover:text-primary">
@@ -180,7 +180,7 @@ function TestCases() {
                 className={`ml-auto inline-flex h-7 w-[76px] shrink-0 items-center justify-center rounded-lg font-mono text-[12px] ${
                   passed
                     ? "bg-primary-tint text-primary"
-                    : "border border-hairline bg-white text-muted-foreground"
+                    : "border border-hairline bg-card text-muted-foreground"
                 }`}
               >
                 {t.status}
@@ -208,7 +208,7 @@ function PracticeChallenge() {
 
         <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,470px)_minmax(0,1fr)] gap-4 px-6 py-4">
           {/* Problem pane */}
-          <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-white">
+          <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card">
             <div className="flex h-[52px] shrink-0 items-center gap-7 border-b border-hairline px-6">
               {["Description", "Hints", "Solutions"].map((tab, i) => (
                 <button
@@ -241,7 +241,7 @@ function PracticeChallenge() {
                 </h1>
                 <button
                   aria-label="Bookmark problem"
-                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hairline bg-white text-muted-foreground hover:bg-secondary"
+                  className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-hairline bg-card text-muted-foreground hover:bg-secondary"
                 >
                   <Bookmark className="h-4 w-4" strokeWidth={1.8} />
                 </button>
@@ -313,12 +313,12 @@ function PracticeChallenge() {
             <CodeEditor />
             <TestCases />
 
-            <div className="mt-auto flex shrink-0 items-center rounded-2xl border border-hairline bg-white px-5 py-3.5">
-              <button className="inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary bg-white px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint">
+            <div className="mt-auto flex shrink-0 items-center rounded-2xl border border-hairline bg-card px-5 py-3.5">
+              <button className="inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint">
                 <Play className="h-4 w-4 fill-current" strokeWidth={0} /> Run
               </button>
               <div className="ml-auto flex items-center gap-4">
-                <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/40 bg-white px-4 font-mono text-[12.5px] text-primary">
+                <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-primary/40 bg-card px-4 font-mono text-[12.5px] text-primary">
                   <Star className="h-3.5 w-3.5" strokeWidth={1.8} /> +80 XP
                 </span>
                 <Link

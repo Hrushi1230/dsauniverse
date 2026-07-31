@@ -40,7 +40,7 @@ function Field({
 }
 
 const inputBase =
-  "flex h-11 w-full items-center rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13.5px] text-foreground";
+  "flex h-11 w-full items-center rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13.5px] text-foreground";
 
 function SettingsProfile() {
   return (
@@ -53,7 +53,7 @@ function SettingsProfile() {
         <main className="flex min-h-0 flex-1 gap-5 overflow-hidden px-8 py-5">
           <SettingsNav active="Profile" />
 
-          <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-hairline bg-white">
+          <section className="flex min-h-0 min-w-0 flex-1 flex-col rounded-2xl border border-hairline bg-card">
             <div className="min-h-0 flex-1 overflow-hidden px-7 pt-5">
               <h1 className="text-[24px] font-semibold leading-none tracking-tight text-foreground">
                 Profile
@@ -65,7 +65,7 @@ function SettingsProfile() {
                   AR
                 </span>
                 <div>
-                  <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-sans text-[14px] text-foreground hover:bg-secondary">
+                  <button className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-sans text-[14px] text-foreground hover:bg-secondary">
                     <Upload className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
                     Change photo
                   </button>
@@ -101,7 +101,7 @@ function SettingsProfile() {
                 </Field>
                 <div className="col-span-2">
                   <Field label="Bio">
-                    <div className="min-h-[44px] rounded-xl border border-hairline bg-white px-3.5 py-2.5 font-mono text-[13.5px] leading-[1.6] text-foreground">
+                    <div className="min-h-[44px] rounded-xl border border-hairline bg-card px-3.5 py-2.5 font-mono text-[13.5px] leading-[1.6] text-foreground">
                       CS undergrad · loves graphs &amp; DP · building projects on the side.
                     </div>
                   </Field>
@@ -127,7 +127,7 @@ function SettingsProfile() {
                   <ShieldCheck className="h-4 w-4 shrink-0 text-muted-foreground" strokeWidth={1.8} />
                   <span className="text-[14px] text-foreground">Two-factor authentication</span>
                   <span className="ml-auto flex h-6 w-11 items-center rounded-full bg-primary px-0.5">
-                    <span className="ml-auto h-5 w-5 rounded-full bg-white" />
+                    <span className="ml-auto h-5 w-5 rounded-full bg-card" />
                   </span>
                 </div>
                 <div className="flex min-h-[40px] shrink-0 items-center gap-3 px-4">
@@ -145,7 +145,7 @@ function SettingsProfile() {
             <div className="mt-4 flex h-[68px] shrink-0 items-center justify-between border-t border-hairline px-7">
               <span className="font-mono text-[13px] text-primary">Unsaved changes</span>
               <div className="flex items-center gap-3">
-                <button className="h-11 rounded-xl border border-hairline bg-white px-6 font-sans text-[14px] text-foreground hover:bg-secondary">
+                <button className="h-11 rounded-xl border border-hairline bg-card px-6 font-sans text-[14px] text-foreground hover:bg-secondary">
                   Cancel
                 </button>
                 <button className="h-11 rounded-xl bg-primary px-6 font-sans text-[14px] font-medium text-primary-foreground hover:bg-primary-glow">

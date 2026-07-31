@@ -383,7 +383,7 @@ function Tag({ tag }: { tag: Card["tag"] }) {
   if (tag === "Pro") {
     return (
       <span className="inline-flex shrink-0 items-center gap-1.5">
-        <span className="rounded-md border border-hairline bg-white px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
+        <span className="rounded-md border border-hairline bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
           Pro
         </span>
         <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.7} />
@@ -411,7 +411,7 @@ function AlgoCard({ card }: { card: Card }) {
   const Thumb = card.thumb;
   const isTopTag = card.tag === "In progress" || card.tag === "Mastered";
   return (
-    <article className="relative flex flex-col rounded-2xl border border-hairline bg-white">
+    <article className="relative flex flex-col rounded-2xl border border-hairline bg-card">
       {isTopTag && (
         <div className="absolute right-3 top-3">
           <Tag tag={card.tag} />
@@ -475,7 +475,7 @@ function ExplorePage() {
           </p>
 
           {/* Filter bar */}
-          <div className="mt-3.5 flex items-end gap-6 rounded-2xl border border-hairline bg-white px-5 py-3">
+          <div className="mt-3.5 flex items-end gap-6 rounded-2xl border border-hairline bg-card px-5 py-3">
             <div className="min-w-0">
               <div className="mb-2 font-mono text-[12px] text-muted-foreground">Category</div>
               <div className="flex items-center gap-2">
@@ -489,7 +489,7 @@ function ExplorePage() {
                         "h-9 whitespace-nowrap rounded-xl px-3 font-mono text-[12.5px] transition-colors",
                         active
                           ? "bg-primary text-primary-foreground"
-                          : "border border-hairline bg-white text-foreground hover:bg-secondary",
+                          : "border border-hairline bg-card text-foreground hover:bg-secondary",
                       ].join(" ")}
                     >
                       {c}
@@ -504,7 +504,7 @@ function ExplorePage() {
                 <div className="mb-2 font-mono text-[12px] text-muted-foreground">Difficulty</div>
                 <button
                   type="button"
-                  className="flex h-9 w-[130px] items-center justify-between whitespace-nowrap rounded-xl border border-hairline bg-white px-3 font-mono text-[13px] text-foreground hover:bg-secondary"
+                  className="flex h-9 w-[130px] items-center justify-between whitespace-nowrap rounded-xl border border-hairline bg-card px-3 font-mono text-[13px] text-foreground hover:bg-secondary"
                 >
                   All levels
                   <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
@@ -514,7 +514,7 @@ function ExplorePage() {
                 <div className="mb-2 font-mono text-[12px] text-muted-foreground">Sort:</div>
                 <button
                   type="button"
-                  className="flex h-9 w-[164px] items-center justify-between rounded-xl border border-hairline bg-white px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
+                  className="flex h-9 w-[164px] items-center justify-between rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
                 >
                   Recommended
                   <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
@@ -534,7 +534,7 @@ function ExplorePage() {
           <div className="mt-3.5 flex items-center justify-center gap-2">
             <button
               type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-white text-muted-foreground hover:bg-secondary"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-card text-muted-foreground hover:bg-secondary"
             >
               <ChevronLeft className="h-4 w-4" strokeWidth={1.8} />
             </button>
@@ -546,7 +546,7 @@ function ExplorePage() {
                   "h-9 w-9 rounded-xl font-mono text-[13px] transition-colors",
                   p === "1"
                     ? "bg-primary text-primary-foreground"
-                    : "border border-hairline bg-white text-foreground hover:bg-secondary",
+                    : "border border-hairline bg-card text-foreground hover:bg-secondary",
                 ].join(" ")}
               >
                 {p}
@@ -555,13 +555,13 @@ function ExplorePage() {
             <span className="px-1 font-mono text-[13px] text-muted-foreground">…</span>
             <button
               type="button"
-              className="h-9 w-9 rounded-xl border border-hairline bg-white font-mono text-[13px] text-foreground hover:bg-secondary"
+              className="h-9 w-9 rounded-xl border border-hairline bg-card font-mono text-[13px] text-foreground hover:bg-secondary"
             >
               7
             </button>
             <button
               type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-white text-muted-foreground hover:bg-secondary"
+              className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-card text-muted-foreground hover:bg-secondary"
             >
               <ChevronRight className="h-4 w-4" strokeWidth={1.8} />
             </button>

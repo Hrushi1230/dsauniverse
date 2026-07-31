@@ -40,7 +40,7 @@ function Pill({ children, tone = "teal" }: { children: React.ReactNode; tone?: "
       ? "border-primary/30 text-primary bg-primary/5"
       : tone === "amber"
       ? "border-amber-500/40 text-amber-700 bg-amber-50"
-      : "border-hairline text-muted-foreground bg-white";
+      : "border-hairline text-muted-foreground bg-card";
   return (
     <span className={`inline-flex items-center rounded-md border px-2.5 py-1 font-mono text-[11px] tracking-wider ${styles}`}>
       {children}
@@ -64,7 +64,7 @@ function Hero() {
         <button className="rounded-md bg-primary px-5 py-3 font-sans text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
           Choose your path
         </button>
-        <button className="rounded-md border border-hairline bg-white px-5 py-3 font-sans text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
+        <button className="rounded-md border border-hairline bg-card px-5 py-3 font-sans text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
           Browse all lessons
         </button>
       </div>
@@ -88,7 +88,7 @@ type PathCard = {
 function PathTile({ card }: { card: PathCard }) {
   return (
     <div
-      className={`relative rounded-2xl border bg-white p-7 ${
+      className={`relative rounded-2xl border bg-card p-7 ${
         card.featured ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]" : "border-hairline"
       }`}
     >
@@ -136,8 +136,8 @@ function PathTile({ card }: { card: PathCard }) {
                 s.done
                   ? "border-primary bg-primary text-primary-foreground"
                   : s.current
-                  ? "border-primary bg-white text-primary"
-                  : "border-hairline bg-white text-muted-foreground"
+                  ? "border-primary bg-card text-primary"
+                  : "border-hairline bg-card text-muted-foreground"
               }`}
             >
               {s.done && <Check size={12} strokeWidth={3} />}
@@ -149,7 +149,7 @@ function PathTile({ card }: { card: PathCard }) {
         ))}
       </div>
 
-      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-white px-4 py-3 font-sans text-[14px] font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors">
+      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-card px-4 py-3 font-sans text-[14px] font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors">
         Start path <ArrowRight size={15} />
       </button>
     </div>
@@ -229,7 +229,7 @@ function MasteryNode({
           state === "done"
             ? "border-primary bg-primary text-primary-foreground"
             : state === "current"
-            ? "border-primary bg-white text-primary"
+            ? "border-primary bg-card text-primary"
             : "border-hairline bg-secondary text-muted-foreground"
         }`}
         style={{ width: size, height: size }}
@@ -289,7 +289,7 @@ function MasteryMap() {
 
   return (
     <section className="mx-auto mt-8 max-w-[1280px] px-8">
-      <div className="rounded-2xl border border-hairline bg-white p-8">
+      <div className="rounded-2xl border border-hairline bg-card p-8">
         <div className="mb-8 flex items-start justify-between">
           <div>
             <h3 className="font-sans text-[22px] font-medium tracking-[-0.01em] text-foreground">
@@ -307,7 +307,7 @@ function MasteryMap() {
               Mastered
             </span>
             <span className="flex items-center gap-2">
-              <span className="inline-block size-5 rounded-full border-2 border-primary bg-white" />
+              <span className="inline-block size-5 rounded-full border-2 border-primary bg-card" />
               In progress
             </span>
             <span className="flex items-center gap-2">
@@ -417,7 +417,7 @@ function Testimonials() {
     <section className="mx-auto mt-16 max-w-[1280px] px-8">
       <div className="grid grid-cols-3 gap-6">
         {items.map((t) => (
-          <div key={t.author} className="rounded-2xl border border-hairline bg-white p-6">
+          <div key={t.author} className="rounded-2xl border border-hairline bg-card p-6">
             <div className="flex items-center gap-1 text-primary">
               {Array.from({ length: 5 }).map((_, i) => (
                 <Star key={i} size={16} fill="currentColor" strokeWidth={0} />

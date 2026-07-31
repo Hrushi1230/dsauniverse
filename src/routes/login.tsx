@@ -44,7 +44,7 @@ function LoginPage() {
 
 function LoginTopBar() {
   return (
-    <header className="shrink-0 border-b border-hairline bg-white/95 backdrop-blur">
+    <header className="shrink-0 border-b border-hairline bg-card/95 backdrop-blur">
       <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-8">
         <Link to="/" className="flex items-center gap-2">
           <AlgoraGlyph />
@@ -69,7 +69,7 @@ function LeftPanel() {
 
   return (
     <section className="flex flex-1 items-center justify-center px-6 py-6">
-      <div className="w-full max-w-[420px] rounded-2xl border border-hairline bg-white p-7 shadow-sm">
+      <div className="w-full max-w-[420px] rounded-2xl border border-hairline bg-card p-7 shadow-sm">
         <div className="inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] tracking-wider text-primary">
           <span className="text-[10px]">◆</span> WELCOME BACK
         </div>
@@ -112,7 +112,7 @@ function LeftPanel() {
                 id="email"
                 type="email"
                 placeholder="Enter your email"
-                className="h-10 rounded-xl border-hairline bg-white pl-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
+                className="h-10 rounded-xl border-hairline bg-card pl-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
               />
             </div>
           </div>
@@ -132,7 +132,7 @@ function LeftPanel() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
-                className="h-10 rounded-xl border-hairline bg-white pl-10 pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
+                className="h-10 rounded-xl border-hairline bg-card pl-10 pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
               />
               <button
                 type="button"
@@ -182,7 +182,7 @@ function SocialButton({
   return (
     <button
       type="button"
-      className="flex h-10 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-white font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
+      className="flex h-10 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-card font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
     >
       {provider === "google" ? <GoogleIcon /> : <GitHubIcon />}
       {children}
@@ -228,7 +228,7 @@ function RightPanel() {
   return (
     <section className="relative hidden flex-1 items-center justify-center bg-primary-tint px-8 py-8 lg:flex">
       <div className="w-full max-w-[440px]">
-        <div className="rounded-2xl border border-hairline bg-white p-6 shadow-sm">
+        <div className="rounded-2xl border border-hairline bg-card p-6 shadow-sm">
           <div className="flex items-center gap-4">
             <div className="flex h-12 w-12 items-center justify-center rounded-full bg-primary-tint">
               <Flame className="h-6 w-6 text-primary" />
@@ -251,7 +251,7 @@ function RightPanel() {
                     className={`flex h-7 w-7 items-center justify-center rounded-full border ${
                       done
                         ? "border-primary bg-primary text-primary-foreground"
-                        : "border-hairline bg-white text-muted-foreground"
+                        : "border-hairline bg-card text-muted-foreground"
                     }`}
                   >
                     {done ? <Check className="h-3.5 w-3.5" /> : <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />}
@@ -266,7 +266,7 @@ function RightPanel() {
           </div>
         </div>
 
-        <div className="mt-6 flex items-center gap-6 rounded-2xl border border-hairline bg-white p-5 shadow-sm">
+        <div className="mt-6 flex items-center gap-6 rounded-2xl border border-hairline bg-card p-5 shadow-sm">
           <ProgressRing progress={2150 / 2400} />
           <div className="flex-1">
             <div className="font-mono text-[13px] text-foreground">2,150 / 2,400 XP</div>
@@ -331,7 +331,7 @@ function ProgressRing({ progress }: { progress: number }) {
 
 function LoginFooter() {
   return (
-    <footer className="shrink-0 h-[44px] border-t border-hairline bg-white flex items-center justify-center">
+    <footer className="shrink-0 h-[44px] border-t border-hairline bg-card flex items-center justify-center">
       <div className="mx-auto max-w-[1280px] px-8 text-center font-mono text-[12px] text-muted-foreground">
         © 2026 Algora · Secure log in · Reduced-motion friendly
       </div>

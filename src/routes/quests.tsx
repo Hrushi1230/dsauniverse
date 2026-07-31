@@ -131,12 +131,12 @@ function Quests() {
                 Complete goals to earn XP, badges, and streak freezes.
               </p>
             </div>
-            <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+            <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
               <Clock className="h-4 w-4 text-primary" strokeWidth={1.8} /> Resets in 08:12:47
             </span>
           </div>
 
-          <div className="mt-4 flex shrink-0 overflow-hidden rounded-xl border border-hairline bg-white">
+          <div className="mt-4 flex shrink-0 overflow-hidden rounded-xl border border-hairline bg-card">
             {["Daily", "Weekly", "Special"].map((t, i) => (
               <button
                 key={t}
@@ -155,7 +155,7 @@ function Quests() {
 
           <h2 className="mt-3 shrink-0 font-mono text-[14px] text-foreground">Daily quests</h2>
 
-          <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-white">
+          <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-card">
             {DAILY.map(({ icon: Icon, title, detail, pct, count, done, flame }) => (
               <div key={title} className="flex items-center gap-4 px-5 py-3">
                 <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-hairline bg-primary-tint/60">
@@ -177,7 +177,7 @@ function Quests() {
                   {flame && <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} />}
                 </span>
 
-                <span className="shrink-0 rounded-lg border border-hairline bg-white px-3 py-1.5 font-mono text-[12.5px] text-primary">
+                <span className="shrink-0 rounded-lg border border-hairline bg-card px-3 py-1.5 font-mono text-[12.5px] text-primary">
                   +50 XP
                 </span>
 

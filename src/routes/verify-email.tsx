@@ -40,7 +40,7 @@ function VerifyEmailPage() {
 
 function VerifyTopBar() {
   return (
-    <header className="shrink-0 border-b border-hairline bg-white">
+    <header className="shrink-0 border-b border-hairline bg-card">
       <div className="mx-auto flex h-[64px] max-w-[1280px] items-center justify-between px-8">
         <Link to="/" className="flex items-center gap-2">
           <AlgoraGlyph />
@@ -97,7 +97,7 @@ function VerifyCard() {
   };
 
   return (
-    <div className="w-full max-w-[460px] rounded-2xl border border-hairline bg-white px-8 py-9 shadow-sm">
+    <div className="w-full max-w-[460px] rounded-2xl border border-hairline bg-card px-8 py-9 shadow-sm">
       <div className="flex justify-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-primary-tint">
           <div className="relative">
@@ -146,7 +146,7 @@ function VerifyCard() {
               onChange={(e) => handleChange(i, e.target.value)}
               onKeyDown={(e) => handleKeyDown(i, e)}
               onFocus={() => setFocusedIndex(i)}
-              className={`flex h-[58px] w-[52px] appearance-none items-center justify-center rounded-xl border bg-white text-center font-mono text-[22px] font-medium text-foreground outline-none transition-all ${
+              className={`flex h-[58px] w-[52px] appearance-none items-center justify-center rounded-xl border bg-card text-center font-mono text-[22px] font-medium text-foreground outline-none transition-all ${
                 focusedIndex === i
                   ? "border-primary ring-4 ring-primary/15"
                   : "border-hairline"
@@ -229,7 +229,7 @@ function StepProgress() {
 
 function VerifyFooter() {
   return (
-    <footer className="flex h-[44px] shrink-0 items-center justify-center border-t border-hairline bg-white">
+    <footer className="flex h-[44px] shrink-0 items-center justify-center border-t border-hairline bg-card">
       <div className="text-center font-mono text-[12px] text-muted-foreground">
         © 2026 Algora · Secure verification · Reduced-motion friendly
       </div>

@@ -76,7 +76,7 @@ function Billing() {
             </p>
 
             {/* Current plan */}
-            <div className="relative mt-3.5 shrink-0 overflow-hidden rounded-2xl border border-hairline bg-white py-4 pl-7 pr-6">
+            <div className="relative mt-3.5 shrink-0 overflow-hidden rounded-2xl border border-hairline bg-card py-4 pl-7 pr-6">
               <span className="absolute left-0 top-0 h-full w-[4px] bg-primary" />
               <div className="flex items-start justify-between gap-6">
                 <div className="min-w-0">
@@ -101,7 +101,7 @@ function Billing() {
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <button className="h-11 rounded-xl border border-hairline bg-white px-5 font-sans text-[14px] text-foreground hover:bg-secondary">
+                  <button className="h-11 rounded-xl border border-hairline bg-card px-5 font-sans text-[14px] text-foreground hover:bg-secondary">
                     Change plan
                   </button>
                   <div className="mt-3">
@@ -116,7 +116,7 @@ function Billing() {
             <div className="mt-4 flex min-h-0 flex-1 gap-4">
               <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-4">
                 {/* Payment method */}
-                <div className="shrink-0 rounded-2xl border border-hairline bg-white px-6 py-4">
+                <div className="shrink-0 rounded-2xl border border-hairline bg-card px-6 py-4">
                   <h2 className="text-[17px] font-semibold text-foreground">Payment method</h2>
                   <div className="mt-4 flex items-center gap-4">
                     <CardGlyph />
@@ -129,14 +129,14 @@ function Billing() {
                     <span className="ml-auto rounded-md bg-primary-tint px-2.5 py-1 font-mono text-[11.5px] text-primary">
                       Default
                     </span>
-                    <button className="h-10 rounded-xl border border-hairline bg-white px-5 font-sans text-[14px] text-foreground hover:bg-secondary">
+                    <button className="h-10 rounded-xl border border-hairline bg-card px-5 font-sans text-[14px] text-foreground hover:bg-secondary">
                       Update
                     </button>
                   </div>
                 </div>
 
                 {/* Billing history */}
-                <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-hairline bg-white px-6 py-5">
+                <div className="flex min-h-0 flex-1 flex-col rounded-2xl border border-hairline bg-card px-6 py-5">
                   <h2 className="text-[17px] font-semibold text-foreground">Billing history</h2>
                   <table className="mt-3 w-full border-collapse">
                     <thead>
@@ -184,7 +184,7 @@ function Billing() {
               </div>
 
               {/* Usage rail */}
-              <aside className="w-[320px] shrink-0 rounded-2xl border border-hairline bg-white px-6 py-5">
+              <aside className="w-[320px] shrink-0 rounded-2xl border border-hairline bg-card px-6 py-5">
                 <h2 className="text-[17px] font-semibold text-foreground">Usage this cycle</h2>
                 <div className="mt-5 space-y-5">
                   <UsageRow label="Paths in progress" value="4" pct={62} />

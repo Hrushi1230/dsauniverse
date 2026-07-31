@@ -45,7 +45,7 @@ export function AppSidebar({
   collapsible?: boolean;
 }) {
   return (
-    <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-white">
+    <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-card">
       <div className="flex h-[68px] shrink-0 items-center px-6">
         <Link to="/" className="flex items-center gap-2">
           <AlgoraGlyph />
@@ -80,7 +80,7 @@ export function AppSidebar({
       </nav>
 
       <div className="p-4">
-        <div className="rounded-xl border border-hairline bg-white p-4">
+        <div className="rounded-xl border border-hairline bg-card p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
               AR
@@ -102,7 +102,7 @@ export function AppSidebar({
       {collapsible && (
         <div className="px-4 pb-4">
           <button className="flex w-full items-center gap-3 rounded-xl px-2 py-2 font-sans text-[14px] text-muted-foreground hover:bg-secondary">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-white">
+            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-card">
               <ChevronsLeft className="h-4 w-4" strokeWidth={1.8} />
             </span>
             Collapse
@@ -115,21 +115,21 @@ export function AppSidebar({
 
 export function AppTopBar({ title }: { title: string }) {
   return (
-    <header className="flex h-[68px] shrink-0 items-center gap-6 border-b border-hairline bg-white px-8">
+    <header className="flex h-[68px] shrink-0 items-center gap-6 border-b border-hairline bg-card px-8">
       <h2 className="text-[18px] font-semibold text-foreground">{title}</h2>
 
       <div className="relative mx-auto w-full max-w-[500px]">
         <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <div className="flex h-11 items-center rounded-xl border border-hairline bg-white pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
+        <div className="flex h-11 items-center rounded-xl border border-hairline bg-card pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
           Search algorithms, lessons…
         </div>
       </div>
 
       <div className="flex shrink-0 items-center gap-3">
-        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
           <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
         </span>
-        <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+        <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
           2,150 XP
         </span>
         <span className="relative">
@@ -156,7 +156,7 @@ export function AppWorkspaceBar({
   search?: boolean;
 }) {
   return (
-    <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-white px-6">
+    <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-card px-6">
       <button aria-label="Toggle navigation" className="text-muted-foreground hover:text-foreground">
         <Menu className="h-5 w-5" strokeWidth={1.8} />
       </button>
@@ -174,7 +174,7 @@ export function AppWorkspaceBar({
       {search ? (
         <div className="relative mx-auto w-full max-w-[460px]">
           <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <div className="flex h-11 items-center justify-between rounded-xl border border-hairline bg-white pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
+          <div className="flex h-11 items-center justify-between rounded-xl border border-hairline bg-card pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
             Search algorithms, lessons…
             <span className="text-[12px]">⌘K</span>
           </div>
@@ -183,14 +183,14 @@ export function AppWorkspaceBar({
 
       <div className={`flex shrink-0 items-center gap-3 ${search ? "" : "ml-auto"}`}>
         {timer && (
-          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
             <Timer className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> {timer}
           </span>
         )}
-        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
           <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
         </span>
-        <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+        <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
           {xp}
         </span>
         <span className="relative">

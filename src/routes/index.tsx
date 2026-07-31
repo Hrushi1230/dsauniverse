@@ -105,7 +105,7 @@ function TreeSvg() {
 
 function VisualizerCard() {
   return (
-    <div className="rounded-2xl border border-hairline bg-white p-5 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_8px_28px_-12px_rgba(14,21,19,0.08)]">
+    <div className="rounded-2xl border border-hairline bg-card p-5 shadow-[0_1px_2px_rgba(14,21,19,0.04),0_8px_28px_-12px_rgba(14,21,19,0.08)]">
       {/* Header */}
       <div className="mb-4 flex items-start justify-between">
         <div className="font-mono text-sm text-foreground">Step 4 / 11</div>
@@ -126,7 +126,7 @@ function VisualizerCard() {
               Python <ChevronDown size={12} />
             </button>
           </div>
-          <div className="bg-white font-mono text-[12px] leading-[1.7]">
+          <div className="bg-card font-mono text-[12px] leading-[1.7]">
             {[
               { n: 1, t: <><Kw>from</Kw> collections <Kw>import</Kw> deque</> },
               { n: 2, t: <>&nbsp;</> },
@@ -165,7 +165,7 @@ function VisualizerCard() {
               <div className="relative flex-1">
                 <div className="h-[3px] w-full rounded-full bg-secondary" />
                 <div className="absolute left-0 top-0 h-[3px] w-[70%] rounded-full bg-primary" />
-                <div className="absolute left-[calc(70%-6px)] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-primary bg-white" />
+                <div className="absolute left-[calc(70%-6px)] top-1/2 h-3 w-3 -translate-y-1/2 rounded-full border-2 border-primary bg-card" />
               </div>
               <span className="font-mono text-[11px] text-foreground">1.0x</span>
             </div>
@@ -206,7 +206,7 @@ function LegendDot({ color, label, ring }: { color: string; label: string; ring?
 }
 function IconBtn({ children }: { children: React.ReactNode }) {
   return (
-    <button className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-white text-foreground hover:bg-secondary">
+    <button className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-card text-foreground hover:bg-secondary">
       {children}
     </button>
   );
@@ -237,7 +237,7 @@ function Hero() {
             <button className="rounded-lg bg-primary px-5 py-3 text-[14px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
               Start free — no card
             </button>
-            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-white px-5 py-3 text-[14px] font-medium text-foreground hover:bg-secondary transition-colors">
+            <button className="flex items-center gap-2 rounded-lg border border-hairline bg-card px-5 py-3 text-[14px] font-medium text-foreground hover:bg-secondary transition-colors">
               <Play size={14} fill="currentColor" /> Watch a traversal
             </button>
           </div>
@@ -385,7 +385,7 @@ function GameCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-hairline bg-white p-6">
+    <div className="flex flex-col rounded-2xl border border-hairline bg-card p-6">
       <div className="text-center">
         <div className="font-display text-lg font-semibold text-foreground">{title}</div>
         <div className="mt-1 font-mono text-[11px] text-muted-foreground">{sub}</div>
@@ -509,7 +509,7 @@ function StreakBlock() {
           <div key={i} className="flex flex-col items-center gap-1">
             <span className="font-mono text-[10px] text-muted-foreground">{d}</span>
             <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary">
-              <Check size={9} className="text-white" strokeWidth={3} />
+              <Check size={9} className="text-primary-foreground" strokeWidth={3} />
             </span>
           </div>
         ))}
@@ -538,7 +538,7 @@ function Leaderboard() {
       ))}
       <div className="flex items-center gap-2 rounded-lg bg-primary-tint px-1.5 py-1.5">
         <span className="w-4 font-mono text-primary">12</span>
-        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary font-mono text-[10px] text-white">
+        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary font-mono text-[10px] text-primary-foreground">
           Y
         </span>
         <span className="flex-1 font-sans font-medium text-foreground">You</span>
@@ -598,7 +598,7 @@ function CtaBand() {
     <section className="mx-auto max-w-[1280px] px-8 py-10">
       <div className="relative flex items-center justify-between rounded-2xl border border-primary-tint-strong bg-primary-tint px-14 py-10">
         {/* left illustration */}
-        <div className="rounded-lg border border-primary-tint-strong bg-white p-3">
+        <div className="rounded-lg border border-primary-tint-strong bg-card p-3">
           <div className="mb-1.5 flex gap-1">
             <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />
             <span className="h-1.5 w-1.5 rounded-full bg-primary-tint-strong" />

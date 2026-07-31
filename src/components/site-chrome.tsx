@@ -34,7 +34,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
   ];
 
   return (
-    <header className="sticky top-0 z-50 border-b border-hairline bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-50 border-b border-hairline bg-card/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
         <Wordmark />
         <nav className="flex items-center gap-1 font-sans text-[15px] text-foreground">
@@ -63,7 +63,7 @@ export function SiteNav({ active }: { active?: NavKey }) {
         <div className="flex items-center gap-2">
           <Link
             to="/login"
-            className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+            className="rounded-full border border-hairline bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
           >
             Log in
           </Link>

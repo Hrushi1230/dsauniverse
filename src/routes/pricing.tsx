@@ -51,7 +51,7 @@ function Hero() {
         Learn the fundamentals for free. Upgrade when you're ready to go deeper.
       </p>
       <div className="mt-8 flex items-center justify-center gap-3">
-        <div className="inline-flex items-center rounded-full border border-hairline bg-white p-1">
+        <div className="inline-flex items-center rounded-full border border-hairline bg-card p-1">
           <button className="rounded-full px-5 py-1.5 font-sans text-sm text-foreground/80">Monthly</button>
           <button className="rounded-full bg-primary px-5 py-1.5 font-sans text-sm text-primary-foreground">
             Annual
@@ -98,7 +98,7 @@ function PriceCard({
         </div>
       )}
       <div
-        className={`flex h-full flex-col rounded-2xl bg-white p-8 ${
+        className={`flex h-full flex-col rounded-2xl bg-card p-8 ${
           popular ? "border-2 border-primary shadow-[0_8px_30px_-12px_rgba(14,156,134,0.25)]" : "border border-hairline"
         }`}
       >
@@ -121,7 +121,7 @@ function PriceCard({
           className={`mt-8 rounded-xl py-3 font-sans text-sm font-medium transition-colors ${
             ctaVariant === "solid"
               ? "bg-primary text-primary-foreground hover:bg-primary-glow"
-              : "border border-hairline bg-white text-foreground hover:bg-secondary"
+              : "border border-hairline bg-card text-foreground hover:bg-secondary"
           }`}
         >
           {cta}
@@ -200,7 +200,7 @@ function CompareTable() {
   ];
   return (
     <section className="mx-auto max-w-[1280px] px-8 py-10">
-      <div className="overflow-hidden rounded-2xl border border-hairline bg-white">
+      <div className="overflow-hidden rounded-2xl border border-hairline bg-card">
         <div className="grid grid-cols-[2fr_1fr_1fr_1fr] items-center border-b border-hairline">
           <div className="px-6 py-4 font-sans text-[15px] text-foreground">Compare features</div>
           <div className="py-4 text-center font-sans text-sm text-muted-foreground">Free</div>
@@ -244,7 +244,7 @@ function StudentBanner() {
             Students get 50% off Pro with a .edu email
           </div>
         </div>
-        <button className="rounded-xl border border-hairline bg-white px-5 py-2.5 font-sans text-sm font-medium text-foreground hover:bg-secondary">
+        <button className="rounded-xl border border-hairline bg-card px-5 py-2.5 font-sans text-sm font-medium text-foreground hover:bg-secondary">
           Verify student status
         </button>
       </div>
@@ -265,7 +265,7 @@ function FaqSection() {
       <h2 className="text-center font-sans text-[36px] tracking-[-0.02em] text-foreground">
         Frequently asked questions
       </h2>
-      <div className="mx-auto mt-8 max-w-[900px] overflow-hidden rounded-2xl border border-hairline bg-white">
+      <div className="mx-auto mt-8 max-w-[900px] overflow-hidden rounded-2xl border border-hairline bg-card">
         {faqs.map((q, i) => (
           <div
             key={q}
@@ -287,7 +287,7 @@ function CtaBand() {
     <section className="mx-auto max-w-[1280px] px-8 pb-16">
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-8 rounded-2xl border border-hairline bg-primary-tint/60 px-10 py-10">
         <div className="flex items-center gap-3">
-          <div className="rounded-lg border border-hairline bg-white p-3">
+          <div className="rounded-lg border border-hairline bg-card p-3">
             <div className="mb-2 flex gap-1">
               <span className="size-1.5 rounded-full bg-hairline" />
               <span className="size-1.5 rounded-full bg-hairline" />
