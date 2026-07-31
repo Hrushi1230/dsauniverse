@@ -101,6 +101,7 @@ function LeftPanel() {
           className="space-y-3"
           onSubmit={(e) => {
             e.preventDefault();
+            navigate({ to: "/verify-email" });
           }}
         >
           <div className="space-y-1.5">
