@@ -26,6 +26,8 @@
   --color-slate: var(--slate);
   --color-slate-soft: var(--slate-soft);
   --color-accent-strong: var(--accent-strong);
+  --color-teal: var(--teal);
+
   --color-highlight: var(--highlight);
   --color-tint: var(--tint);
   --color-hairline: var(--hairline);
