@@ -1,3 +1,4 @@
+import type React from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
 import { AppSidebar, AppTopBar } from "@/components/app-shell";
@@ -353,7 +354,7 @@ type Card = {
   desc: string;
   level: "Easy" | "Medium" | "Hard";
   progress: number;
-  thumb: () => JSX.Element;
+  thumb: () => React.ReactElement;
   tag?: "In progress" | "Mastered" | "Pro";
 };
 
