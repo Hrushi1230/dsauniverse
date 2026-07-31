@@ -1,0 +1,123 @@
+import { Link } from "@tanstack/react-router";
+import {
+  Award,
+  Bell,
+  Code2,
+  Compass,
+  Flame,
+  LayoutGrid,
+  Map as MapIcon,
+  Notebook,
+  Search,
+  Trophy,
+} from "lucide-react";
+import { AlgoraGlyph } from "@/components/site-chrome";
+
+export type AppNavKey =
+  | "Dashboard"
+  | "Explore"
+  | "My Path"
+  | "Practice"
+  | "Review"
+  | "Compete"
+  | "Achievements";
+
+const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
+  { label: "Dashboard", icon: LayoutGrid, to: "/dashboard" },
+  { label: "Explore", icon: Compass, to: "/dashboard" },
+  { label: "My Path", icon: MapIcon, to: "/paths" },
+  { label: "Practice", icon: Code2, to: "/dashboard" },
+  { label: "Review", icon: Notebook, to: "/dashboard" },
+  { label: "Compete", icon: Trophy, to: "/dashboard" },
+  { label: "Achievements", icon: Award, to: "/dashboard" },
+];
+
+export function AppSidebar({ active }: { active: AppNavKey }) {
+  return (
+    <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-white">
+      <div className="flex h-[68px] shrink-0 items-center px-6">
+        <Link to="/" className="flex items-center gap-2">
+          <AlgoraGlyph />
+          <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
+            algora
+          </span>
+        </Link>
+      </div>
+
+      <nav className="flex-1 space-y-1 px-3 pt-2">
+        {NAV.map(({ label, icon: Icon, to }) => {
+          const isActive = label === active;
+          return (
+            <Link
+              key={label}
+              to={to}
+              className={[
+                "relative flex items-center gap-3 rounded-xl px-3 py-2.5 font-mono text-[14px] transition-colors",
+                isActive
+                  ? "bg-primary-tint text-primary"
+                  : "text-muted-foreground hover:bg-secondary",
+              ].join(" ")}
+            >
+              {isActive && (
+                <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary" />
+              )}
+              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.7} />
+              {label}
+            </Link>
+          );
+        })}
+      </nav>
+
+      <div className="p-4">
+        <div className="rounded-xl border border-hairline bg-white p-4">
+          <div className="flex items-center gap-3">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
+              AR
+            </span>
+            <div>
+              <div className="text-[14px] font-semibold text-foreground">Arjun R.</div>
+              <div className="font-mono text-[12px] text-muted-foreground">Lvl 12</div>
+            </div>
+          </div>
+          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
+            <div className="h-full w-[72%] rounded-full bg-primary" />
+          </div>
+          <div className="mt-2 font-mono text-[11.5px] text-muted-foreground">
+            2,150 / 3,000 XP
+          </div>
+        </div>
+      </div>
+    </aside>
+  );
+}
+
+export function AppTopBar({ title }: { title: string }) {
+  return (
+    <header className="flex h-[68px] shrink-0 items-center gap-6 border-b border-hairline bg-white px-8">
+      <h2 className="text-[18px] font-semibold text-foreground">{title}</h2>
+
+      <div className="relative mx-auto w-full max-w-[500px]">
+        <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+        <div className="flex h-11 items-center rounded-xl border border-hairline bg-white pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
+          Search algorithms, lessons…
+        </div>
+      </div>
+
+      <div className="flex shrink-0 items-center gap-3">
+        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
+        </span>
+        <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+          2,150 XP
+        </span>
+        <span className="relative">
+          <Bell className="h-5 w-5 text-muted-foreground" strokeWidth={1.7} />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary" />
+        </span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
+          AR
+        </span>
+      </div>
+    </header>
+  );
+}
