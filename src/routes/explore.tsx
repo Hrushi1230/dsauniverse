@@ -86,7 +86,7 @@ function Defs() {
   );
 }
 
-const THUMB = "h-[92px] w-[150px] shrink-0";
+const THUMB = "h-[80px] w-[128px] shrink-0";
 
 function BfsThumb() {
   return (
@@ -411,20 +411,25 @@ function AlgoCard({ card }: { card: Card }) {
   const Thumb = card.thumb;
   const isTopTag = card.tag === "In progress" || card.tag === "Mastered";
   return (
-    <article className="flex flex-col rounded-2xl border border-hairline bg-white">
-      <div className="flex flex-1 items-center gap-3 px-4 pt-3.5 pb-3">
+    <article className="relative flex flex-col rounded-2xl border border-hairline bg-white">
+      {isTopTag && (
+        <div className="absolute right-3 top-3">
+          <Tag tag={card.tag} />
+        </div>
+      )}
+      <div className="flex flex-1 items-center gap-2 px-3.5 pt-3 pb-2.5">
         <Thumb />
         <div className="min-w-0 flex-1">
-          <div className="flex items-start justify-between gap-2">
-            <h3 className="font-mono text-[16px] font-medium leading-tight text-foreground">
+          <div className="flex items-center gap-2">
+            <h3 className="truncate font-mono text-[15px] font-medium leading-tight text-foreground">
               {card.name}
             </h3>
             {isTopTag ? null : <Tag tag={card.tag} />}
           </div>
-          <p className="mt-1.5 text-[12.5px] leading-[1.45] text-muted-foreground">{card.desc}</p>
+          <p className="mt-1.5 text-[12.5px] leading-[1.4] text-muted-foreground">{card.desc}</p>
         </div>
-        {isTopTag && <div className="self-start"><Tag tag={card.tag} /></div>}
       </div>
+
 
       <div className="flex items-center gap-3 border-t border-hairline px-4 py-2.5">
         <span
@@ -481,7 +486,7 @@ function ExplorePage() {
                       key={c}
                       type="button"
                       className={[
-                        "h-9 rounded-xl px-4 font-mono text-[13px] transition-colors",
+                        "h-9 whitespace-nowrap rounded-xl px-3 font-mono text-[12.5px] transition-colors",
                         active
                           ? "bg-primary text-primary-foreground"
                           : "border border-hairline bg-white text-foreground hover:bg-secondary",
