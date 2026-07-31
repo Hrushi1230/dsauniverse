@@ -29,9 +29,9 @@ export const Route = createFileRoute("/auth")({
 
 function AuthPage() {
   return (
-    <div className="flex min-h-screen flex-col bg-paper text-foreground">
+    <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
       <AuthTopBar />
-      <main className="flex flex-1">
+      <main className="flex flex-1 min-h-0 overflow-hidden">
         <div className="flex w-full flex-col lg:flex-row">
           <LeftPanel />
           <RightPanel />
