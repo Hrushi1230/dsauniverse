@@ -10,6 +10,8 @@ import {
   Map as MapIcon,
   Notebook,
   Search,
+  Menu,
+  Timer,
   Trophy,
 } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
@@ -26,9 +28,9 @@ export type AppNavKey =
 const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
   { label: "Dashboard", icon: LayoutGrid, to: "/dashboard" },
   { label: "Explore", icon: Compass, to: "/explore" },
-  { label: "My Path", icon: MapIcon, to: "/paths" },
-  { label: "Practice", icon: Code2, to: "/dashboard" },
-  { label: "Review", icon: Notebook, to: "/dashboard" },
+  { label: "My Path", icon: MapIcon, to: "/mastery-map" },
+  { label: "Practice", icon: Code2, to: "/practice/two-sum" },
+  { label: "Review", icon: Notebook, to: "/review" },
   { label: "Compete", icon: Trophy, to: "/dashboard" },
   { label: "Achievements", icon: Award, to: "/dashboard" },
 ];
@@ -127,6 +129,67 @@ export function AppTopBar({ title }: { title: string }) {
         </span>
         <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
           2,150 XP
+        </span>
+        <span className="relative">
+          <Bell className="h-5 w-5 text-muted-foreground" strokeWidth={1.7} />
+          <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary" />
+        </span>
+        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
+          AR
+        </span>
+      </div>
+    </header>
+  );
+}
+
+export function AppWorkspaceBar({
+  crumbs,
+  timer,
+  xp = "2,150 XP",
+  search,
+}: {
+  crumbs: string[];
+  timer?: string;
+  xp?: string;
+  search?: boolean;
+}) {
+  return (
+    <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-white px-6">
+      <button aria-label="Toggle navigation" className="text-muted-foreground hover:text-foreground">
+        <Menu className="h-5 w-5" strokeWidth={1.8} />
+      </button>
+      <nav className="flex items-center gap-3 font-sans text-[15px]">
+        {crumbs.map((c, i) => (
+          <span key={c} className="flex items-center gap-3">
+            {i > 0 && <span className="text-muted-foreground">/</span>}
+            <span className={i === crumbs.length - 1 ? "font-medium text-foreground" : "text-foreground"}>
+              {c}
+            </span>
+          </span>
+        ))}
+      </nav>
+
+      {search ? (
+        <div className="relative mx-auto w-full max-w-[460px]">
+          <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <div className="flex h-11 items-center justify-between rounded-xl border border-hairline bg-white pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
+            Search algorithms, lessons…
+            <span className="text-[12px]">⌘K</span>
+          </div>
+        </div>
+      ) : null}
+
+      <div className={`flex shrink-0 items-center gap-3 ${search ? "" : "ml-auto"}`}>
+        {timer && (
+          <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+            <Timer className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> {timer}
+          </span>
+        )}
+        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
+        </span>
+        <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-white px-4 font-mono text-[13.5px] text-foreground">
+          {xp}
         </span>
         <span className="relative">
           <Bell className="h-5 w-5 text-muted-foreground" strokeWidth={1.7} />
