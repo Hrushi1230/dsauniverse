@@ -201,7 +201,7 @@ function SocialButton({
   return (
     <button
       type="button"
-      className="flex h-11 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-white font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
+      className="flex h-10 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-white font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
     >
       {provider === "google" ? <GoogleIcon /> : <GitHubIcon />}
       {children}
