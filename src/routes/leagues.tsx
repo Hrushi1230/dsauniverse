@@ -57,7 +57,6 @@ const ROWS: Row[] = [
   { rank: 11, name: "Karan D.", handle: "@karan_d", initials: "KD", xp: "980 XP", move: null },
   { rank: 12, name: "Aditya Y.", handle: "@aditya_y", initials: "AY", xp: "910 XP", move: null },
   { rank: 13, name: "Shruti N.", handle: "@shruti_n", initials: "SN", xp: "860 XP", move: -2 },
-  { rank: 14, name: "Ananya B.", handle: "@ananya_b", initials: "AB", xp: "720 XP", move: null },
 ];
 
 function Medallion({
@@ -211,7 +210,7 @@ function Leagues() {
                 {ROWS.map((r) => (
                   <div key={r.rank}>
                     <div
-                      className={`relative grid grid-cols-[64px_minmax(0,1fr)_120px_92px] items-center border-b border-hairline px-5 py-[9px] ${
+                      className={`relative grid grid-cols-[64px_minmax(0,1fr)_120px_92px] items-center border-b border-hairline px-5 py-[6px] ${
                         r.me ? "bg-primary-tint/60" : ""
                       }`}
                     >
@@ -269,7 +268,7 @@ function Leagues() {
                     </div>
 
                     {r.rank === 10 && (
-                      <div className="relative flex items-center gap-3 px-5 py-2">
+                      <div className="relative flex items-center gap-3 px-5 py-1.5">
                         <span className="h-px flex-1 border-t border-dashed border-primary/50" />
                         <span className="font-mono text-[12px] text-primary">
                           PROMOTION ZONE (Top 10)

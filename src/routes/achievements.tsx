@@ -183,13 +183,17 @@ function Achievements() {
                     )}
                     {b.state === "progress" && (
                       <>
-                        <div className="h-1.5 overflow-hidden rounded-full bg-secondary">
-                          <div
-                            className="h-full rounded-full bg-primary"
-                            style={{ width: `${b.pct}%` }}
-                          />
+                        <div className="flex items-center gap-2.5">
+                          <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
+                            <div
+                              className="h-full rounded-full bg-primary"
+                              style={{ width: `${b.pct}%` }}
+                            />
+                          </div>
+                          <span className="shrink-0 font-mono text-[12px] text-foreground">
+                            {b.count}
+                          </span>
                         </div>
-                        <div className="mt-1.5 font-mono text-[12px] text-foreground">{b.count}</div>
                       </>
                     )}
                     {b.state === "locked" && (
@@ -206,7 +210,7 @@ function Achievements() {
 
           {/* Rewards shop */}
           <div className="mt-3.5 flex shrink-0 items-center gap-5 rounded-2xl border border-hairline bg-primary-tint/50 px-6 py-4">
-            <div className="w-[180px] shrink-0">
+            <div className="w-[150px] shrink-0">
               <div className="text-[17px] font-semibold leading-tight text-foreground">
                 Rewards shop
               </div>
@@ -216,7 +220,7 @@ function Achievements() {
             {SHOP.map(({ icon: Icon, name, desc, price }) => (
               <div
                 key={name}
-                className="flex min-w-0 flex-1 items-start gap-3 rounded-xl border border-hairline bg-white px-4 py-3"
+                className="flex min-w-0 flex-1 items-start gap-3 rounded-xl border border-hairline bg-white px-3.5 py-3"
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-primary-tint/60">
                   <Icon className="h-4.5 w-4.5 text-primary" strokeWidth={1.7} />
@@ -229,7 +233,7 @@ function Achievements() {
                     {desc}
                   </p>
                   <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="font-mono text-[12.5px] text-primary">{price}</span>
+                    <span className="whitespace-nowrap font-mono text-[12.5px] text-primary">{price}</span>
                     <button className="h-7 rounded-lg bg-primary px-3 font-mono text-[12px] text-primary-foreground hover:bg-primary-glow">
                       Redeem
                     </button>
@@ -238,7 +242,7 @@ function Achievements() {
               </div>
             ))}
 
-            <div className="w-[170px] shrink-0 text-right">
+            <div className="w-[160px] shrink-0 text-right">
               <div className="font-mono text-[13px] text-foreground">
                 Balance: <span className="text-primary">2,150 XP</span>
               </div>
