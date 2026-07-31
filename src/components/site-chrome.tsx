@@ -61,12 +61,18 @@ export function SiteNav({ active }: { active?: NavKey }) {
           })}
         </nav>
         <div className="flex items-center gap-2">
-          <button className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors">
+          <Link
+            to="/auth"
+            className="rounded-full border border-hairline bg-white px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+          >
             Log in
-          </button>
-          <button className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+          </Link>
+          <Link
+            to="/auth"
+            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors"
+          >
             Start free
-          </button>
+          </Link>
         </div>
       </div>
     </header>
