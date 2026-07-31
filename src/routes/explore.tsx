@@ -478,7 +478,7 @@ function ExplorePage() {
           <div className="mt-3.5 flex items-end gap-6 rounded-2xl border border-hairline bg-white px-5 py-3">
             <div className="min-w-0">
               <div className="mb-2 font-mono text-[12px] text-muted-foreground">Category</div>
-              <div className={`flex items-center gap-2 ${isTopTag ? "pr-[104px]" : ""}`}>
+              <div className="flex items-center gap-2">
                 {CATEGORIES.map((c) => {
                   const active = c === "Graphs";
                   return (
