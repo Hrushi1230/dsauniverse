@@ -24,7 +24,7 @@ export type AppNavKey =
 
 const NAV: { label: AppNavKey; icon: typeof LayoutGrid; to: string }[] = [
   { label: "Dashboard", icon: LayoutGrid, to: "/dashboard" },
-  { label: "Explore", icon: Compass, to: "/dashboard" },
+  { label: "Explore", icon: Compass, to: "/explore" },
   { label: "My Path", icon: MapIcon, to: "/paths" },
   { label: "Practice", icon: Code2, to: "/dashboard" },
   { label: "Review", icon: Notebook, to: "/dashboard" },
