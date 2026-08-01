@@ -11,7 +11,6 @@ import {
   Star,
   Play,
   ArrowRight,
-  Waypoints,
 } from "lucide-react";
 import { SiteNav, SiteFooter } from "@/components/site-chrome";
 import { algorithms, getAlgorithm } from "@/data/algorithms";
@@ -257,8 +256,8 @@ function PathTile({ card, onStart }: { card: PathCard; onStart: (card: PathCard)
 
 function PathsGrid({ cards, onStart }: { cards: PathCard[]; onStart: (card: PathCard) => void }) {
   return (
-    <section id="paths-grid" className="mx-auto max-w-[1280px] px-8">
-      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
+    <section id="paths-grid" className="mx-auto max-w-[1280px] px-8 pt-4">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-3">
         {cards.map((c) => (
           <PathTile key={c.slug} card={c} onStart={onStart} />
         ))}
