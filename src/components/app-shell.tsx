@@ -77,7 +77,12 @@ export function AppSidebar({
   active: AppNavKey;
   collapsible?: boolean;
 }) {
+  const { xp, level } = useHeaderStats();
+  const levelStart = xpAtLevelStart(level);
+  const levelEnd = xpForLevel(level);
+  const pct = progressPct(xp);
   return (
+
     <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-card">
       <div className="flex h-[68px] shrink-0 items-center px-6">
         <Link to="/" className="flex items-center gap-2">
