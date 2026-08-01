@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import * as React from "react";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import {
   Check,
   Lock,
@@ -10,8 +11,15 @@ import {
   Star,
   Play,
   ArrowRight,
+  Waypoints,
 } from "lucide-react";
 import { SiteNav, SiteFooter } from "@/components/site-chrome";
+import { algorithms, getAlgorithm } from "@/data/algorithms";
+import { paths } from "@/data/paths";
+import type { Category } from "@/data/types";
+import { useHydrated } from "@/hooks/useHydrated";
+import { baselineProgress, useProgressStore, type ProgressData } from "@/stores/progressStore";
+
 
 export const Route = createFileRoute("/paths")({
   component: PathsPage,
