@@ -90,6 +90,7 @@ export interface ProgressData {
 export interface ProgressActions {
   awardXp: (amount: number, reason: string) => { leveledUp: boolean; newLevel: number };
   recordStepsWatched: (slug: string, n: number) => void;
+  recordMinutes: (slug: string | null, minutes: number) => void;
   markLessonSection: (slug: string, i: number) => void;
   completeLesson: (slug: string, quizScore: number) => void;
   recordAttempt: (problemSlug: string, code: string, lang: CodeLang) => void;
