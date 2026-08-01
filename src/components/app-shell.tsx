@@ -263,19 +263,24 @@ export function AppWorkspaceBar({
           </span>
         )}
         <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
+          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> {stats.streak}
         </span>
         <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-          {xp}
+          {xpLabel}
         </span>
-        <span className="relative">
+        <Link to="/notifications" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5 text-muted-foreground" strokeWidth={1.7} />
           <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary" />
-        </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
-          AR
-        </span>
+        </Link>
+        <Link
+          to="/settings"
+          aria-label="Account settings"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary"
+        >
+          {initials}
+        </Link>
       </div>
+
     </header>
   );
 }
