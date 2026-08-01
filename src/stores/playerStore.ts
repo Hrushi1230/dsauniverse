@@ -1,4 +1,6 @@
-import { create } from 'zustand';
+import * as React from 'react';
+import { useStore, type StoreApi } from 'zustand';
+import { createStore } from 'zustand/vanilla';
 import { getModule } from '@/engine/registry';
 import type { AlgorithmRun, Step } from '@/engine/types';
 import { usePrefsStore } from '@/stores/prefsStore';
@@ -34,6 +36,8 @@ export interface PlayerState {
   stepToNextPhase: () => void;
 }
 
+export type PlayerStoreApi = StoreApi<PlayerState>;
+
 function clampIndex(run: AlgorithmRun | null, i: number): number {
   if (!run || run.steps.length === 0) return 0;
   const max = run.steps.length - 1;
@@ -52,84 +56,125 @@ function defaultsFor(slug: string): Record<string, string> {
   return raw;
 }
 
-export const usePlayerStore = create<PlayerState>()((set, get) => ({
-  slug: null,
-  run: null,
-  index: 0,
-  isPlaying: false,
-  loop: false,
-  error: null,
-  rawInputs: {},
+/** Creates an independent player instance. Used for compare mode. */
+export function createPlayerStore(): PlayerStoreApi {
+  return createStore<PlayerState>()((set, get) => ({
+    slug: null,
+    run: null,
+    index: 0,
+    isPlaying: false,
+    loop: false,
+    error: null,
+    rawInputs: {},
 
-  load: (slug, rawInputs) => {
-    const mod = getModule(slug);
-    if (!mod) {
-      set({ error: `No visualizer is available for "${slug}" yet.` });
-      return;
-    }
-    const raw = { ...defaultsFor(slug), ...(rawInputs ?? {}) };
-    const validation = mod.validate(raw);
-    if (!validation.ok) {
-      // Keep the previous run intact so the canvas does not blank out.
-      set({ error: validation.error, rawInputs: raw, isPlaying: false });
-      return;
-    }
-    const run = mod.run(validation.parsed);
-    set({ slug, run, rawInputs: raw, index: 0, isPlaying: false, error: null });
-  },
-
-  play: () => {
-    const { run } = get();
-    if (!run || run.steps.length === 0) return;
-    set({ isPlaying: true });
-  },
-  pause: () => set({ isPlaying: false }),
-  toggle: () => (get().isPlaying ? get().pause() : get().play()),
-
-  next: () => {
-    const { run, index, loop } = get();
-    if (!run || run.steps.length === 0) return;
-    const last = run.steps.length - 1;
-    if (index >= last) {
-      if (loop) set({ index: 0 });
-      else set({ isPlaying: false });
-      return;
-    }
-    set({ index: index + 1 });
-  },
-  prev: () => set((s) => ({ index: clampIndex(s.run, s.index - 1) })),
-  seek: (i) => set((s) => ({ index: clampIndex(s.run, i) })),
-  first: () => set({ index: 0 }),
-  last: () => set((s) => ({ index: clampIndex(s.run, Number.MAX_SAFE_INTEGER) })),
-  toggleLoop: () => set((s) => ({ loop: !s.loop })),
-  reset: () => set({ index: 0, isPlaying: false }),
-
-  stepToNextMilestone: () => {
-    const { run, index } = get();
-    if (!run) return;
-    const found = run.steps.findIndex((s, i) => i > index && s.isMilestone === true);
-    set({ index: found === -1 ? clampIndex(run, run.steps.length - 1) : found });
-  },
-  stepToPrevMilestone: () => {
-    const { run, index } = get();
-    if (!run) return;
-    let target = 0;
-    for (let i = index - 1; i >= 0; i -= 1) {
-      if (run.steps[i]?.isMilestone === true) {
-        target = i;
-        break;
+    load: (slug, rawInputs) => {
+      const mod = getModule(slug);
+      if (!mod) {
+        set({ error: `No visualizer is available for "${slug}" yet.` });
+        return;
       }
-    }
-    set({ index: target });
-  },
-  stepToNextPhase: () => {
-    const { run, index } = get();
-    if (!run) return;
-    const current = run.steps[index]?.phase;
-    const found = run.steps.findIndex((s, i) => i > index && s.phase !== current);
-    set({ index: found === -1 ? clampIndex(run, run.steps.length - 1) : found });
-  },
-}));
+      const raw = { ...defaultsFor(slug), ...(rawInputs ?? {}) };
+      const validation = mod.validate(raw);
+      if (!validation.ok) {
+        // Keep the previous run intact so the canvas does not blank out.
+        set({ error: validation.error, rawInputs: raw, isPlaying: false });
+        return;
+      }
+      const run = mod.run(validation.parsed);
+      set({ slug, run, rawInputs: raw, index: 0, isPlaying: false, error: null });
+    },
+
+    play: () => {
+      const { run } = get();
+      if (!run || run.steps.length === 0) return;
+      set({ isPlaying: true });
+    },
+    pause: () => set({ isPlaying: false }),
+    toggle: () => (get().isPlaying ? get().pause() : get().play()),
+
+    next: () => {
+      const { run, index, loop } = get();
+      if (!run || run.steps.length === 0) return;
+      const last = run.steps.length - 1;
+      if (index >= last) {
+        if (loop) set({ index: 0 });
+        else set({ isPlaying: false });
+        return;
+      }
+      set({ index: index + 1 });
+    },
+    prev: () => set((s) => ({ index: clampIndex(s.run, s.index - 1) })),
+    seek: (i) => set((s) => ({ index: clampIndex(s.run, i) })),
+    first: () => set({ index: 0 }),
+    last: () => set((s) => ({ index: clampIndex(s.run, Number.MAX_SAFE_INTEGER) })),
+    toggleLoop: () => set((s) => ({ loop: !s.loop })),
+    reset: () => set({ index: 0, isPlaying: false }),
+
+    stepToNextMilestone: () => {
+      const { run, index } = get();
+      if (!run) return;
+      const found = run.steps.findIndex((s, i) => i > index && s.isMilestone === true);
+      set({ index: found === -1 ? clampIndex(run, run.steps.length - 1) : found });
+    },
+    stepToPrevMilestone: () => {
+      const { run, index } = get();
+      if (!run) return;
+      let target = 0;
+      for (let i = index - 1; i >= 0; i -= 1) {
+        if (run.steps[i]?.isMilestone === true) {
+          target = i;
+          break;
+        }
+      }
+      set({ index: target });
+    },
+    stepToNextPhase: () => {
+      const { run, index } = get();
+      if (!run) return;
+      const current = run.steps[index]?.phase;
+      const found = run.steps.findIndex((s, i) => i > index && s.phase !== current);
+      set({ index: found === -1 ? clampIndex(run, run.steps.length - 1) : found });
+    },
+  }));
+}
+
+/** The app-wide default instance. Every existing consumer keeps using this. */
+export const defaultPlayerStore = createPlayerStore();
+
+const PlayerStoreContext = React.createContext<PlayerStoreApi | null>(null);
+
+export interface PlayerStoreProviderProps {
+  store: PlayerStoreApi;
+  children: React.ReactNode;
+}
+
+/** Scopes every player hook below it to `store`. */
+export function PlayerStoreProvider({
+  store,
+  children,
+}: PlayerStoreProviderProps): React.ReactElement {
+  return React.createElement(PlayerStoreContext.Provider, { value: store }, children);
+}
+
+/** The nearest provided instance, falling back to the default one. */
+export function usePlayerStoreApi(): PlayerStoreApi {
+  return React.useContext(PlayerStoreContext) ?? defaultPlayerStore;
+}
+
+function usePlayerStoreBase<T>(selector: (state: PlayerState) => T): T {
+  return useStore(usePlayerStoreApi(), selector);
+}
+
+/**
+ * Context-aware store hook. Outside a PlayerStoreProvider it reads the default
+ * instance, so existing call sites (including `usePlayerStore.getState()`)
+ * behave exactly as before.
+ */
+export const usePlayerStore = Object.assign(usePlayerStoreBase, {
+  getState: defaultPlayerStore.getState,
+  setState: defaultPlayerStore.setState,
+  subscribe: defaultPlayerStore.subscribe,
+});
 
 /* ---------------- derived selectors ---------------- */
 
