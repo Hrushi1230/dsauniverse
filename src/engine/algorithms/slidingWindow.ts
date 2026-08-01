@@ -86,7 +86,7 @@ const CODE_BY_LANG: Record<"js" | "ts" | "py", string[]> = {
 function frameFor(
   values: number[],
   window: { from: number; to: number },
-  marks: { entering?: number; leaving?: number; best?: { from: number; to: number } } | null,
+  marks?: { entering?: number; leaving?: number; best?: { from: number; to: number } } | null,
 ): ArrayFrame {
   const states: Record<number, CellState> = {};
   for (let i = 0; i < values.length; i += 1) {
