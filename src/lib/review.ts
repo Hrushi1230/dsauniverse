@@ -117,7 +117,9 @@ export function nextInterval(card: ReviewCard, grade: number): number {
   const g = Math.min(3, Math.max(0, Math.round(grade)));
   if (g === 0) return 1;
   const ease = Math.min(3, Math.max(1.3, card.ease + (g === 1 ? -0.1 : g === 3 ? 0.1 : 0)));
-  return Math.max(1, Math.round(card.intervalDays * ease));
+  // Easy gets a bonus so its interval always outruns Good, even on day-one cards.
+  const bonus = g === 3 ? 1.3 : 1;
+  return Math.max(1, Math.round(card.intervalDays * ease * bonus));
 }
 
 /** Compact human label for an interval in days. */
