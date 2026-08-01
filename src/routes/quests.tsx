@@ -1,16 +1,32 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   BookOpen,
   CalendarDays,
   Check,
   Clock,
+  Code2,
   Flame,
+  HelpCircle,
   Layers,
+  Milestone,
+  RotateCcw,
   Shield,
+  Sparkles,
+  Swords,
   Target,
+  Trophy,
+  Zap,
+  type LucideIcon,
 } from "lucide-react";
+import { toast } from "sonner";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
+import { quests } from "@/data/quests";
+import type { Quest } from "@/data/types";
+import useHydrated from "@/hooks/useHydrated";
+import { formatCountdown, periodEnd, questState, type QuestState } from "@/lib/quests";
+import { baselineProgress, useProgressStore } from "@/stores/progressStore";
 
 export const Route = createFileRoute("/quests")({
   component: Quests,
@@ -25,7 +41,8 @@ export const Route = createFileRoute("/quests")({
       { property: "og:title", content: "Quests — daily goals, XP and rewards — Algora" },
       {
         property: "og:description",
-        content: "Daily quests, a weekly Graph Master challenge, and streak freezes — all in one screen.",
+        content:
+          "Daily quests, weekly challenges, and streak freezes — all driven by what you actually did today.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -33,47 +50,35 @@ export const Route = createFileRoute("/quests")({
   }),
 });
 
-const DAILY = [
-  {
-    icon: Target,
-    title: "Solve 3 challenges",
-    detail: "Solve any 3 coding challenges.",
-    pct: 66,
-    count: "2 / 3",
-    done: false,
-  },
-  {
-    icon: BookOpen,
-    title: "Finish 1 lesson",
-    detail: "Complete any 1 lesson.",
-    pct: 100,
-    count: "1 / 1",
-    done: true,
-  },
-  {
-    icon: Layers,
-    title: "Review 10 cards",
-    detail: "Review 10 flashcards in the review queue.",
-    pct: 100,
-    count: "10 / 10",
-    done: true,
-  },
-  {
-    icon: Flame,
-    title: "Keep your streak",
-    detail: "Maintain your daily streak.",
-    pct: 100,
-    count: "23",
-    flame: true,
-    done: true,
-  },
-];
+const ICONS: Record<string, LucideIcon> = {
+  BookOpen,
+  Code2,
+  HelpCircle,
+  Zap,
+  Flame,
+  RotateCcw,
+  CalendarDays,
+  Swords,
+  Layers,
+  Trophy,
+  Milestone,
+  Sparkles,
+  Target,
+};
+
+type Tab = "Daily" | "Weekly" | "Special";
 
 function Ring({ value, total }: { value: number; total: number }) {
   const r = 44;
   const c = 2 * Math.PI * r;
+  const filled = total <= 0 ? 0 : Math.min(1, value / total);
   return (
-    <svg viewBox="0 0 104 104" className="h-[104px] w-[104px]" role="img" aria-label={`${value} of ${total}`}>
+    <svg
+      viewBox="0 0 104 104"
+      className="h-[104px] w-[104px]"
+      role="img"
+      aria-label={`${value} of ${total}`}
+    >
       <circle cx={52} cy={52} r={r} fill="none" stroke="var(--hairline)" strokeWidth={7} />
       <circle
         cx={52}
@@ -83,7 +88,7 @@ function Ring({ value, total }: { value: number; total: number }) {
         stroke="var(--primary)"
         strokeWidth={7}
         strokeLinecap="round"
-        strokeDasharray={`${(c * value) / total} ${c}`}
+        strokeDasharray={`${c * filled} ${c}`}
         transform="rotate(-90 52 52)"
       />
       <text
@@ -113,7 +118,50 @@ function GraphMasterGlyph() {
   );
 }
 
+/** Live countdown to the end of the current quest period; static until mounted. */
+function useCountdown(kind: Quest["kind"]): string {
+  const [label, setLabel] = useState("--:--:--");
+  useEffect(() => {
+    const tick = () => setLabel(formatCountdown(periodEnd(kind).getTime() - Date.now()));
+    tick();
+    const id = setInterval(tick, 1000);
+    return () => clearInterval(id);
+  }, [kind]);
+  return label;
+}
+
 function Quests() {
+  const hydrated = useHydrated();
+  const live = useProgressStore((s) => s);
+  const state = hydrated ? live : baselineProgress;
+  const setQuestProgress = useProgressStore((s) => s.setQuestProgress);
+  const claimQuest = useProgressStore((s) => s.claimQuest);
+  const awardXp = useProgressStore((s) => s.awardXp);
+
+  const [tab, setTab] = useState<Tab>("Daily");
+  const kind: Quest["kind"] = tab === "Weekly" ? "weekly" : "daily";
+  const countdown = useCountdown(kind);
+
+  const states = useMemo(
+    () => quests.map((q) => questState(q, state)),
+    [state],
+  );
+  const daily = states.filter((s) => s.quest.kind === "daily").slice(0, 4);
+  const weeklyAll = states.filter((s) => s.quest.kind === "weekly");
+  const weekly = weeklyAll.slice(0, 4);
+  const featured = weeklyAll.find((s) => s.quest.id === "weekly-problems") ?? weeklyAll[0];
+
+  const rows: QuestState[] = tab === "Daily" ? daily : tab === "Weekly" ? weekly : [];
+
+  const claim = (q: QuestState) => {
+    setQuestProgress(q.quest.id, q.current, q.periodKey);
+    claimQuest(q.quest.id);
+    awardXp(q.quest.xp, `quest:${q.quest.id}`);
+    toast.success(`${q.quest.title} claimed — +${q.quest.xp} XP`, {
+      description: q.quest.description,
+    });
+  };
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
       <AppSidebar active="Compete" collapsible />
@@ -132,18 +180,20 @@ function Quests() {
               </p>
             </div>
             <span className="inline-flex h-11 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-              <Clock className="h-4 w-4 text-primary" strokeWidth={1.8} /> Resets in 08:12:47
+              <Clock className="h-4 w-4 text-primary" strokeWidth={1.8} /> Resets in {countdown}
             </span>
           </div>
 
           <div className="mt-4 flex shrink-0 overflow-hidden rounded-xl border border-hairline bg-card">
-            {["Daily", "Weekly", "Special"].map((t, i) => (
+            {(["Daily", "Weekly", "Special"] as Tab[]).map((t, i) => (
               <button
                 key={t}
+                onClick={() => setTab(t)}
+                aria-pressed={tab === t}
                 className={`h-11 w-[116px] font-mono text-[13.5px] transition-colors ${
                   i > 0 ? "border-l border-hairline" : ""
                 } ${
-                  i === 0
+                  tab === t
                     ? "bg-primary text-primary-foreground"
                     : "text-foreground hover:bg-secondary"
                 }`}
@@ -153,79 +203,122 @@ function Quests() {
             ))}
           </div>
 
-          <h2 className="mt-3 shrink-0 font-mono text-[14px] text-foreground">Daily quests</h2>
+          <h2 className="mt-3 shrink-0 font-mono text-[14px] text-foreground">{tab} quests</h2>
 
-          <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-card">
-            {DAILY.map(({ icon: Icon, title, detail, pct, count, done, flame }) => (
-              <div key={title} className="flex items-center gap-4 px-5 py-3">
-                <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-hairline bg-primary-tint/60">
-                  <Icon className="h-6 w-6 text-primary" strokeWidth={1.7} />
-                </span>
+          {rows.length === 0 ? (
+            <div className="mt-2.5 shrink-0 rounded-2xl border border-hairline bg-card px-5 py-10 text-center">
+              <p className="font-mono text-[13px] text-muted-foreground">
+                No special quests are running right now. Check back after the next season starts.
+              </p>
+            </div>
+          ) : (
+            <div className="mt-2.5 shrink-0 divide-y divide-hairline overflow-hidden rounded-2xl border border-hairline bg-card">
+              {rows.map((row) => {
+                const Icon = ICONS[row.quest.icon] ?? Target;
+                const isStreak = row.quest.id === "daily-streak";
+                return (
+                  <div key={row.quest.id} className="flex items-center gap-4 px-5 py-3">
+                    <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-hairline bg-primary-tint/60">
+                      <Icon className="h-6 w-6 text-primary" strokeWidth={1.7} />
+                    </span>
 
-                <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-semibold leading-tight text-foreground">
-                    {title}
+                    <div className="min-w-0 flex-1">
+                      <div className="text-[15px] font-semibold leading-tight text-foreground">
+                        {row.quest.title}
+                      </div>
+                      <p className="mt-0.5 font-mono text-[12.5px] text-muted-foreground">
+                        {row.quest.description}
+                      </p>
+                      <div className="mt-2 h-[7px] w-full max-w-[400px] overflow-hidden rounded-full bg-secondary">
+                        <div
+                          className="h-full rounded-full bg-primary"
+                          style={{ width: `${row.pct}%` }}
+                        />
+                      </div>
+                    </div>
+
+                    <span className="flex w-[86px] shrink-0 items-center justify-center gap-1.5 font-mono text-[13px] text-foreground">
+                      {isStreak ? state.streak.current : `${row.current} / ${row.target}`}
+                      {isStreak && <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} />}
+                    </span>
+
+                    <span className="shrink-0 rounded-lg border border-hairline bg-card px-3 py-1.5 font-mono text-[12.5px] text-primary">
+                      +{row.quest.xp} XP
+                    </span>
+
+                    <div className="flex w-[150px] shrink-0 items-center justify-end gap-3">
+                      {row.complete ? (
+                        <>
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                            <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3.4} />
+                          </span>
+                          <button
+                            disabled={row.claimed}
+                            onClick={() => claim(row)}
+                            className={`h-9 rounded-lg px-5 font-mono text-[13px] ${
+                              row.claimed
+                                ? "border border-hairline bg-card text-muted-foreground"
+                                : "bg-primary text-primary-foreground hover:bg-primary-glow"
+                            }`}
+                          >
+                            {row.claimed ? "Claimed" : "Claim"}
+                          </button>
+                        </>
+                      ) : (
+                        <Link
+                          to="/explore"
+                          className="inline-flex items-center gap-2 font-mono text-[13px] text-primary hover:underline"
+                        >
+                          Go <ArrowRight className="h-4 w-4" strokeWidth={2} />
+                        </Link>
+                      )}
+                    </div>
                   </div>
-                  <p className="mt-0.5 font-mono text-[12.5px] text-muted-foreground">{detail}</p>
-                  <div className="mt-2 h-[7px] w-full max-w-[400px] overflow-hidden rounded-full bg-secondary">
-                    <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
-                  </div>
-                </div>
-
-                <span className="flex w-[86px] shrink-0 items-center justify-center gap-1.5 font-mono text-[13px] text-foreground">
-                  {count}
-                  {flame && <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} />}
-                </span>
-
-                <span className="shrink-0 rounded-lg border border-hairline bg-card px-3 py-1.5 font-mono text-[12.5px] text-primary">
-                  +50 XP
-                </span>
-
-                <div className="flex w-[150px] shrink-0 items-center justify-end gap-3">
-                  {done ? (
-                    <>
-                      <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                        <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3.4} />
-                      </span>
-                      <button className="h-9 rounded-lg bg-primary px-5 font-mono text-[13px] text-primary-foreground hover:bg-primary-glow">
-                        Claim
-                      </button>
-                    </>
-                  ) : (
-                    <button className="inline-flex items-center gap-2 font-mono text-[13px] text-primary hover:underline">
-                      Go <ArrowRight className="h-4 w-4" strokeWidth={2} />
-                    </button>
-                  )}
-                </div>
-              </div>
-            ))}
-          </div>
+                );
+              })}
+            </div>
+          )}
 
           {/* Weekly challenge */}
-          <div className="mt-3 flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-primary-tint/60 px-7 py-4">
-            <GraphMasterGlyph />
-            <div className="min-w-0 flex-1">
-              <div className="font-mono text-[13px] text-primary">Weekly challenge</div>
-              <div className="mt-1 text-[19px] font-semibold leading-tight text-foreground">
-                Graph Master — solve 10 graph problems this week
+          {featured && (
+            <div className="mt-3 flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-primary-tint/60 px-7 py-4">
+              <GraphMasterGlyph />
+              <div className="min-w-0 flex-1">
+                <div className="font-mono text-[13px] text-primary">Weekly challenge</div>
+                <div className="mt-1 text-[19px] font-semibold leading-tight text-foreground">
+                  {featured.quest.title} — {featured.quest.description.replace(/\.$/, "")}
+                </div>
+                <p className="mt-1 font-mono text-[12.5px] text-muted-foreground">
+                  Keep going to finish before the weekly reset.
+                </p>
+                <div className="mt-2 inline-flex items-center gap-2 font-mono text-[12.5px] text-foreground">
+                  <CalendarDays className="h-4 w-4 text-primary" strokeWidth={1.8} />
+                  Reward: {featured.quest.xp} XP
+                </div>
               </div>
-              <p className="mt-1 font-mono text-[12.5px] text-muted-foreground">
-                Tackle more graph problems and level up your skills.
-              </p>
-              <div className="mt-2 inline-flex items-center gap-2 font-mono text-[12.5px] text-foreground">
-                <CalendarDays className="h-4 w-4 text-primary" strokeWidth={1.8} />
-                Reward: “Graph Master” badge + 300 XP
-              </div>
+              <Ring value={featured.current} total={featured.target} />
+              {featured.complete && !featured.claimed ? (
+                <button
+                  onClick={() => claim(featured)}
+                  className="h-12 shrink-0 rounded-xl bg-primary px-7 font-mono text-[14px] text-primary-foreground hover:bg-primary-glow"
+                >
+                  Claim
+                </button>
+              ) : (
+                <Link
+                  to="/explore"
+                  className="inline-flex h-12 shrink-0 items-center rounded-xl bg-primary px-7 font-mono text-[14px] text-primary-foreground hover:bg-primary-glow"
+                >
+                  Continue
+                </Link>
+              )}
             </div>
-            <Ring value={6} total={10} />
-            <button className="h-12 shrink-0 rounded-xl bg-primary px-7 font-mono text-[14px] text-primary-foreground hover:bg-primary-glow">
-              Continue
-            </button>
-          </div>
+          )}
 
           <div className="mt-3 inline-flex shrink-0 items-center gap-2 font-mono text-[13px] text-muted-foreground">
             <Shield className="h-4 w-4 text-primary" strokeWidth={1.8} />
-            Streak freezes: <span className="text-foreground">2 available</span>
+            Streak freezes:{" "}
+            <span className="text-foreground">{state.streak.freezesLeft} available</span>
           </div>
         </main>
       </div>

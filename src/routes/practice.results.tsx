@@ -1,34 +1,35 @@
+import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, LineChart, Network, Star, StickyNote } from "lucide-react";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
+import { getAlgorithm } from "@/data/algorithms";
+import { problems } from "@/data/problems";
+import useHydrated from "@/hooks/useHydrated";
+import { useDueCardCount } from "@/hooks/useProgress";
+import { xpAtLevelStart, xpForLevel } from "@/lib/xp";
+import { baselineProgress, dayKey, useProgressStore } from "@/stores/progressStore";
+import { useResultStore } from "@/stores/resultStore";
 
 export const Route = createFileRoute("/practice/results")({
   component: ChallengeResults,
   head: () => ({
     meta: [
-      { title: "All tests passed — Two Sum II results — Algora" },
+      { title: "Challenge results — tests, runtime and XP — Algora" },
       {
         name: "description",
         content:
-          "Runtime, memory, complexity and XP breakdown for your accepted Two Sum II solution, plus what to learn next.",
+          "Runtime, test pass rate, complexity and XP breakdown for your latest accepted solution, plus what to learn next.",
       },
-      { property: "og:title", content: "All tests passed — Two Sum II results — Algora" },
+      { property: "og:title", content: "Challenge results — tests, runtime and XP — Algora" },
       {
         property: "og:description",
-        content: "See runtime 42 ms, O(n) time, +80 XP earned and your recommended next challenge.",
+        content: "See your runtime, complexity, XP earned and your recommended next challenge.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
 });
-
-const STATS = [
-  { label: "Runtime", value: "42", unit: "ms", note: "beats 88%" },
-  { label: "Memory", value: "15.1", unit: "MB" },
-  { label: "Attempts", value: "2" },
-  { label: "XP earned", value: "+80", teal: true },
-];
 
 /* subtle flat teal confetti flecks */
 const FLECKS = [
@@ -84,13 +85,93 @@ function ComplexityCurve() {
   );
 }
 
+const ordinal = (n: number): string => {
+  const rest = n % 100;
+  if (rest >= 11 && rest <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
+};
+
 function ChallengeResults() {
+  const hydrated = useHydrated();
+  const last = useResultStore((s) => s.last);
+  const live = useProgressStore((s) => s);
+  const state = hydrated ? live : baselineProgress;
+  const dueCards = useDueCardCount();
+
+  /** The problem we are reporting on: the fresh submission, else the latest solve. */
+  const problem = useMemo(() => {
+    if (last) return problems.find((p) => p.slug === last.problemSlug) ?? null;
+    const solved = Object.entries(state.problems)
+      .filter(([, p]) => Boolean(p.solvedAt))
+      .sort((a, b) => (b[1].solvedAt ?? "").localeCompare(a[1].solvedAt ?? ""));
+    const slug = solved[0]?.[0];
+    return slug ? (problems.find((p) => p.slug === slug) ?? null) : null;
+  }, [last, state.problems]);
+
+  const record = problem ? state.problems[problem.slug] : undefined;
+  const algorithm = problem ? getAlgorithm(problem.algorithmSlug) : undefined;
+  const solvedToday = last?.solvedToday ?? state.activity[dayKey()]?.solved ?? 0;
+
+  const nextProblem = useMemo(
+    () => problems.find((p) => p.slug !== problem?.slug && !state.problems[p.slug]?.solvedAt),
+    [problem?.slug, state.problems],
+  );
+
+  const level = state.level;
+  const levelStart = xpAtLevelStart(level);
+  const levelEnd = xpForLevel(level + 1);
+  const span = Math.max(1, levelEnd - levelStart);
+  const pct = Math.min(100, Math.max(0, Math.round(((state.xp - levelStart) / span) * 100)));
+
+  if (!problem) {
+    return (
+      <div className="flex h-screen w-full overflow-hidden bg-background">
+        <AppSidebar active="Practice" collapsible />
+        <div className="flex min-w-0 flex-1 flex-col">
+          <AppWorkspaceBar crumbs={["Practice", "Results"]} />
+          <main className="flex min-h-0 flex-1 items-center justify-center px-6 py-4">
+            <section className="w-full max-w-[520px] rounded-2xl border border-hairline bg-card px-8 py-10 text-center">
+              <h1 className="text-[22px] font-semibold text-foreground">No results yet</h1>
+              <p className="mt-2 font-mono text-[13px] text-muted-foreground">
+                Solve a challenge and your runtime, tests and XP breakdown will appear here.
+              </p>
+              <Link
+                to="/practice/$slug"
+                params={{ slug: problems[0]!.slug }}
+                className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 font-sans text-[14px] font-medium text-primary-foreground hover:bg-primary-glow"
+              >
+                Start a challenge <ArrowRight className="h-4 w-4" strokeWidth={2} />
+              </Link>
+            </section>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
+  const runtime = last?.runtimeMs ?? record?.bestRuntimeMs ?? 0;
+  const stats = [
+    { label: "Runtime", value: `${runtime}`, unit: "ms", note: runtime <= 50 ? "fast path" : "" },
+    {
+      label: "Tests",
+      value: `${last?.passed ?? problem.tests.length}`,
+      unit: `/ ${last?.total ?? problem.tests.length}`,
+    },
+    { label: "Attempts", value: `${record?.attempts ?? last?.attempts ?? 1}` },
+    {
+      label: "XP earned",
+      value: `+${last?.xpAwarded ?? 0}`,
+      teal: true,
+      note: last?.hintsUsed ? `${last.hintsUsed} hint${last.hintsUsed > 1 ? "s" : ""} used` : "",
+    },
+  ];
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
       <AppSidebar active="Practice" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppWorkspaceBar crumbs={["Practice", "Two Sum II", "Results"]} xp="2,230 XP" />
+        <AppWorkspaceBar crumbs={["Practice", problem.title, "Results"]} />
 
         <main className="flex min-h-0 flex-1 items-start justify-center overflow-hidden px-6 py-4">
           <section className="relative w-full max-w-[900px] rounded-2xl border border-hairline bg-card px-8 pb-6 pt-5">
@@ -107,14 +188,16 @@ function ChallengeResults() {
                   <span className="h-[9px] w-[9px] rounded-[2px] bg-primary" />
                 </h1>
                 <p className="mt-2.5 font-mono text-[14px] text-muted-foreground">
-                  Nice — that&rsquo;s your 4th solve today.
+                  {solvedToday > 0
+                    ? `Nice — that\u2019s your ${ordinal(solvedToday)} solve today.`
+                    : `Nice work on ${problem.title}.`}
                 </p>
               </div>
             </div>
 
             {/* Stats */}
             <div className="mt-6 grid grid-cols-4 gap-4">
-              {STATS.map((s) => (
+              {stats.map((s) => (
                 <div
                   key={s.label}
                   className="rounded-2xl border border-hairline bg-card px-5 py-3.5 text-center"
@@ -147,12 +230,14 @@ function ChallengeResults() {
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-[12.5px] text-muted-foreground">Complexity</div>
                 <div className="mt-0.5 font-mono text-[19px] font-medium text-foreground">
-                  Time O(n) <span className="text-primary">·</span> Space O(1)
+                  Time {algorithm?.timeAvg ?? "O(n)"} <span className="text-primary">·</span> Space{" "}
+                  {algorithm?.space ?? "O(1)"}
                 </div>
                 <p className="mt-1.5 font-mono text-[12.5px] leading-[1.55] text-muted-foreground">
-                  Excellent! Your solution runs in O(n) time and O(1) space.
+                  The reference solution for {problem.title} runs in{" "}
+                  {algorithm?.timeAvg ?? "O(n)"} time and {algorithm?.space ?? "O(1)"} space.
                   <br />
-                  The brute-force approach is O(n²) time.
+                  {algorithm?.oneLiner ?? "Compare your approach against the visualiser."}
                 </p>
               </div>
               <ComplexityCurve />
@@ -165,18 +250,20 @@ function ChallengeResults() {
               </span>
               <div className="min-w-0 flex-1">
                 <div className="font-mono text-[13.5px] text-foreground">
-                  Lvl 12 <span className="text-primary">·</span>{" "}
-                  <span className="text-muted-foreground">2,230 / 2,400 XP</span>
+                  Lvl {level} <span className="text-primary">·</span>{" "}
+                  <span className="text-muted-foreground">
+                    {state.xp.toLocaleString("en-US")} / {levelEnd.toLocaleString("en-US")} XP
+                  </span>
                 </div>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-card">
-                  <div className="h-full w-[93%] rounded-full bg-primary" />
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
                 </div>
               </div>
               <span className="inline-flex h-9 shrink-0 items-center rounded-xl border border-primary/40 bg-card px-3.5 font-mono text-[12.5px] text-primary">
-                +80 XP
+                +{last?.xpAwarded ?? 0} XP
               </span>
               <span className="shrink-0 font-mono text-[12.5px] text-muted-foreground">
-                170 XP to Level 13
+                {Math.max(0, levelEnd - state.xp).toLocaleString("en-US")} XP to Level {level + 1}
               </span>
             </div>
 
@@ -185,19 +272,34 @@ function ChallengeResults() {
               <h2 className="text-[15px] font-semibold text-foreground">What&rsquo;s next</h2>
               <div className="mt-3 grid grid-cols-2 gap-4">
                 {[
-                  {
-                    icon: Network,
-                    title: "Try: 3Sum",
-                    meta: "Medium",
-                    body: "Find all unique triplets that sum to zero.",
-                  },
+                  nextProblem
+                    ? {
+                        icon: Network,
+                        title: `Try: ${nextProblem.title}`,
+                        meta:
+                          nextProblem.difficulty.charAt(0).toUpperCase() +
+                          nextProblem.difficulty.slice(1),
+                        body: nextProblem.statementMarkdown.split("\n")[0]?.slice(0, 64) ?? "",
+                        to: "/practice/$slug" as const,
+                        params: { slug: nextProblem.slug },
+                      }
+                    : {
+                        icon: Network,
+                        title: "Explore algorithms",
+                        meta: "Catalog",
+                        body: "You have solved every challenge in the catalog.",
+                        to: "/explore" as const,
+                        params: undefined,
+                      },
                   {
                     icon: StickyNote,
-                    title: "Review: Two Pointers",
-                    meta: "6 cards",
+                    title: `Review: ${algorithm?.name ?? "your cards"}`,
+                    meta: `${dueCards} card${dueCards === 1 ? "" : "s"}`,
                     body: "Reinforce the patterns behind this problem.",
+                    to: "/review" as const,
+                    params: undefined,
                   },
-                ].map(({ icon: Icon, title, meta, body }) => (
+                ].map(({ icon: Icon, title, meta, body, to, params }) => (
                   <div
                     key={title}
                     className="flex items-center gap-4 rounded-xl border border-hairline bg-card px-4 py-3"
@@ -212,11 +314,17 @@ function ChallengeResults() {
                           {meta}
                         </span>
                       </div>
-                      <p className="mt-0.5 font-mono text-[12px] text-muted-foreground">{body}</p>
+                      <p className="mt-0.5 truncate font-mono text-[12px] text-muted-foreground">
+                        {body}
+                      </p>
                     </div>
-                    <button className="inline-flex shrink-0 items-center gap-2 font-sans text-[13px] font-medium text-primary hover:underline">
+                    <Link
+                      to={to}
+                      params={params as never}
+                      className="inline-flex shrink-0 items-center gap-2 font-sans text-[13px] font-medium text-primary hover:underline"
+                    >
                       Start <ArrowRight className="h-4 w-4" strokeWidth={2} />
-                    </button>
+                    </Link>
                   </div>
                 ))}
               </div>
@@ -225,16 +333,22 @@ function ChallengeResults() {
             {/* Footer buttons */}
             <div className="mt-5 flex items-center">
               <Link
-                to="/practice/two-sum"
+                to="/practice/$slug"
+                params={{ slug: problem.slug }}
                 className="inline-flex h-11 items-center gap-2.5 rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint"
               >
                 <ArrowLeft className="h-4 w-4" strokeWidth={1.9} /> Back to problem
               </Link>
-              <button className="mx-auto inline-flex h-11 items-center rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint">
-                View solution
-              </button>
               <Link
-                to="/practice/two-sum"
+                to="/algorithms/$slug"
+                params={{ slug: problem.algorithmSlug }}
+                className="mx-auto inline-flex h-11 items-center rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint"
+              >
+                View walkthrough
+              </Link>
+              <Link
+                to={nextProblem ? "/practice/$slug" : "/explore"}
+                params={(nextProblem ? { slug: nextProblem.slug } : undefined) as never}
                 className="inline-flex h-11 items-center gap-2.5 rounded-xl bg-primary px-7 font-sans text-[14px] font-medium text-primary-foreground hover:bg-primary-glow"
               >
                 Next challenge <ArrowRight className="h-4 w-4" strokeWidth={2} />

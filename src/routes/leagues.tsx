@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useMemo, useState } from "react";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   ArrowRight,
   CalendarDays,
@@ -11,6 +12,11 @@ import {
   Zap,
 } from "lucide-react";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
+import { lessons } from "@/data/lessons";
+import { mockUser } from "@/data/user";
+import useHydrated from "@/hooks/useHydrated";
+import { buildLeague, isoWeek, weekDayKeys, weekEnd } from "@/lib/league";
+import { baselineProgress, useProgressStore } from "@/stores/progressStore";
 
 export const Route = createFileRoute("/leagues")({
   component: Leagues,
@@ -25,39 +31,13 @@ export const Route = createFileRoute("/leagues")({
       { property: "og:title", content: "Teal League leaderboard — weekly rankings — Algora" },
       {
         property: "og:description",
-        content: "You are #8 with 1,180 XP this week — 220 XP to reach #6.",
+        content: "Your weekly XP places you live on the Teal League table.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
   }),
 });
-
-type Row = {
-  rank: number;
-  name: string;
-  handle: string;
-  initials: string;
-  xp: string;
-  move: number | null;
-  me?: boolean;
-};
-
-const ROWS: Row[] = [
-  { rank: 1, name: "Vivaan K.", handle: "@vivaan", initials: "VK", xp: "1,980 XP", move: 2 },
-  { rank: 2, name: "Sneha M.", handle: "@sneha_m", initials: "SM", xp: "1,845 XP", move: 1 },
-  { rank: 3, name: "Rohan K.", handle: "@rohan_k", initials: "RK", xp: "1,760 XP", move: -1 },
-  { rank: 4, name: "Aarav P.", handle: "@aaravp", initials: "AP", xp: "1,620 XP", move: null },
-  { rank: 5, name: "Tanvi D.", handle: "@tanvi_d", initials: "TD", xp: "1,480 XP", move: 3 },
-  { rank: 6, name: "Mehul S.", handle: "@mehul_s", initials: "MS", xp: "1,400 XP", move: -2 },
-  { rank: 7, name: "Ishita S.", handle: "@ishita_s", initials: "IS", xp: "1,260 XP", move: 1 },
-  { rank: 8, name: "Arjun R.", handle: "@arjun", initials: "AR", xp: "1,180 XP", move: 2, me: true },
-  { rank: 9, name: "Nikhil P.", handle: "@nikhil_p", initials: "NP", xp: "1,090 XP", move: -1 },
-  { rank: 10, name: "Pooja T.", handle: "@pooja_t", initials: "PT", xp: "1,020 XP", move: null },
-  { rank: 11, name: "Karan D.", handle: "@karan_d", initials: "KD", xp: "980 XP", move: null },
-  { rank: 12, name: "Aditya Y.", handle: "@aditya_y", initials: "AY", xp: "910 XP", move: null },
-  { rank: 13, name: "Shruti N.", handle: "@shruti_n", initials: "SN", xp: "860 XP", move: -2 },
-];
 
 function Medallion({
   fill,
@@ -103,7 +83,7 @@ function MedalChip({ rank }: { rank: number }) {
     2: ["#eef1f2", "#93a1a6"],
     3: ["#f3e2d3", "#b07d4e"],
   };
-  const [fill, stroke] = map[rank];
+  const [fill, stroke] = map[rank]!;
   return (
     <svg viewBox="0 0 24 24" className="h-[22px] w-[22px]" aria-hidden="true">
       <circle cx={12} cy={12} r={10.2} fill={fill} stroke={stroke} strokeWidth={1.4} />
@@ -142,6 +122,61 @@ function Move({ move }: { move: number | null }) {
 }
 
 function Leagues() {
+  const hydrated = useHydrated();
+  const live = useProgressStore((s) => s);
+  const state = hydrated ? live : baselineProgress;
+
+  // Week identity is captured once so the seed can never change mid-render.
+  const [now] = useState(() => new Date());
+  const week = useMemo(() => isoWeek(now), [now]);
+  const weekKeys = useMemo(() => weekDayKeys(now), [now]);
+
+  const weekly = useMemo(() => {
+    const rows = weekKeys.map((k) => state.activity[k]);
+    return {
+      xp: rows.reduce((sum, r) => sum + (r?.xp ?? 0), 0),
+      solved: rows.reduce((sum, r) => sum + (r?.solved ?? 0), 0),
+      minutes: rows.reduce((sum, r) => sum + (r?.minutes ?? 0), 0),
+      activeDays: rows.filter((r) => r && r.xp + r.minutes + r.steps + r.solved > 0).length,
+    };
+  }, [state.activity, weekKeys]);
+
+  const lessonsThisWeek = useMemo(
+    () =>
+      Object.entries(state.lessons).filter(([slug, l]) => {
+        if (!l.completedAt || !lessons.some((x) => x.slug === slug)) return false;
+        const d = new Date(l.completedAt);
+        const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, "0")}-${`${d.getDate()}`.padStart(2, "0")}`;
+        return weekKeys.includes(key);
+      }).length,
+    [state.lessons, weekKeys],
+  );
+
+  const league = useMemo(
+    () =>
+      buildLeague(week.year * 100 + week.week, weekly.xp, {
+        name: mockUser.name,
+        handle: `@${mockUser.handle}`,
+      }),
+    [week.week, week.year, weekly.xp],
+  );
+
+  // Countdown to the weekly reset; static text until mounted so SSR matches.
+  const [daysLeft, setDaysLeft] = useState<number | null>(null);
+  useEffect(() => {
+    const update = () =>
+      setDaysLeft(Math.max(0, Math.ceil((weekEnd(new Date()).getTime() - Date.now()) / 86_400_000)));
+    update();
+    const id = setInterval(update, 60_000);
+    return () => clearInterval(id);
+  }, []);
+
+  const climbPct = Math.min(
+    100,
+    Math.round((weekly.xp / Math.max(1, weekly.xp + league.xpToClimb)) * 100),
+  );
+  const avgPerDay = Math.round(weekly.xp / Math.max(1, weekly.activeDays || 1));
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
       <AppSidebar active="Compete" collapsible />
@@ -156,11 +191,13 @@ function Leagues() {
                 Teal League
               </h1>
               <p className="mt-2 font-mono text-[13px] text-muted-foreground">
-                Top 10 advance to the Diamond League. 3 days left.
+                Top {league.promoteRank} advance to the Diamond League.
+                {daysLeft === null ? "" : ` ${daysLeft} day${daysLeft === 1 ? "" : "s"} left.`}
               </p>
             </div>
             <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13px] text-foreground">
-              <CalendarDays className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> Week 24
+              <CalendarDays className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> Week{" "}
+              {week.week}
             </span>
           </div>
 
@@ -207,16 +244,14 @@ function Leagues() {
               </div>
 
               <div className="min-h-0 flex-1 overflow-auto">
-                {ROWS.map((r) => (
-                  <div key={r.rank}>
+                {league.rows.map((r) => (
+                  <div key={`${r.rank}-${r.handle}`}>
                     <div
                       className={`relative grid grid-cols-[64px_minmax(0,1fr)_120px_92px] items-center border-b border-hairline px-5 py-[6px] ${
                         r.me ? "bg-primary-tint/60" : ""
                       }`}
                     >
-                      {r.me && (
-                        <span className="absolute left-0 top-0 h-full w-[3px] bg-primary" />
-                      )}
+                      {r.me && <span className="absolute left-0 top-0 h-full w-[3px] bg-primary" />}
                       <span className="flex items-center gap-2">
                         {r.rank <= 3 && <MedalChip rank={r.rank} />}
                         <span
@@ -259,7 +294,7 @@ function Leagues() {
                           r.me ? "font-medium text-primary" : "text-foreground"
                         }`}
                       >
-                        {r.xp}
+                        {r.xp.toLocaleString("en-US")} XP
                       </span>
 
                       <span className="flex justify-end">
@@ -267,11 +302,11 @@ function Leagues() {
                       </span>
                     </div>
 
-                    {r.rank === 10 && (
+                    {r.rank === league.promoteRank && (
                       <div className="relative flex items-center gap-3 px-5 py-1.5">
                         <span className="h-px flex-1 border-t border-dashed border-primary/50" />
                         <span className="font-mono text-[12px] text-primary">
-                          PROMOTION ZONE (Top 10)
+                          PROMOTION ZONE (Top {league.promoteRank})
                         </span>
                         <span className="h-px flex-1 border-t border-dashed border-primary/50" />
                       </div>
@@ -281,7 +316,9 @@ function Leagues() {
 
                 <div className="flex items-center gap-3 px-5 py-2">
                   <span className="h-px flex-1 border-t border-dashed border-hairline" />
-                  <span className="font-mono text-[12px] text-muted-foreground">DEMOTION ZONE</span>
+                  <span className="font-mono text-[12px] text-muted-foreground">
+                    DEMOTION ZONE (from #{league.demoteRank})
+                  </span>
                   <span className="h-px flex-1 border-t border-dashed border-hairline" />
                 </div>
               </div>
@@ -290,24 +327,35 @@ function Leagues() {
             {/* Your standing */}
             <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-5">
               <h2 className="text-[16px] font-semibold text-foreground">Your standing</h2>
-              <div className="mt-2 font-mono text-[42px] font-medium leading-none text-primary">#8</div>
-              <div className="mt-3 font-mono text-[14px] text-foreground">1,180 XP this week</div>
+              <div className="mt-2 font-mono text-[42px] font-medium leading-none text-primary">
+                #{league.myRank}
+              </div>
+              <div className="mt-3 font-mono text-[14px] text-foreground">
+                {weekly.xp.toLocaleString("en-US")} XP this week
+              </div>
               <div className="mt-2 h-2 overflow-hidden rounded-full bg-secondary">
-                <div className="h-full w-[70%] rounded-full bg-primary" />
+                <div className="h-full rounded-full bg-primary" style={{ width: `${climbPct}%` }} />
               </div>
               <p className="mt-2 font-mono text-[12.5px] text-muted-foreground">
-                220 XP to reach #6
+                {league.xpToClimb === 0
+                  ? "You are top of the league."
+                  : `${league.xpToClimb.toLocaleString("en-US")} XP to reach #${league.targetRank}`}
               </p>
 
-              <button className="mt-4 h-11 rounded-xl bg-primary font-mono text-[13.5px] text-primary-foreground hover:bg-primary-glow">
+              <Link
+                to="/explore"
+                className="mt-4 inline-flex h-11 items-center justify-center rounded-xl bg-primary font-mono text-[13.5px] text-primary-foreground hover:bg-primary-glow"
+              >
                 Solve to climb
-              </button>
+              </Link>
 
               <div className="mt-4 flex items-center gap-2 border-t border-hairline pt-4">
                 <Users className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
                 <div>
                   <div className="font-mono text-[12px] text-muted-foreground">League size</div>
-                  <div className="font-mono text-[13.5px] text-foreground">120 students</div>
+                  <div className="font-mono text-[13.5px] text-foreground">
+                    {league.size} students
+                  </div>
                 </div>
               </div>
 
@@ -316,10 +364,14 @@ function Leagues() {
               </div>
               <div className="mt-2 space-y-2.5">
                 {[
-                  { icon: Zap, label: "Problems solved", value: "14" },
-                  { icon: CheckSquare, label: "Lessons completed", value: "5" },
-                  { icon: ShieldCheck, label: "Review streak", value: "23 days" },
-                  { icon: Flame, label: "XP per day (avg)", value: "168" },
+                  { icon: Zap, label: "Problems solved", value: `${weekly.solved}` },
+                  { icon: CheckSquare, label: "Lessons completed", value: `${lessonsThisWeek}` },
+                  {
+                    icon: ShieldCheck,
+                    label: "Review streak",
+                    value: `${state.streak.current} days`,
+                  },
+                  { icon: Flame, label: "XP per day (avg)", value: `${avgPerDay}` },
                 ].map(({ icon: Icon, label, value }) => (
                   <div key={label} className="flex items-center gap-2.5">
                     <Icon className="h-4 w-4 shrink-0 text-primary" strokeWidth={1.7} />
@@ -331,14 +383,17 @@ function Leagues() {
                 ))}
               </div>
 
-              <button className="mt-auto inline-flex items-center gap-2 border-t border-hairline pt-4 font-mono text-[13px] text-primary hover:underline">
+              <Link
+                to="/dashboard"
+                className="mt-auto inline-flex items-center gap-2 border-t border-hairline pt-4 font-mono text-[13px] text-primary hover:underline"
+              >
                 View full breakdown <ArrowRight className="h-4 w-4" strokeWidth={2} />
-              </button>
+              </Link>
             </section>
           </div>
 
           <p className="shrink-0 pb-1 font-mono text-[12px] text-muted-foreground">
-            XP is updated every 10 minutes.
+            Weekly XP resets every Monday. Your row updates the moment you earn XP.
           </p>
         </main>
       </div>

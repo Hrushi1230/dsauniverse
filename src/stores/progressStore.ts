@@ -45,6 +45,8 @@ export interface ReviewCard {
   dueISO: string;
   reps: number;
   lapses: number;
+  /** Last time this card was graded — drives the daily review quest. */
+  lastGradedISO?: string;
 }
 
 export interface QuestProgress {
@@ -98,8 +100,10 @@ export interface ProgressActions {
   touchStreak: () => void;
   useFreeze: () => boolean;
   gradeCard: (cardId: string, grade: number) => void;
-  setQuestProgress: (id: string, n: number) => void;
+  setQuestProgress: (id: string, n: number, periodKey?: string) => void;
   claimQuest: (id: string) => void;
+  unlockAchievement: (id: string, progress?: number) => void;
+  addFreeze: (n: number) => void;
   toggleBookmark: (slug: string) => void;
   setActivePath: (slug: string | null) => void;
   resetAll: () => void;
@@ -493,6 +497,7 @@ export const useProgressStore = create<ProgressState>()(
                   dueISO: due,
                   reps: prev.reps + 1,
                   lapses: prev.lapses + (lapsed ? 1 : 0),
+                  lastGradedISO: new Date().toISOString(),
                 },
               },
               activity: touchActivity(s),
@@ -500,13 +505,16 @@ export const useProgressStore = create<ProgressState>()(
           });
         },
 
-        setQuestProgress: (id, n) => {
+        setQuestProgress: (id, n, periodKey) => {
           set((s) => {
             const prev = s.quests[id] ?? { progress: 0, claimedAt: null, periodKey: dayKey() };
+            const key = periodKey ?? prev.periodKey;
+            // A new period wipes the previous claim so the reward can be earned again.
+            const claimedAt = key === prev.periodKey ? prev.claimedAt : null;
             return {
               quests: {
                 ...s.quests,
-                [id]: { ...prev, progress: Math.max(0, Math.round(n || 0)) },
+                [id]: { progress: Math.max(0, Math.round(n || 0)), periodKey: key, claimedAt },
               },
               activity: touchActivity(s),
             };
@@ -522,6 +530,31 @@ export const useProgressStore = create<ProgressState>()(
               activity: touchActivity(s),
             };
           });
+        },
+
+        unlockAchievement: (id, progress = 100) => {
+          set((s) => {
+            const prev = s.achievements[id];
+            if (prev?.unlockedAt) return { activity: touchActivity(s) };
+            return {
+              achievements: {
+                ...s.achievements,
+                [id]: { unlockedAt: new Date().toISOString(), progress },
+              },
+              activity: touchActivity(s),
+            };
+          });
+        },
+
+        addFreeze: (n) => {
+          const count = Number.isFinite(n) ? Math.round(n) : 0;
+          if (count === 0) return;
+          set((s) => ({
+            streak: {
+              ...s.streak,
+              freezesLeft: Math.max(0, Math.min(9, s.streak.freezesLeft + count)),
+            },
+          }));
         },
 
         toggleBookmark: (slug) => {
