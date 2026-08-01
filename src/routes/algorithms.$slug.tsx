@@ -176,28 +176,45 @@ function WorkspaceHeader({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={`/lessons/${algo.slug}`}
-            className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
-          >
-            <NotebookPen size={16} strokeWidth={1.5} aria-hidden />
-            Start lesson
-          </a>
-          <a
-            href={`/practice/${algo.slug}`}
+          {lesson ? (
+            <button
+              type="button"
+              onClick={onCompleteLesson}
+              disabled={lessonDone}
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90 disabled:cursor-default disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
+            >
+              {lessonDone ? (
+                <Check size={16} strokeWidth={1.5} aria-hidden />
+              ) : (
+                <NotebookPen size={16} strokeWidth={1.5} aria-hidden />
+              )}
+              {lessonDone ? "Lesson complete" : "Complete lesson"}
+            </button>
+          ) : (
+            <Link
+              to="/explore"
+              className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-primary px-4 text-sm font-medium text-primary-foreground transition-colors hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
+            >
+              <NotebookPen size={16} strokeWidth={1.5} aria-hidden />
+              Browse lessons
+            </Link>
+          )}
+          <Link
+            to="/practice/two-sum"
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-hairline bg-card px-4 text-sm font-medium text-ink transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
           >
             <MonitorPlay size={16} strokeWidth={1.5} aria-hidden />
             Practice
-          </a>
+          </Link>
           <Tooltip content={bookmarked ? "Remove bookmark" : "Bookmark"}>
             <button
               type="button"
               aria-pressed={bookmarked}
               aria-label={bookmarked ? "Remove bookmark" : "Bookmark this algorithm"}
-              onClick={() => setBookmarked((b) => !b)}
+              onClick={() => toggleBookmark(algo.slug)}
               className="inline-flex size-10 items-center justify-center rounded-lg border border-hairline bg-card text-ink transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
             >
+
               {bookmarked ? (
                 <BookmarkCheck size={18} strokeWidth={1.5} className="text-primary" aria-hidden />
               ) : (
