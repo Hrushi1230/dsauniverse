@@ -517,7 +517,7 @@ function FlagPathIcon() {
   );
 }
 
-function CtaBand() {
+function CtaBand({ onChoose }: { onChoose: () => void }) {
   return (
     <section className="mx-auto mt-16 max-w-[1280px] px-8">
       <div className="grid grid-cols-[auto_1fr_auto] items-center gap-8 rounded-2xl border border-primary/25 bg-primary/5 px-10 py-10">
@@ -527,9 +527,13 @@ function CtaBand() {
             Start your first path — free
           </h3>
           <div className="mt-5 flex justify-center">
-            <button className="rounded-md bg-primary px-5 py-3 font-sans text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+            <button
+              onClick={onChoose}
+              className="rounded-md bg-primary px-5 py-3 font-sans text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors"
+            >
               Choose your path
             </button>
+
           </div>
           <p className="mt-4 font-mono text-[12px] text-muted-foreground">
             No credit card. Reduced-motion friendly.
