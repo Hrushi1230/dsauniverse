@@ -305,6 +305,18 @@ export const useProgressStore = create<ProgressState>()(
           );
         },
 
+        recordMinutes: (slug, minutes) => {
+          const m = Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : 0;
+          if (m === 0) return;
+          if (slug && knownAlgorithm(slug)) {
+            updateAlgorithm(slug, (e) => e, { minutes: m });
+            return;
+          }
+          set((s) => ({ activity: touchActivity(s, { minutes: m }) }));
+        },
+
+
+
         markLessonSection: (slug, i) => {
           if (!knownLesson(slug)) return;
           const index = Number.isFinite(i) && i > 0 ? Math.round(i) : 0;
