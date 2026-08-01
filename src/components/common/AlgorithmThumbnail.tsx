@@ -24,7 +24,7 @@ function computeRun(slug: string): AlgorithmRun | null {
     if (mod) {
       const preset = mod.presets[0]?.values ?? {};
       const validated = mod.validate(preset);
-      if (validated.ok) run = mod.run(validated.values);
+      if (validated.ok) run = mod.run(validated.parsed);
     }
   } catch {
     run = null;
