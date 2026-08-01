@@ -15,6 +15,7 @@ import type { Algorithm, Category } from "@/data/types";
 import { getModule, listModules } from "@/engine/registry";
 import { useAutoplay } from "@/hooks/useAutoplay";
 import { usePlayerKeys } from "@/hooks/usePlayerKeys";
+import { useSession } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
 import {
   createPlayerStore,
@@ -167,6 +168,15 @@ function useInstanceCounters(store: PlayerStoreApi): Record<string, number> {
   return useStore(store, (s) => (s.run ? s.run.steps[s.index]?.counters ?? EMPTY_COUNTERS : EMPTY_COUNTERS));
 }
 
+/** Records time, steps watched and completion XP for the primary instance. */
+function SessionHost({ store, slug }: { store: PlayerStoreApi; slug: string }): null {
+  const index = useStore(store, (s) => s.index);
+  const totalSteps = useStore(store, (s) => s.run?.steps.length ?? 0);
+  useSession({ slug, index, totalSteps, enabled: totalSteps > 0 });
+  return null;
+}
+
+
 /* ---------------- compare summary ---------------- */
 
 function CompareSummary({
@@ -311,6 +321,7 @@ function VisualizerPage(): React.ReactElement {
   return (
     <div className="flex min-h-screen bg-paper">
       <AppSidebar active="Explore" />
+      <SessionHost store={storeA} slug={primarySlug} />
       <AlgorithmRail activeSlug={primarySlug} onPick={setPrimarySlug} />
 
       <main className="flex min-w-0 flex-1 flex-col">

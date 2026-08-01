@@ -90,6 +90,7 @@ export interface ProgressData {
 export interface ProgressActions {
   awardXp: (amount: number, reason: string) => { leveledUp: boolean; newLevel: number };
   recordStepsWatched: (slug: string, n: number) => void;
+  recordMinutes: (slug: string | null, minutes: number) => void;
   markLessonSection: (slug: string, i: number) => void;
   completeLesson: (slug: string, quizScore: number) => void;
   recordAttempt: (problemSlug: string, code: string, lang: CodeLang) => void;
@@ -303,6 +304,18 @@ export const useProgressStore = create<ProgressState>()(
             { steps },
           );
         },
+
+        recordMinutes: (slug, minutes) => {
+          const m = Number.isFinite(minutes) && minutes > 0 ? Math.round(minutes) : 0;
+          if (m === 0) return;
+          if (slug && knownAlgorithm(slug)) {
+            updateAlgorithm(slug, (e) => e, { minutes: m });
+            return;
+          }
+          set((s) => ({ activity: touchActivity(s, { minutes: m }) }));
+        },
+
+
 
         markLessonSection: (slug, i) => {
           if (!knownLesson(slug)) return;
