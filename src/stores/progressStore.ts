@@ -416,16 +416,20 @@ export const useProgressStore = create<ProgressState>()(
             if (diff <= 0) {
               return { activity: touchActivity(s) };
             }
-            const current = diff === 1 ? s.streak.current + 1 : 1;
+            // Exactly one missed calendar day is repairable with a freeze.
+            const freezeCovers = diff === 2 && s.streak.freezesLeft > 0;
+            const current = diff === 1 || freezeCovers ? s.streak.current + 1 : 1;
             return {
               streak: {
                 ...s.streak,
                 current,
                 longest: Math.max(s.streak.longest, current),
                 lastActiveISO: nowISO,
+                freezesLeft: freezeCovers ? s.streak.freezesLeft - 1 : s.streak.freezesLeft,
               },
               activity: touchActivity(s),
             };
+
           });
         },
 
