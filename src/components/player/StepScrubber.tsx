@@ -32,7 +32,7 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
 
   const total = run?.steps.length ?? 0;
   const max = Math.max(0, total - 1);
-  if (total === 0) return null;
+  if (!run || total === 0) return null;
 
   const phaseNames = Array.from(new Set(segments.map((s) => s.phase)));
   const colorFor = (phase: string): string =>
