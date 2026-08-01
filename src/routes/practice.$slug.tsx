@@ -73,6 +73,23 @@ const DIFFICULTY_CLASS: Record<Problem["difficulty"], string> = {
   hard: "border-destructive bg-destructive/10 text-destructive",
 };
 
+/** Renders `backticked` spans of a statement paragraph in the mono face. */
+function InlineCode({ text }: { text: string }) {
+  return (
+    <>
+      {text.split(/(`[^`]+`)/g).map((part, i) =>
+        part.startsWith("`") && part.endsWith("`") && part.length > 2 ? (
+          <span key={i} className="font-mono">
+            {part.slice(1, -1)}
+          </span>
+        ) : (
+          <span key={i}>{part}</span>
+        ),
+      )}
+    </>
+  );
+}
+
 /* ---------------- editor ---------------- */
 
 interface EditorProps {
@@ -425,7 +442,8 @@ function PracticeChallenge() {
   ]);
 
   const algorithm = getAlgorithm(problem.algorithmSlug);
-  const category = algorithm?.category ?? "Practice";
+  const rawCategory = algorithm?.category ?? "Practice";
+  const category = rawCategory.charAt(0).toUpperCase() + rawCategory.slice(1);
   const statementParagraphs = problem.statementMarkdown.split("\n\n");
 
   return (
@@ -509,7 +527,7 @@ function PracticeChallenge() {
                           : `${i === 0 ? "mt-3" : "mt-2.5"} text-muted-foreground`
                       }`}
                     >
-                      {p}
+                      <InlineCode text={p} />
                     </p>
                   ))}
 
