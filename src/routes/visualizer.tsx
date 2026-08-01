@@ -321,6 +321,7 @@ function VisualizerPage(): React.ReactElement {
   return (
     <div className="flex min-h-screen bg-paper">
       <AppSidebar active="Explore" />
+      <SessionHost store={storeA} slug={primarySlug} />
       <AlgorithmRail activeSlug={primarySlug} onPick={setPrimarySlug} />
 
       <main className="flex min-w-0 flex-1 flex-col">
