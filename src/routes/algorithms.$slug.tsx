@@ -11,7 +11,7 @@ import {
   Play,
   Share2,
 } from "lucide-react";
-import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
+import { AppSidebar } from "@/components/app-shell";
 import { Button } from "@/components/common/Button";
 import { Chip } from "@/components/common/Chip";
 import { ComplexityTag } from "@/components/common/ComplexityTag";
@@ -270,7 +270,7 @@ function CodePane(): React.ReactElement | null {
         </Button>
       </div>
 
-      <div className="max-h-[52vh] overflow-y-auto px-2 py-3">
+      <div className="max-h-[52vh] overflow-auto px-2 py-3">
         {lines.map((line, i) => {
           const lineNo = i + 1;
           const isActive = codeLine === lineNo;
@@ -675,7 +675,6 @@ function AlgorithmWorkspace(): React.ReactElement {
     <div className="flex min-h-screen bg-paper">
       <AppSidebar active="Explore" />
       <main className="flex min-w-0 flex-1 flex-col">
-        <AppWorkspaceBar crumbs={["Explore", CATEGORY_META[algo.category].label, algo.name]} />
         <WorkspaceHeader algo={algo} shareUrl={shareUrl} />
 
         <div className="grid min-h-0 flex-1 grid-cols-1 gap-5 px-6 py-6 lg:grid-cols-[minmax(0,1fr)_380px]">
