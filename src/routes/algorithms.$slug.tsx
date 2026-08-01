@@ -260,6 +260,16 @@ function AlgorithmWorkspace(): React.ReactElement {
   const run = usePlayerStore((s) => s.run);
   const index = usePlayerStore((s) => s.index);
   const rawInputs = usePlayerStore((s) => s.rawInputs);
+
+  /* record time, steps watched, streak and completion XP into progressStore */
+  useSession({
+    slug: algo ? slug : null,
+    index,
+    totalSteps: run?.steps.length ?? 0,
+    enabled: Boolean(run),
+  });
+
+
   /* mount: load from the deep link, else the module's first preset */
   const restoredRef = React.useRef(false);
   React.useEffect(() => {
