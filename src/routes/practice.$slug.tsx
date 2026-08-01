@@ -422,7 +422,6 @@ function PracticeChallenge() {
     runner,
     stored,
     touchStreak,
-    navigate,
   ]);
 
   const algorithm = getAlgorithm(problem.algorithmSlug);
