@@ -156,6 +156,8 @@ function buildPathCards(progress: ProgressData, activeSlug: string | null): Path
       bullets: path.outcomes.slice(0, 3),
       steps: moduleDone.map((done, i) => ({ done, current: i === currentIndex })),
       active: activeSlug === path.slug,
+      popular: PATH_META[path.slug]?.popular ?? false,
+
       nextSlug,
       icon: PATH_META[path.slug]?.icon ?? <Target size={22} />,
     };
