@@ -161,8 +161,10 @@ function KeysHost(): null {
   return null;
 }
 
+const EMPTY_COUNTERS: Record<string, number> = {};
+
 function useInstanceCounters(store: PlayerStoreApi): Record<string, number> {
-  return useStore(store, (s) => (s.run ? s.run.steps[s.index]?.counters ?? {} : {}));
+  return useStore(store, (s) => (s.run ? s.run.steps[s.index]?.counters ?? EMPTY_COUNTERS : EMPTY_COUNTERS));
 }
 
 /* ---------------- compare summary ---------------- */
