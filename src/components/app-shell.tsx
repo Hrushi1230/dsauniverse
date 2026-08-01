@@ -219,7 +219,7 @@ export function AppTopBar({
 export function AppWorkspaceBar({
   crumbs,
   timer,
-  xp = "2,150 XP",
+  xp,
   search,
 }: {
   crumbs: string[];
@@ -227,7 +227,10 @@ export function AppWorkspaceBar({
   xp?: string;
   search?: boolean;
 }) {
+  const stats = useHeaderStats();
+  const xpLabel = xp ?? `${formatXp(stats.xp)} XP`;
   return (
+
     <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-card px-6">
       <button aria-label="Toggle navigation" className="text-muted-foreground hover:text-foreground">
         <Menu className="h-5 w-5" strokeWidth={1.8} />
