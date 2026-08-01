@@ -2,20 +2,20 @@ import type { Path } from './types';
 
 export const paths: Path[] = [
   {
-    slug: 'interview-sprint',
-    title: 'Interview Sprint',
-    subtitle: 'A focused 6-week track covering the algorithms most commonly asked in technical interviews.',
+    slug: 'interview-prep',
+    title: 'Interview Prep',
+    subtitle: 'Ace coding interviews with confidence. Master patterns. Solve under pressure.',
     weeks: 6,
-    audience: 'Engineers with 2-6 weeks until an interview who need high-yield coverage fast.',
+    audience: 'Engineers with 2-6 weeks until an interview who need high-yield DSA coverage fast.',
     outcomes: [
-      'Solve array and string problems with two-pointer and sliding-window fluency',
-      'Traverse and manipulate trees and graphs confidently under time pressure',
-      'Recognize when to reach for hashing, heaps, or binary search',
+      'Master interview patterns',
+      'Solve real interview questions',
+      'Build speed and accuracy',
       'Explain time/space tradeoffs out loud while coding',
     ],
     modules: [
       {
-        title: 'Week 1-2: Array & String Foundations',
+        title: 'Week 1-2: Array & String Patterns',
         itemSlugs: ['two-pointers', 'sliding-window', 'binary-search', 'linear-search'],
       },
       {
@@ -37,20 +37,20 @@ export const paths: Path[] = [
     ],
   },
   {
-    slug: 'cs-fundamentals',
-    title: 'CS Fundamentals',
-    subtitle: 'A comprehensive 12-week journey through the core data structures and algorithms taught in a CS curriculum.',
-    weeks: 12,
-    audience: 'Self-taught developers or students who want a rigorous, ground-up foundation.',
+    slug: 'data-structures',
+    title: 'Data Structures',
+    subtitle: 'Build strong fundamentals in data structures.',
+    weeks: 8,
+    audience: 'Learners who want a rigorous, ground-up foundation in the core data structures.',
     outcomes: [
-      'Understand the trade-offs between fundamental data structures',
-      'Implement sorting and searching algorithms from scratch',
-      'Reason about graph algorithms and their complexity',
-      'Build intuition for when each algorithm applies',
+      'Learn core data structures',
+      'Visualize how they work',
+      'Solve problems with confidence',
+      'Understand the trade-offs between structures',
     ],
     modules: [
       {
-        title: 'Module 1: Searching Basics',
+        title: 'Module 1: Arrays & Searching',
         itemSlugs: ['linear-search', 'binary-search'],
       },
       {
@@ -58,110 +58,71 @@ export const paths: Path[] = [
         itemSlugs: ['bubble-sort', 'insertion-sort', 'selection-sort'],
       },
       {
-        title: 'Module 3: Divide & Conquer Sorting',
-        itemSlugs: ['merge-sort', 'quicksort'],
+        title: 'Module 3: Stacks & Queues',
+        itemSlugs: ['stack-basics', 'queue-basics'],
       },
       {
-        title: 'Module 4: Linear Data Structures',
-        itemSlugs: ['stack-basics', 'queue-basics', 'linked-list-reversal'],
+        title: 'Module 4: Linked Lists',
+        itemSlugs: ['linked-list-reversal'],
       },
       {
-        title: 'Module 5: Array Techniques',
-        itemSlugs: ['two-pointers', 'sliding-window'],
-      },
-      {
-        title: 'Module 6: Trees',
+        title: 'Module 5: Trees',
         itemSlugs: ['bst-insert', 'bst-traversals', 'level-order'],
       },
       {
-        title: 'Module 7: Heaps & Priority Queues',
+        title: 'Module 6: Heaps & Priority Queues',
         itemSlugs: ['heap-insert', 'heap-sort'],
       },
       {
-        title: 'Module 8: Hashing',
+        title: 'Module 7: Hashing',
         itemSlugs: ['hash-table-chaining', 'counting-sort'],
       },
       {
-        title: 'Module 9: Graph Traversal',
+        title: 'Module 8: Graph Basics',
+        itemSlugs: ['bfs', 'dfs'],
+      },
+    ],
+  },
+  {
+    slug: 'competitive-programming',
+    title: 'Competitive Programming',
+    subtitle: 'Level up with advanced algorithms and problem solving.',
+    weeks: 10,
+    audience: 'Contest-minded learners who already know the basics and want advanced DSA depth.',
+    outcomes: [
+      'Advanced algorithm design',
+      'Contest strategies & tricks',
+      'Performance tuning',
+      'Recognize the right algorithm under a strict time limit',
+    ],
+    modules: [
+      {
+        title: 'Week 1-2: Fast Array Techniques',
+        itemSlugs: ['two-pointers', 'sliding-window'],
+      },
+      {
+        title: 'Week 3: Divide & Conquer',
+        itemSlugs: ['merge-sort', 'quicksort'],
+      },
+      {
+        title: 'Week 4: Graph Traversal at Speed',
         itemSlugs: ['bfs', 'dfs'],
       },
       {
-        title: 'Module 10: Weighted Graphs',
-        itemSlugs: ['dijkstra', 'topological-sort'],
-      },
-      {
-        title: 'Module 11: Disjoint Sets',
-        itemSlugs: ['union-find'],
-      },
-      {
-        title: 'Module 12: Capstone Review',
-        itemSlugs: ['quicksort', 'bfs', 'dijkstra', 'union-find'],
-      },
-    ],
-  },
-  {
-    slug: 'graphs-deep-dive',
-    title: 'Graphs Deep Dive',
-    subtitle: 'A 4-week intensive on graph representations, traversal, and shortest-path algorithms.',
-    weeks: 4,
-    audience: 'Learners who have basic DS/A knowledge and want to master graph algorithms specifically.',
-    outcomes: [
-      'Model problems using adjacency lists and choose the right traversal',
-      'Implement BFS and DFS iteratively and recursively',
-      "Compute shortest paths with Dijkstra's algorithm",
-      'Detect cycles and order dependencies with topological sort and union-find',
-    ],
-    modules: [
-      {
-        title: 'Week 1: Graph Representations & BFS',
-        itemSlugs: ['queue-basics', 'bfs'],
-      },
-      {
-        title: 'Week 2: Depth-First Search',
-        itemSlugs: ['stack-basics', 'dfs'],
-      },
-      {
-        title: 'Week 3: Shortest Paths',
+        title: 'Week 5: Shortest Paths',
         itemSlugs: ['heap-insert', 'dijkstra'],
       },
       {
-        title: 'Week 4: Ordering & Connectivity',
+        title: 'Week 6: Ordering & Connectivity',
         itemSlugs: ['topological-sort', 'union-find'],
       },
-    ],
-  },
-  {
-    slug: 'dp-from-zero',
-    title: 'DP from Zero',
-    subtitle: 'A 5-week ramp from recursion basics to comfortable dynamic-programming problem solving.',
-    weeks: 5,
-    audience: 'Learners who understand recursion but freeze up when a problem calls for DP.',
-    outcomes: [
-      'Recognize overlapping subproblems and optimal substructure',
-      'Translate recursive solutions into memoized and tabulated forms',
-      'Build the array and hashing intuition that underlies most DP transitions',
-      'Practice on classic 1D and 2D DP problem shapes',
-    ],
-    modules: [
       {
-        title: 'Week 1: Recursion Refresher',
-        itemSlugs: ['bst-traversals', 'linked-list-reversal'],
-      },
-      {
-        title: 'Week 2: Thinking in Subproblems',
-        itemSlugs: ['merge-sort', 'binary-search'],
-      },
-      {
-        title: 'Week 3: Tracking State with Arrays',
-        itemSlugs: ['sliding-window', 'two-pointers'],
-      },
-      {
-        title: 'Week 4: Memoization via Hashing',
+        title: 'Week 7: Hashing Tricks',
         itemSlugs: ['hash-table-chaining'],
       },
       {
-        title: 'Week 5: Graph-Shaped DP',
-        itemSlugs: ['topological-sort', 'dijkstra'],
+        title: 'Week 8: Heap-Driven Optimization',
+        itemSlugs: ['heap-sort', 'counting-sort'],
       },
     ],
   },
