@@ -164,7 +164,9 @@ export function AppTopBar({
   searchValue?: string;
   onSearchChange?: (value: string) => void;
 }) {
+  const { streak, xp } = useHeaderStats();
   return (
+
     <header className="flex h-[68px] shrink-0 items-center gap-6 border-b border-hairline bg-card px-8">
       <h2 className="text-[18px] font-semibold text-foreground">{title}</h2>
 
