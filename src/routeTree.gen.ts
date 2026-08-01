@@ -37,7 +37,6 @@ import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
 import { Route as DevEngineRouteImport } from './routes/dev.engine'
-import { Route as AlgorithmsBfsRouteImport } from './routes/algorithms.bfs'
 import { Route as AlgorithmsSlugRouteImport } from './routes/algorithms.$slug'
 
 const VisualizerRoute = VisualizerRouteImport.update({
@@ -180,11 +179,6 @@ const DevEngineRoute = DevEngineRouteImport.update({
   path: '/dev/engine',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AlgorithmsBfsRoute = AlgorithmsBfsRouteImport.update({
-  id: '/algorithms/bfs',
-  path: '/algorithms/bfs',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const AlgorithmsSlugRoute = AlgorithmsSlugRouteImport.update({
   id: '/algorithms/$slug',
   path: '/algorithms/$slug',
@@ -213,7 +207,6 @@ export interface FileRoutesByFullPath {
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/$slug': typeof AlgorithmsSlugRoute
-  '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
@@ -245,7 +238,6 @@ export interface FileRoutesByTo {
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/$slug': typeof AlgorithmsSlugRoute
-  '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
@@ -278,7 +270,6 @@ export interface FileRoutesById {
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/$slug': typeof AlgorithmsSlugRoute
-  '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
@@ -312,7 +303,6 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/$slug'
-    | '/algorithms/bfs'
     | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
@@ -344,7 +334,6 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/$slug'
-    | '/algorithms/bfs'
     | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
@@ -376,7 +365,6 @@ export interface FileRouteTypes {
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/$slug'
-    | '/algorithms/bfs'
     | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
@@ -409,7 +397,6 @@ export interface RootRouteChildren {
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
   AlgorithmsSlugRoute: typeof AlgorithmsSlugRoute
-  AlgorithmsBfsRoute: typeof AlgorithmsBfsRoute
   DevEngineRoute: typeof DevEngineRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
@@ -618,13 +605,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevEngineRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/algorithms/bfs': {
-      id: '/algorithms/bfs'
-      path: '/algorithms/bfs'
-      fullPath: '/algorithms/bfs'
-      preLoaderRoute: typeof AlgorithmsBfsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/algorithms/$slug': {
       id: '/algorithms/$slug'
       path: '/algorithms/$slug'
@@ -657,7 +637,6 @@ const rootRouteChildren: RootRouteChildren = {
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
   AlgorithmsSlugRoute: AlgorithmsSlugRoute,
-  AlgorithmsBfsRoute: AlgorithmsBfsRoute,
   DevEngineRoute: DevEngineRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
