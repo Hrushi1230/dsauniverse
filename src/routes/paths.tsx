@@ -99,9 +99,11 @@ type PathCard = {
   bullets: string[];
   steps: { done: boolean; current?: boolean }[];
   active: boolean;
+  popular: boolean;
   nextSlug: string | null;
   icon: React.ReactNode;
 };
+
 
 const PATH_META: Record<string, { level: string; popular?: boolean; icon: React.ReactNode }> = {
   "interview-prep": { level: "INTERMEDIATE", icon: <Target size={22} /> },
