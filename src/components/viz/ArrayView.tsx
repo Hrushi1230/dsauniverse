@@ -3,7 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { ArrayFrame, CellState } from "@/engine/types";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 const DURATION = 0.35;
 
 const FILL: Record<CellState, string> = {
@@ -72,7 +72,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
 
   const transition = reduced
     ? { duration: 0 }
-    : { duration: DURATION, ease: EASE as unknown as number[] };
+    : { duration: DURATION, ease: EASE };
 
   const label = describe(frame);
 

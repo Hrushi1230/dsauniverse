@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { AuxPanel, CellState } from "@/engine/types";
 
-const EASE = [0.22, 1, 0.36, 1] as const;
+const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 const FILL: Record<CellState, string> = {
   idle: "var(--viz-idle)",
@@ -54,7 +54,7 @@ export interface AuxPanelsProps {
 
 export function AuxPanels({ aux, className }: AuxPanelsProps): React.ReactElement | null {
   const reduced = useReducedMotion() ?? false;
-  const transition = reduced ? { duration: 0 } : { duration: 0.35, ease: EASE as unknown as number[] };
+  const transition = reduced ? { duration: 0 } : { duration: 0.35, ease: EASE };
 
   if (!aux || aux.length === 0) return null;
 
