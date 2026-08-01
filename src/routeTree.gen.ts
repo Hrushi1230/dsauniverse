@@ -38,6 +38,7 @@ import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
 import { Route as DevEngineRouteImport } from './routes/dev.engine'
 import { Route as AlgorithmsBfsRouteImport } from './routes/algorithms.bfs'
+import { Route as AlgorithmsSlugRouteImport } from './routes/algorithms.$slug'
 
 const VisualizerRoute = VisualizerRouteImport.update({
   id: '/visualizer',
@@ -184,6 +185,11 @@ const AlgorithmsBfsRoute = AlgorithmsBfsRouteImport.update({
   path: '/algorithms/bfs',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AlgorithmsSlugRoute = AlgorithmsSlugRouteImport.update({
+  id: '/algorithms/$slug',
+  path: '/algorithms/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -206,6 +212,7 @@ export interface FileRoutesByFullPath {
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
+  '/algorithms/$slug': typeof AlgorithmsSlugRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
+  '/algorithms/$slug': typeof AlgorithmsSlugRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
@@ -269,6 +277,7 @@ export interface FileRoutesById {
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
+  '/algorithms/$slug': typeof AlgorithmsSlugRoute
   '/algorithms/bfs': typeof AlgorithmsBfsRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
@@ -302,6 +311,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/verify-email'
     | '/visualizer'
+    | '/algorithms/$slug'
     | '/algorithms/bfs'
     | '/dev/engine'
     | '/onboarding/assessment'
@@ -333,6 +343,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/verify-email'
     | '/visualizer'
+    | '/algorithms/$slug'
     | '/algorithms/bfs'
     | '/dev/engine'
     | '/onboarding/assessment'
@@ -364,6 +375,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/verify-email'
     | '/visualizer'
+    | '/algorithms/$slug'
     | '/algorithms/bfs'
     | '/dev/engine'
     | '/onboarding/assessment'
@@ -396,6 +408,7 @@ export interface RootRouteChildren {
   ReviewRoute: typeof ReviewRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
+  AlgorithmsSlugRoute: typeof AlgorithmsSlugRoute
   AlgorithmsBfsRoute: typeof AlgorithmsBfsRoute
   DevEngineRoute: typeof DevEngineRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
@@ -612,6 +625,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AlgorithmsBfsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/algorithms/$slug': {
+      id: '/algorithms/$slug'
+      path: '/algorithms/$slug'
+      fullPath: '/algorithms/$slug'
+      preLoaderRoute: typeof AlgorithmsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -636,6 +656,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewRoute: ReviewRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
+  AlgorithmsSlugRoute: AlgorithmsSlugRoute,
   AlgorithmsBfsRoute: AlgorithmsBfsRoute,
   DevEngineRoute: DevEngineRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
@@ -649,3 +670,13 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
+
+import type { getRouter } from './router.tsx'
+import type { startInstance } from './start.ts'
+declare module '@tanstack/react-start' {
+  interface Register {
+    ssr: true
+    router: Awaited<ReturnType<typeof getRouter>>
+    config: Awaited<ReturnType<typeof startInstance.getOptions>>
+  }
+}
