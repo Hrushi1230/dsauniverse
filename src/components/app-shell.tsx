@@ -113,17 +113,37 @@ export function AppSidebar({
   );
 }
 
-export function AppTopBar({ title }: { title: string }) {
+export function AppTopBar({
+  title,
+  searchValue,
+  onSearchChange,
+}: {
+  title: string;
+  searchValue?: string;
+  onSearchChange?: (value: string) => void;
+}) {
   return (
     <header className="flex h-[68px] shrink-0 items-center gap-6 border-b border-hairline bg-card px-8">
       <h2 className="text-[18px] font-semibold text-foreground">{title}</h2>
 
       <div className="relative mx-auto w-full max-w-[500px]">
         <Search className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-        <div className="flex h-11 items-center rounded-xl border border-hairline bg-card pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
-          Search algorithms, lessons…
-        </div>
+        {onSearchChange ? (
+          <input
+            type="search"
+            aria-label="Search algorithms"
+            value={searchValue ?? ""}
+            onChange={(e) => onSearchChange(e.target.value)}
+            placeholder="Search algorithms, lessons…"
+            className="h-11 w-full rounded-xl border border-hairline bg-card pl-11 pr-4 font-mono text-[13.5px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          />
+        ) : (
+          <div className="flex h-11 items-center rounded-xl border border-hairline bg-card pl-11 pr-4 font-mono text-[13.5px] text-muted-foreground">
+            Search algorithms, lessons…
+          </div>
+        )}
       </div>
+
 
       <div className="flex shrink-0 items-center gap-3">
         <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
