@@ -189,11 +189,11 @@ function AlgoCard({ algo, view }: { algo: Algorithm; view: ViewMode }): React.Re
             <AlgorithmThumbnail slug={algo.slug} animateOnHover className="h-full min-h-0" />
           </div>
           <div className="min-w-0 flex-1">
-            <div className="flex items-center gap-2 pr-9">
-              <h3 className="truncate font-mono text-[15px] font-medium leading-tight text-foreground">
+            <div className="pr-9">
+              <h3 className="font-mono text-[15px] font-medium leading-tight text-foreground">
                 {algo.name}
               </h3>
-              <Chip tone="neutral" className="shrink-0">
+              <Chip tone="neutral" className="mt-1.5">
                 {CATEGORY_META[algo.category].label}
               </Chip>
             </div>
