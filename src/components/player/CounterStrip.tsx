@@ -19,7 +19,7 @@ function CounterValue({ value, instant }: CounterValueProps): React.ReactElement
     else source.set(value);
   }, [value, instant, source]);
 
-  return <motion.span className="t-mono-stat tabular-nums text-ink">{text}</motion.span>;
+  return <motion.span className="font-mono text-base font-semibold tabular-nums text-ink">{text}</motion.span>;
 }
 
 export interface CounterStripProps {

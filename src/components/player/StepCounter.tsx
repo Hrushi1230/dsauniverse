@@ -14,7 +14,7 @@ export function StepCounter({ className }: StepCounterProps): React.ReactElement
 
   return (
     <div className={cn("flex items-center gap-2", className)}>
-      <span className="t-mono-label whitespace-nowrap text-slate" aria-live="polite">
+      <span className="whitespace-nowrap font-mono text-xs text-slate" aria-live="polite">
         step {total === 0 ? 0 : index + 1} / {total}
       </span>
       {step?.phase ? <Chip tone="accent">{step.phase}</Chip> : null}
