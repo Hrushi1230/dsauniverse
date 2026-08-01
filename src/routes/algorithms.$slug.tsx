@@ -1,6 +1,7 @@
 import * as React from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Bookmark, BookmarkCheck, Check, MonitorPlay, NotebookPen, Share2 } from "lucide-react";
+import { toast } from "sonner";
 import { AppSidebar } from "@/components/app-shell";
 import { SidePanel, VisualStage } from "@/components/player/WorkspacePanels";
 import { Button } from "@/components/common/Button";
@@ -10,12 +11,17 @@ import { DifficultyBadge } from "@/components/common/DifficultyBadge";
 import { EmptyState } from "@/components/common/EmptyState";
 import { Tooltip } from "@/components/common/Tooltip";
 import { CATEGORY_META, getAlgorithm } from "@/data/algorithms";
+import { lessons } from "@/data/lessons";
 import type { Algorithm } from "@/data/types";
 import { getModule } from "@/engine/registry";
 import { useAutoplay } from "@/hooks/useAutoplay";
+import { useHydrated } from "@/hooks/useHydrated";
 import { usePlayerKeys } from "@/hooks/usePlayerKeys";
+import { useSession } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
 import { usePlayerStore } from "@/stores/playerStore";
+import { useProgressStore } from "@/stores/progressStore";
+
 
 export interface AlgorithmSearch {
   input?: string;
