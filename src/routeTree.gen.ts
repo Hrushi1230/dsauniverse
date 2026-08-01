@@ -37,7 +37,7 @@ import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
 import { Route as DevEngineRouteImport } from './routes/dev.engine'
-import { Route as AlgorithmsBfsRouteImport } from './routes/algorithms.bfs'
+import { Route as AlgorithmsSlugRouteImport } from './routes/algorithms.$slug'
 
 const VisualizerRoute = VisualizerRouteImport.update({
   id: '/visualizer',
@@ -179,9 +179,9 @@ const DevEngineRoute = DevEngineRouteImport.update({
   path: '/dev/engine',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AlgorithmsBfsRoute = AlgorithmsBfsRouteImport.update({
-  id: '/algorithms/bfs',
-  path: '/algorithms/bfs',
+const AlgorithmsSlugRoute = AlgorithmsSlugRouteImport.update({
+  id: '/algorithms/$slug',
+  path: '/algorithms/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -206,7 +206,7 @@ export interface FileRoutesByFullPath {
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
-  '/algorithms/bfs': typeof AlgorithmsBfsRoute
+  '/algorithms/$slug': typeof AlgorithmsSlugRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
@@ -237,7 +237,7 @@ export interface FileRoutesByTo {
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
-  '/algorithms/bfs': typeof AlgorithmsBfsRoute
+  '/algorithms/$slug': typeof AlgorithmsSlugRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
@@ -269,7 +269,7 @@ export interface FileRoutesById {
   '/review': typeof ReviewRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
-  '/algorithms/bfs': typeof AlgorithmsBfsRoute
+  '/algorithms/$slug': typeof AlgorithmsSlugRoute
   '/dev/engine': typeof DevEngineRoute
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
@@ -302,7 +302,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/verify-email'
     | '/visualizer'
-    | '/algorithms/bfs'
+    | '/algorithms/$slug'
     | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
@@ -333,7 +333,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/verify-email'
     | '/visualizer'
-    | '/algorithms/bfs'
+    | '/algorithms/$slug'
     | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
@@ -364,7 +364,7 @@ export interface FileRouteTypes {
     | '/review'
     | '/verify-email'
     | '/visualizer'
-    | '/algorithms/bfs'
+    | '/algorithms/$slug'
     | '/dev/engine'
     | '/onboarding/assessment'
     | '/onboarding/goals'
@@ -396,7 +396,7 @@ export interface RootRouteChildren {
   ReviewRoute: typeof ReviewRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
-  AlgorithmsBfsRoute: typeof AlgorithmsBfsRoute
+  AlgorithmsSlugRoute: typeof AlgorithmsSlugRoute
   DevEngineRoute: typeof DevEngineRoute
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
@@ -605,11 +605,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevEngineRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/algorithms/bfs': {
-      id: '/algorithms/bfs'
-      path: '/algorithms/bfs'
-      fullPath: '/algorithms/bfs'
-      preLoaderRoute: typeof AlgorithmsBfsRouteImport
+    '/algorithms/$slug': {
+      id: '/algorithms/$slug'
+      path: '/algorithms/$slug'
+      fullPath: '/algorithms/$slug'
+      preLoaderRoute: typeof AlgorithmsSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -636,7 +636,7 @@ const rootRouteChildren: RootRouteChildren = {
   ReviewRoute: ReviewRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
-  AlgorithmsBfsRoute: AlgorithmsBfsRoute,
+  AlgorithmsSlugRoute: AlgorithmsSlugRoute,
   DevEngineRoute: DevEngineRoute,
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
