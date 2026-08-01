@@ -1,9 +1,8 @@
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { Bookmark, Check, MoreVertical } from "lucide-react";
 import { toast } from "sonner";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
-import { getAlgorithm } from "@/data/algorithms";
 import useHydrated from "@/hooks/useHydrated";
 import { buildQueue, cardFor, gradeXp, intervalLabel, nextInterval } from "@/lib/review";
 import { baselineProgress, useProgressStore } from "@/stores/progressStore";
@@ -116,11 +115,14 @@ function ReviewQueue() {
   const touchStreak = useProgressStore((s) => s.touchStreak);
   const toggleBookmark = useProgressStore((s) => s.toggleBookmark);
 
-  // The queue is snapshotted for the session so grading a card doesn't reshuffle it.
-  const [session] = useState(() => buildQueue(baselineProgress));
-  const hydratedQueue = useMemo(() => (hydrated ? buildQueue(state) : session), [hydrated, state, session]);
-  const [queue] = useState<typeof hydratedQueue>(session);
-  const workingQueue = queue.length > 0 ? queue : hydratedQueue;
+  // Snapshot the queue once, so grading a card never reshuffles the session.
+  const [workingQueue, setWorkingQueue] = useState(() => buildQueue(baselineProgress));
+  const built = useRef(false);
+  useEffect(() => {
+    if (!hydrated || built.current) return;
+    built.current = true;
+    setWorkingQueue(buildQueue(useProgressStore.getState()));
+  }, [hydrated]);
 
   const [index, setIndex] = useState(0);
   const [revealed, setRevealed] = useState(false);
@@ -329,7 +331,6 @@ function ReviewQueue() {
             <span className="font-mono text-[13.5px] text-muted-foreground">
               Session XP <span className="text-primary">·</span>{" "}
               <span className="text-primary">+{sessionXp}</span>
-              {getAlgorithm(card.slug) ? "" : ""}
             </span>
           </div>
         </main>
