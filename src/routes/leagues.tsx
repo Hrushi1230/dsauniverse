@@ -156,7 +156,7 @@ function Leagues() {
     () =>
       buildLeague(week.year * 100 + week.week, weekly.xp, {
         name: mockUser.name,
-        handle: `@${mockUser.username}`,
+        handle: `@${mockUser.handle}`,
       }),
     [week.week, week.year, weekly.xp],
   );
