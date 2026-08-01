@@ -1,7 +1,10 @@
 import * as React from "react";
-import { cn } from "@/lib/utils";
 import type { Frame } from "@/engine/types";
 import { ArrayView } from "@/components/viz/ArrayView";
+import { TreeView } from "@/components/viz/TreeView";
+import { GraphView } from "@/components/viz/GraphView";
+import { GridView } from "@/components/viz/GridView";
+import { TableView } from "@/components/viz/TableView";
 
 export interface FrameViewProps {
   frame: Frame;
@@ -12,17 +15,14 @@ export function FrameView({ frame, className }: FrameViewProps): React.ReactElem
   switch (frame.kind) {
     case "array":
       return <ArrayView frame={frame} className={className} />;
-    default:
-      return (
-        <div
-          className={cn(
-            "flex min-h-24 items-center justify-center rounded-lg bg-tint px-4 py-6 font-mono text-xs text-slate",
-            className,
-          )}
-        >
-          renderer: {frame.kind}
-        </div>
-      );
+    case "tree":
+      return <TreeView frame={frame} className={className} />;
+    case "graph":
+      return <GraphView frame={frame} className={className} />;
+    case "grid":
+      return <GridView frame={frame} className={className} />;
+    case "table":
+      return <TableView frame={frame} className={className} />;
   }
 }
 
