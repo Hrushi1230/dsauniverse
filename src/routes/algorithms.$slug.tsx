@@ -103,8 +103,35 @@ function WorkspaceHeader({
   algo: Algorithm;
   shareUrl: () => string;
 }): React.ReactElement {
-  const [bookmarked, setBookmarked] = React.useState(false);
+  const hydrated = useHydrated();
   const [copied, setCopied] = React.useState(false);
+
+  const isBookmarked = useProgressStore((s) => s.bookmarks.includes(algo.slug));
+  const toggleBookmark = useProgressStore((s) => s.toggleBookmark);
+  const bookmarked = hydrated && isBookmarked;
+
+  const lesson = React.useMemo(
+    () => lessons.find((l) => l.algorithmSlug === algo.slug) ?? null,
+    [algo.slug],
+  );
+  const lessonCompleted = useProgressStore((s) =>
+    lesson ? Boolean(s.lessons[lesson.slug]?.completedAt) : false,
+  );
+  const lessonDone = hydrated && lessonCompleted;
+  const completeLesson = useProgressStore((s) => s.completeLesson);
+  const awardXp = useProgressStore((s) => s.awardXp);
+  const touchStreak = useProgressStore((s) => s.touchStreak);
+
+  const onCompleteLesson = (): void => {
+    if (!lesson || lessonDone) return;
+    completeLesson(lesson.slug, 100);
+    const { leveledUp, newLevel } = awardXp(lesson.xp, `lesson:${lesson.slug}`);
+    touchStreak();
+    toast.success(`+${lesson.xp} XP — lesson complete`, {
+      description: leveledUp ? `Level ${newLevel} unlocked. ${lesson.title}` : lesson.title,
+    });
+  };
+
 
   const onShare = async (): Promise<void> => {
     const url = shareUrl();
