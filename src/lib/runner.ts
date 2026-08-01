@@ -238,6 +238,23 @@ export function stripTypes(src: string): string {
         let depth = 0;
         while (j < src.length) {
           const c = src[j]!;
+          if (c === '{' && depth === 0) {
+            // `: { a: number }` is an inline object type; a bare `{` after the
+            // annotation text is the function body and ends the annotation.
+            if (src.slice(i + 1, j).trim() !== '') break;
+            let braces = 0;
+            for (; j < src.length; j += 1) {
+              if (src[j] === '{') braces += 1;
+              else if (src[j] === '}') {
+                braces -= 1;
+                if (braces === 0) {
+                  j += 1;
+                  break;
+                }
+              }
+            }
+            continue;
+          }
           if (c === '(' || c === '[' || c === '<' || c === '{') depth += 1;
           else if (c === ')' && depth === 0) break;
           else if (c === ')' || c === ']' || c === '>' || c === '}') depth -= 1;
@@ -245,6 +262,7 @@ export function stripTypes(src: string): string {
           j += 1;
         }
         i = j;
+
         continue;
       }
     }
