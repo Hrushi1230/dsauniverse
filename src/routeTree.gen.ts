@@ -33,6 +33,7 @@ import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsBillingRouteImport } from './routes/settings.billing'
 import { Route as PracticeTwoSumRouteImport } from './routes/practice.two-sum'
 import { Route as PracticeResultsRouteImport } from './routes/practice.results'
+import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
 import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
@@ -159,6 +160,11 @@ const PracticeResultsRoute = PracticeResultsRouteImport.update({
   path: '/practice/results',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PracticeSlugRoute = PracticeSlugRouteImport.update({
+  id: '/practice/$slug',
+  path: '/practice/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OnboardingPathRoute = OnboardingPathRouteImport.update({
   id: '/onboarding/path',
   path: '/onboarding/path',
@@ -211,6 +217,7 @@ export interface FileRoutesByFullPath {
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
   '/practice/two-sum': typeof PracticeTwoSumRoute
   '/settings/billing': typeof SettingsBillingRoute
@@ -242,6 +249,7 @@ export interface FileRoutesByTo {
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
   '/practice/two-sum': typeof PracticeTwoSumRoute
   '/settings/billing': typeof SettingsBillingRoute
@@ -274,6 +282,7 @@ export interface FileRoutesById {
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
   '/practice/two-sum': typeof PracticeTwoSumRoute
   '/settings/billing': typeof SettingsBillingRoute
@@ -307,6 +316,7 @@ export interface FileRouteTypes {
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/$slug'
     | '/practice/results'
     | '/practice/two-sum'
     | '/settings/billing'
@@ -338,6 +348,7 @@ export interface FileRouteTypes {
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/$slug'
     | '/practice/results'
     | '/practice/two-sum'
     | '/settings/billing'
@@ -369,6 +380,7 @@ export interface FileRouteTypes {
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/$slug'
     | '/practice/results'
     | '/practice/two-sum'
     | '/settings/billing'
@@ -401,6 +413,7 @@ export interface RootRouteChildren {
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
   OnboardingPathRoute: typeof OnboardingPathRoute
+  PracticeSlugRoute: typeof PracticeSlugRoute
   PracticeResultsRoute: typeof PracticeResultsRoute
   PracticeTwoSumRoute: typeof PracticeTwoSumRoute
   SettingsBillingRoute: typeof SettingsBillingRoute
@@ -577,6 +590,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PracticeResultsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/practice/$slug': {
+      id: '/practice/$slug'
+      path: '/practice/$slug'
+      fullPath: '/practice/$slug'
+      preLoaderRoute: typeof PracticeSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/onboarding/path': {
       id: '/onboarding/path'
       path: '/onboarding/path'
@@ -641,6 +661,7 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
   OnboardingPathRoute: OnboardingPathRoute,
+  PracticeSlugRoute: PracticeSlugRoute,
   PracticeResultsRoute: PracticeResultsRoute,
   PracticeTwoSumRoute: PracticeTwoSumRoute,
   SettingsBillingRoute: SettingsBillingRoute,

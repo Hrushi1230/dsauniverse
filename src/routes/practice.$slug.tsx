@@ -308,7 +308,7 @@ function useElapsed(): string {
 }
 
 function PracticeChallenge() {
-  const { problem } = Route.useLoaderData();
+  const { problem } = Route.useLoaderData() as { problem: Problem };
   const navigate = useNavigate();
   const hydrated = useHydrated();
   const timer = useElapsed();
