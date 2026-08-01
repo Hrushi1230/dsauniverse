@@ -2,6 +2,47 @@ import type { Problem } from './types';
 
 export const problems: Problem[] = [
   {
+    slug: 'two-sum',
+    algorithmSlug: 'two-pointers',
+    title: 'Two Sum II',
+    difficulty: 'medium',
+    statementMarkdown:
+      'Given a 1-indexed array of integers `numbers` that is sorted in non-decreasing order, find two numbers such that they add up to a specific target number.\n\nReturn the indices of the two numbers, `index1` and `index2`, where `1 ≤ index1 < index2 ≤ numbers.length`.\n\nThe tests are generated such that there is exactly one solution. You may not use the same element twice.',
+    constraints: [
+      '2 <= numbers.length <= 3 * 10^4',
+      '-1000 <= numbers[i] <= 1000',
+      'numbers is sorted in non-decreasing order',
+      '-1000 <= target <= 1000',
+      'The tests are generated such that there is exactly one solution.',
+    ],
+    examples: [
+      {
+        input: 'numbers = [2,7,11,15], target = 9',
+        output: '[1,2]',
+        explanation: 'numbers[1] + numbers[2] = 2 + 7 = 9',
+      },
+      { input: 'numbers = [2,3,4], target = 6', output: '[1,3]' },
+    ],
+    starterCode: {
+      js: 'function twoSum(numbers, target) {\n  // your code here\n}',
+      ts: 'function twoSum(numbers: number[], target: number): number[] {\n  // your code here\n  return [];\n}',
+      py: 'from typing import List\n\nclass Solution:\n    def twoSum(self, numbers: List[int], target: int) -> List[int]:\n        # your code here\n        pass',
+    },
+    tests: [
+      { id: 't1', input: [[2, 7, 11, 15], 9], expected: [1, 2], hidden: false },
+      { id: 't2', input: [[2, 3, 4], 6], expected: [1, 3], hidden: false },
+      { id: 't3', input: [[-1, 0], -1], expected: [1, 2], hidden: false },
+      { id: 't4', input: [[1, 2, 3, 4, 4, 9, 56, 90], 8], expected: [4, 5], hidden: true },
+    ],
+    hints: [
+      'The array is sorted — start one pointer at the first element and one at the last.',
+      'If the pair sums above the target, move the right pointer left; if below, move the left pointer right.',
+      'Return 1-indexed positions, so add 1 to both pointer indices.',
+    ],
+    xp: 80,
+  },
+
+  {
     slug: 'binary-search-classic',
     algorithmSlug: 'binary-search',
     title: 'Classic Binary Search',

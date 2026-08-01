@@ -31,8 +31,8 @@ import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
 import { Route as SettingsBillingRouteImport } from './routes/settings.billing'
-import { Route as PracticeTwoSumRouteImport } from './routes/practice.two-sum'
 import { Route as PracticeResultsRouteImport } from './routes/practice.results'
+import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
 import { Route as OnboardingPathRouteImport } from './routes/onboarding/path'
 import { Route as OnboardingGoalsRouteImport } from './routes/onboarding/goals'
 import { Route as OnboardingAssessmentRouteImport } from './routes/onboarding/assessment'
@@ -149,14 +149,14 @@ const SettingsBillingRoute = SettingsBillingRouteImport.update({
   path: '/settings/billing',
   getParentRoute: () => rootRouteImport,
 } as any)
-const PracticeTwoSumRoute = PracticeTwoSumRouteImport.update({
-  id: '/practice/two-sum',
-  path: '/practice/two-sum',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const PracticeResultsRoute = PracticeResultsRouteImport.update({
   id: '/practice/results',
   path: '/practice/results',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PracticeSlugRoute = PracticeSlugRouteImport.update({
+  id: '/practice/$slug',
+  path: '/practice/$slug',
   getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingPathRoute = OnboardingPathRouteImport.update({
@@ -211,8 +211,8 @@ export interface FileRoutesByFullPath {
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
-  '/practice/two-sum': typeof PracticeTwoSumRoute
   '/settings/billing': typeof SettingsBillingRoute
   '/settings/': typeof SettingsIndexRoute
 }
@@ -242,8 +242,8 @@ export interface FileRoutesByTo {
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
-  '/practice/two-sum': typeof PracticeTwoSumRoute
   '/settings/billing': typeof SettingsBillingRoute
   '/settings': typeof SettingsIndexRoute
 }
@@ -274,8 +274,8 @@ export interface FileRoutesById {
   '/onboarding/assessment': typeof OnboardingAssessmentRoute
   '/onboarding/goals': typeof OnboardingGoalsRoute
   '/onboarding/path': typeof OnboardingPathRoute
+  '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
-  '/practice/two-sum': typeof PracticeTwoSumRoute
   '/settings/billing': typeof SettingsBillingRoute
   '/settings/': typeof SettingsIndexRoute
 }
@@ -307,8 +307,8 @@ export interface FileRouteTypes {
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/$slug'
     | '/practice/results'
-    | '/practice/two-sum'
     | '/settings/billing'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
@@ -338,8 +338,8 @@ export interface FileRouteTypes {
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/$slug'
     | '/practice/results'
-    | '/practice/two-sum'
     | '/settings/billing'
     | '/settings'
   id:
@@ -369,8 +369,8 @@ export interface FileRouteTypes {
     | '/onboarding/assessment'
     | '/onboarding/goals'
     | '/onboarding/path'
+    | '/practice/$slug'
     | '/practice/results'
-    | '/practice/two-sum'
     | '/settings/billing'
     | '/settings/'
   fileRoutesById: FileRoutesById
@@ -401,8 +401,8 @@ export interface RootRouteChildren {
   OnboardingAssessmentRoute: typeof OnboardingAssessmentRoute
   OnboardingGoalsRoute: typeof OnboardingGoalsRoute
   OnboardingPathRoute: typeof OnboardingPathRoute
+  PracticeSlugRoute: typeof PracticeSlugRoute
   PracticeResultsRoute: typeof PracticeResultsRoute
-  PracticeTwoSumRoute: typeof PracticeTwoSumRoute
   SettingsBillingRoute: typeof SettingsBillingRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
@@ -563,18 +563,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsBillingRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/practice/two-sum': {
-      id: '/practice/two-sum'
-      path: '/practice/two-sum'
-      fullPath: '/practice/two-sum'
-      preLoaderRoute: typeof PracticeTwoSumRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/practice/results': {
       id: '/practice/results'
       path: '/practice/results'
       fullPath: '/practice/results'
       preLoaderRoute: typeof PracticeResultsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/practice/$slug': {
+      id: '/practice/$slug'
+      path: '/practice/$slug'
+      fullPath: '/practice/$slug'
+      preLoaderRoute: typeof PracticeSlugRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/onboarding/path': {
@@ -641,8 +641,8 @@ const rootRouteChildren: RootRouteChildren = {
   OnboardingAssessmentRoute: OnboardingAssessmentRoute,
   OnboardingGoalsRoute: OnboardingGoalsRoute,
   OnboardingPathRoute: OnboardingPathRoute,
+  PracticeSlugRoute: PracticeSlugRoute,
   PracticeResultsRoute: PracticeResultsRoute,
-  PracticeTwoSumRoute: PracticeTwoSumRoute,
   SettingsBillingRoute: SettingsBillingRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }

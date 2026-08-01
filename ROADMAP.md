@@ -24,7 +24,7 @@ screen into a real, interactive product **without changing a single pixel**.
 | `/dev/engine` | wired (harness) |
 | `/dashboard` | **wired — Step 1** |
 | `/mastery-map`, `/paths` | **wired — Step 2** |
-| `/practice/two-sum` | static → Step 4 |
+| `/practice/$slug` | **wired — Step 4** |
 | `/practice/results`, `/review` | static → Step 5 |
 | `/quests`, `/achievements` | static → Step 6 |
 | `/leagues` | static → Step 7 |
@@ -59,10 +59,14 @@ Shipped as `src/lib/session.ts` (pure scoring, tested), `src/hooks/useSession.ts
 `recordMinutes` on `progressStore`, a single sonner toast host in `__root.tsx`, and a
 store-backed bookmark toggle on the workspace header.
 
-### Step 4 — Practice challenge
+### Step 4 — Practice challenge ✅
 `/practice/$slug` from `src/data/problems.ts`: editable mono editor, language tabs,
 staged hints, Run vs Submit, Web-Worker JS/TS test runner with a hard timeout,
 per-test pass/fail rows, persisted attempt state.
+Shipped as `src/routes/practice.$slug.tsx` (replaces the static `practice.two-sum.tsx`),
+`src/lib/runner.ts` (TS stripper, deep-equal, verdicts, XP formula — 16 tests) and
+`src/hooks/useTestRunner.ts` (Blob Worker + 3s hard timeout). A `two-sum` problem was
+added to `src/data/problems.ts` so `/practice/two-sum` keeps working.
 
 ### Step 5 — Results + review queue
 `/practice/results` renders the real last attempt (tests, runtime, XP, verdict) with
