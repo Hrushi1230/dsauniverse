@@ -23,7 +23,8 @@ import { getAlgorithm } from "@/data/algorithms";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useTestRunner } from "@/hooks/useTestRunner";
 import { formatArgs, solveXp, type RunnerLang, type TestResult } from "@/lib/runner";
-import { useProgressStore } from "@/stores/progressStore";
+import { dayKey, useProgressStore } from "@/stores/progressStore";
+import { useResultStore } from "@/stores/resultStore";
 
 const findProblem = (slug: string): Problem | undefined => problems.find((p) => p.slug === slug);
 
@@ -344,6 +345,7 @@ function PracticeChallenge() {
   const awardXp = useProgressStore((s) => s.awardXp);
   const touchStreak = useProgressStore((s) => s.touchStreak);
   const toggleBookmark = useProgressStore((s) => s.toggleBookmark);
+  const setLastResult = useResultStore((s) => s.setLast);
 
   const runner = useTestRunner(problem.tests);
   const solved = hydrated && Boolean(stored?.solvedAt);
@@ -416,8 +418,9 @@ function PracticeChallenge() {
     const firstSolve = !stored?.solvedAt;
     markSolved(problem.slug, summary.totalMs);
     touchStreak();
+    let gained = 0;
     if (firstSolve) {
-      const gained = solveXp(problem.xp, attempts + 1, hintsShown);
+      gained = solveXp(problem.xp, attempts + 1, hintsShown);
       awardXp(gained, `problem:${problem.slug}`);
       toast.success(`Accepted — +${gained} XP`, {
         description: `${summary.total} tests passed in ${summary.totalMs} ms.`,
@@ -425,6 +428,18 @@ function PracticeChallenge() {
     } else {
       toast.success("Accepted", { description: `${summary.total} tests passed again.` });
     }
+    setLastResult({
+      problemSlug: problem.slug,
+      passed: summary.passed,
+      total: summary.total,
+      runtimeMs: summary.totalMs,
+      attempts: attempts + 1,
+      hintsUsed: hintsShown,
+      xpAwarded: gained,
+      lang,
+      solvedToday:
+        (useProgressStore.getState().activity[dayKey()]?.solved ?? 0),
+    });
     void navigate({ to: "/practice/results" });
   }, [
     attempts,
@@ -437,6 +452,7 @@ function PracticeChallenge() {
     problem,
     recordAttempt,
     runner,
+    setLastResult,
     stored,
     touchStreak,
   ]);
