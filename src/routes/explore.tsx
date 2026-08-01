@@ -19,13 +19,15 @@ type SortKey = 'recommended' | 'az' | 'difficulty' | 'shortest';
 type ViewMode = 'grid' | 'list';
 
 interface ExploreSearch {
-  q: string;
-  category: string[];
-  difficulty: string;
-  status: StatusFilter;
-  sort: SortKey;
-  view: ViewMode;
+  q?: string;
+  category?: string[];
+  difficulty?: string;
+  status?: StatusFilter;
+  sort?: SortKey;
+  view?: ViewMode;
 }
+
+type ExploreSearchResolved = Required<ExploreSearch>;
 
 const CATEGORY_KEYS = Object.keys(CATEGORY_META) as Category[];
 const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
@@ -42,7 +44,7 @@ const SORTS: { value: SortKey; label: string }[] = [
   { value: 'shortest', label: 'Shortest' },
 ];
 
-const DEFAULTS: ExploreSearch = {
+const DEFAULTS: ExploreSearchResolved = {
   q: '',
   category: [],
   difficulty: 'all',
@@ -223,7 +225,11 @@ function AlgoCard({ algo, view }: { algo: Algorithm; view: ViewMode }): React.Re
 /* ---------------- page ---------------- */
 
 function ExplorePage(): React.ReactElement {
-  const search = Route.useSearch();
+  const rawSearch = Route.useSearch();
+  const search = React.useMemo<ExploreSearchResolved>(
+    () => ({ ...DEFAULTS, ...rawSearch }),
+    [rawSearch],
+  );
   const navigate = useNavigate({ from: Route.fullPath });
   const progressEntries = useProgressStore((s) => s.algorithms);
   const progress = useProgressStore((s) => s);
@@ -248,14 +254,14 @@ function ExplorePage(): React.ReactElement {
   React.useEffect(() => {
     if (debouncedQuery === search.q) return;
     const t = window.setTimeout(() => {
-      void navigate({ search: (prev: ExploreSearch) => ({ ...prev, q: debouncedQuery }), replace: true });
+      void navigate({ search: (prev: ExploreSearchResolved) => ({ ...prev, q: debouncedQuery }), replace: true });
     }, 300);
     return () => window.clearTimeout(t);
   }, [debouncedQuery, search.q, navigate]);
 
   const patch = React.useCallback(
     (next: Partial<ExploreSearch>) => {
-      void navigate({ search: (prev: ExploreSearch) => ({ ...prev, ...next }), replace: true });
+      void navigate({ search: (prev: ExploreSearchResolved) => ({ ...prev, ...next }), replace: true });
     },
     [navigate],
   );
