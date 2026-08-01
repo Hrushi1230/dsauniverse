@@ -229,6 +229,7 @@ describe('review', () => {
     const card = { ease: 2.5, intervalDays: 10, dueISO: NOW.toISOString(), reps: 2, lapses: 0 };
     expect(nextInterval(card, 0)).toBe(1);
     expect(nextInterval(card, 2)).toBe(25);
+    expect(nextInterval(card, 3)).toBe(34);
     expect(nextInterval(card, 3)).toBeGreaterThan(nextInterval(card, 1));
     expect(intervalLabel(1)).toBe('1d');
     expect(intervalLabel(60)).toBe('2mo');
