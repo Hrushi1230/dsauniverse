@@ -80,7 +80,8 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
   const gap = 6;
   const cellW = barMode ? 26 : 46;
   const width = Math.max(1, n) * cellW + Math.max(0, n - 1) * gap;
-  const topBand = 34; // ranges
+  const rangeRows = Math.max(1, frame.ranges.length);
+  const topBand = 22 + rangeRows * 16; // ranges (stacked to avoid label overlap)
   const bodyH = barMode ? 150 : 52;
   const bottomBand = 34; // pointers
   const height = topBand + bodyH + bottomBand;
@@ -100,12 +101,12 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
         className="block h-auto w-full overflow-visible"
       >
         {/* ranges: bracket + label above */}
-        {frame.ranges.map((range) => {
+        {frame.ranges.map((range, rangeIndex) => {
           const left = x(range.from);
           const right = x(range.to) + cellW;
           const stroke =
             range.tone === "warning" ? "var(--viz-frontier-ink)" : "var(--viz-edge-active)";
-          const y = topBand - 12;
+          const y = topBand - 14 - (rangeRows - 1 - rangeIndex) * 16;
           return (
             <g key={`${range.from}-${range.to}-${range.label ?? ""}`}>
               <path
