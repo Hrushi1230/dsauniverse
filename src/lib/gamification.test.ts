@@ -158,7 +158,11 @@ describe('achievements', () => {
   it('locks everything for a brand-new account', () => {
     const states = evaluateAchievements(emptyProgress());
     expect(states.every((s) => !s.unlocked)).toBe(true);
-    expect(states.every((s) => s.pct === 0)).toBe(true);
+    // Level 1 counts toward the level-10 badge; everything else sits at zero.
+    const byId = new Map(states.map((s) => [s.achievement.id, s]));
+    expect(byId.get('first-blood')!.pct).toBe(0);
+    expect(byId.get('scholar')!.pct).toBe(0);
+    expect(byId.get('level-10')!.pct).toBe(10);
   });
 
   it('unlocks first-blood after one solved problem', () => {
@@ -222,8 +226,9 @@ describe('review', () => {
   });
 
   it('grows intervals for good grades and resets for lapses', () => {
-    const card = { ease: 2.5, intervalDays: 4, dueISO: NOW.toISOString(), reps: 2, lapses: 0 };
+    const card = { ease: 2.5, intervalDays: 10, dueISO: NOW.toISOString(), reps: 2, lapses: 0 };
     expect(nextInterval(card, 0)).toBe(1);
+    expect(nextInterval(card, 2)).toBe(25);
     expect(nextInterval(card, 3)).toBeGreaterThan(nextInterval(card, 1));
     expect(intervalLabel(1)).toBe('1d');
     expect(intervalLabel(60)).toBe('2mo');
