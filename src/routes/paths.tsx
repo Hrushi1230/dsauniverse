@@ -56,7 +56,8 @@ function Pill({ children, tone = "teal" }: { children: React.ReactNode; tone?: "
   );
 }
 
-function Hero() {
+function Hero({ onChoose }: { onChoose: () => void }) {
+  const navigate = useNavigate();
   return (
     <section className="mx-auto max-w-[1280px] px-8 pt-16 pb-10 text-center">
       <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 font-mono text-[11px] tracking-wider text-primary">
@@ -69,14 +70,21 @@ function Hero() {
         Structured, gamified tracks that take you step by step — learn a concept, visualize it, then lock it in.
       </p>
       <div className="mt-8 flex items-center justify-center gap-3">
-        <button className="rounded-md bg-primary px-5 py-3 font-sans text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
+        <button
+          onClick={onChoose}
+          className="rounded-md bg-primary px-5 py-3 font-sans text-[15px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors"
+        >
           Choose your path
         </button>
-        <button className="rounded-md border border-hairline bg-card px-5 py-3 font-sans text-[15px] font-medium text-foreground hover:bg-secondary transition-colors">
+        <button
+          onClick={() => navigate({ to: "/explore" })}
+          className="rounded-md border border-hairline bg-card px-5 py-3 font-sans text-[15px] font-medium text-foreground hover:bg-secondary transition-colors"
+        >
           Browse all lessons
         </button>
       </div>
     </section>
+
   );
 }
 
