@@ -327,33 +327,10 @@ function ExplorePage(): React.ReactElement {
 
           {/* Filter bar */}
           <div className="mt-5 rounded-2xl border border-hairline bg-card px-5 py-4">
-            <div className="flex flex-wrap items-end gap-8">
-              <div className="min-w-0">
-                <div className="mb-2 font-mono text-[12px] text-muted-foreground">Category</div>
-                <div className="flex flex-wrap items-center gap-2.5">
-                  {(['all', ...CATEGORY_KEYS] as (Category | 'all')[]).map((c) => {
-                    const active = activeCategory === c;
-                    return (
-                      <button
-                        key={c}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={() => patch({ category: c === 'all' ? [] : [c], page: 1 })}
-                        className={[
-                          'h-11 whitespace-nowrap rounded-xl px-5 font-mono text-[13.5px] transition-colors',
-                          active
-                            ? 'bg-primary text-primary-foreground'
-                            : 'border border-hairline bg-card text-foreground hover:bg-secondary',
-                        ].join(' ')}
-                      >
-                        {c === 'all' ? 'All' : CATEGORY_META[c].label}
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
+            <div className="flex items-end justify-between gap-8">
+              <div className="font-mono text-[12px] text-muted-foreground">Category</div>
 
-              <div className="ml-auto flex items-end gap-6">
+              <div className="flex items-end gap-6">
                 <div className="shrink-0">
                   <label
                     htmlFor="explore-difficulty"
@@ -397,6 +374,29 @@ function ExplorePage(): React.ReactElement {
                 </div>
               </div>
             </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+              {(['all', ...CATEGORY_KEYS] as (Category | 'all')[]).map((c) => {
+                const active = activeCategory === c;
+                return (
+                  <button
+                    key={c}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => patch({ category: c === 'all' ? [] : [c], page: 1 })}
+                    className={[
+                      'h-11 whitespace-nowrap rounded-xl px-5 font-mono text-[13.5px] transition-colors',
+                      active
+                        ? 'bg-primary text-primary-foreground'
+                        : 'border border-hairline bg-card text-foreground hover:bg-secondary',
+                    ].join(' ')}
+                  >
+                    {c === 'all' ? 'All' : CATEGORY_META[c].label}
+                  </button>
+                );
+              })}
+            </div>
+
           </div>
 
           {filtersActive && (
