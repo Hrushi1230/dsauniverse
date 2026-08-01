@@ -534,16 +534,43 @@ function CtaBand() {
 }
 
 function PathsPage() {
+  const navigate = useNavigate();
+  const hydrated = useHydrated();
+  const live = useProgressStore((s) => s);
+  const setActivePath = useProgressStore((s) => s.setActivePath);
+  const progress: ProgressData = hydrated ? live : baselineProgress;
+
+  const cards = React.useMemo(
+    () => buildPathCards(progress, progress.activePathSlug),
+    [progress],
+  );
+
+  const scrollToGrid = () => {
+    document
+      .getElementById("paths-grid")
+      ?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
+  };
+
+  const onStart = (card: PathCard) => {
+    setActivePath(card.slug);
+    if (card.nextSlug) {
+      navigate({ to: "/algorithms/$slug", params: { slug: card.nextSlug } });
+    } else {
+      navigate({ to: "/review" });
+    }
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <SiteNav active="Paths" />
-      <Hero />
-      <PathsGrid />
-      <MasteryMap />
+      <Hero onChoose={scrollToGrid} />
+      <PathsGrid cards={cards} onStart={onStart} />
+      <MasteryMapSection progress={progress} />
       <HowItWorks />
       <Testimonials />
-      <CtaBand />
+      <CtaBand onChoose={scrollToGrid} />
       <SiteFooter />
     </div>
   );
+
 }
