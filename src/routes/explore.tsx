@@ -327,8 +327,9 @@ function ExplorePage(): React.ReactElement {
 
           {/* Filter bar */}
           <div className="mt-5 rounded-2xl border border-hairline bg-card px-5 py-4">
-            <div className="flex items-end justify-between gap-8">
-              <div className="font-mono text-[12px] text-muted-foreground">Category</div>
+            <div className="flex items-start justify-between gap-8">
+              <div className="pt-0.5 font-mono text-[12px] text-muted-foreground">Category</div>
+
 
               <div className="flex items-end gap-6">
                 <div className="shrink-0">
