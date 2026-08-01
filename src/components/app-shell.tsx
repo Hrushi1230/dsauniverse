@@ -15,6 +15,35 @@ import {
   Trophy,
 } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
+import { mockUser } from "@/data/user";
+import { useHydrated } from "@/hooks/useHydrated";
+import { progressPct, xpAtLevelStart, xpForLevel } from "@/lib/xp";
+import { baselineProgress, useProgressStore } from "@/stores/progressStore";
+
+const displayName = mockUser.name;
+const shortName = `${displayName.split(" ")[0]} ${displayName.split(" ")[1]?.[0] ?? ""}.`.trim();
+const initials = displayName
+  .split(" ")
+  .map((w) => w[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
+
+/** Streak, XP and level, hydration-safe (pre-hydration falls back to the shared baseline). */
+function useHeaderStats(): { streak: number; xp: number; level: number } {
+  const hydrated = useHydrated();
+  const live = useProgressStore((s) => ({ streak: s.streak.current, xp: s.xp, level: s.level }));
+  return hydrated
+    ? live
+    : {
+        streak: baselineProgress.streak.current,
+        xp: baselineProgress.xp,
+        level: baselineProgress.level,
+      };
+}
+
+const formatXp = (xp: number): string => xp.toLocaleString("en-US");
+
 
 export type AppNavKey =
   | "Dashboard"
