@@ -15,6 +15,7 @@ import type { Algorithm, Category } from "@/data/types";
 import { getModule, listModules } from "@/engine/registry";
 import { useAutoplay } from "@/hooks/useAutoplay";
 import { usePlayerKeys } from "@/hooks/usePlayerKeys";
+import { useSession } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
 import {
   createPlayerStore,
