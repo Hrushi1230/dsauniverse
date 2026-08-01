@@ -23,7 +23,7 @@ screen into a real, interactive product **without changing a single pixel**.
 | `/visualizer` | wired |
 | `/dev/engine` | wired (harness) |
 | `/dashboard` | **wired — Step 1** |
-| `/mastery-map`, `/paths` | static → Step 2 |
+| `/mastery-map`, `/paths` | **wired — Step 2** |
 | `/practice/two-sum` | static → Step 4 |
 | `/practice/results`, `/review` | static → Step 5 |
 | `/quests`, `/achievements` | static → Step 6 |
@@ -48,13 +48,16 @@ Continue-learning card from `nextBestAction()`, today's plan (lesson + due revie
 recommended), path strip from the active path, daily quest from today's solved count.
 Empty states when a fresh user has no data.
 
-### Step 2 — Mastery map + paths live
+### Step 2 — Mastery map + paths live ✅
 Node states derived from per-algorithm mastery; nodes link to `/algorithms/$slug`;
 `/paths` shows real completion, active path and a working Start/Continue action.
 
-### Step 3 — Session recording
+### Step 3 — Session recording ✅
 `useSession` hook: visualizer time, steps played and completions award XP, bump the
 streak and raise mastery. Lesson-complete action on `/algorithms/$slug` with an XP toast.
+Shipped as `src/lib/session.ts` (pure scoring, tested), `src/hooks/useSession.ts`,
+`recordMinutes` on `progressStore`, a single sonner toast host in `__root.tsx`, and a
+store-backed bookmark toggle on the workspace header.
 
 ### Step 4 — Practice challenge
 `/practice/$slug` from `src/data/problems.ts`: editable mono editor, language tabs,
