@@ -103,10 +103,11 @@ type PathCard = {
   icon: React.ReactNode;
 };
 
-const PATH_META: Record<string, { level: string; icon: React.ReactNode }> = {
-  "interview-sprint": { level: "INTERMEDIATE", icon: <Target size={22} /> },
-  "cs-fundamentals": {
+const PATH_META: Record<string, { level: string; popular?: boolean; icon: React.ReactNode }> = {
+  "interview-prep": { level: "INTERMEDIATE", icon: <Target size={22} /> },
+  "data-structures": {
     level: "BEGINNER",
+    popular: true,
     icon: (
       <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden>
         <rect x="12" y="4" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
@@ -117,9 +118,9 @@ const PATH_META: Record<string, { level: string; icon: React.ReactNode }> = {
       </svg>
     ),
   },
-  "graphs-deep-dive": { level: "INTERMEDIATE", icon: <Waypoints size={22} /> },
-  "dp-from-zero": { level: "ADVANCED", icon: <Trophy size={22} /> },
+  "competitive-programming": { level: "ADVANCED", icon: <Trophy size={22} /> },
 };
+
 
 function buildPathCards(progress: ProgressData, activeSlug: string | null): PathCard[] {
   const pctOf = (slug: string) => progress.algorithms[slug]?.masteryPct ?? 0;
