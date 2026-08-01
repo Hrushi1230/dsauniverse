@@ -73,6 +73,7 @@ function Hero() {
 }
 
 type PathCard = {
+  slug: string;
   level: string;
   title: string;
   desc: string;
@@ -81,28 +82,88 @@ type PathCard = {
   hours: number;
   bullets: string[];
   steps: { done: boolean; current?: boolean }[];
-  featured?: boolean;
+  active: boolean;
+  nextSlug: string | null;
   icon: React.ReactNode;
 };
 
-function PathTile({ card }: { card: PathCard }) {
+const PATH_META: Record<string, { level: string; icon: React.ReactNode }> = {
+  "interview-sprint": { level: "INTERMEDIATE", icon: <Target size={22} /> },
+  "cs-fundamentals": {
+    level: "BEGINNER",
+    icon: (
+      <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden>
+        <rect x="12" y="4" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
+        <rect x="3" y="20" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
+        <rect x="12" y="20" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
+        <rect x="21" y="20" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M16 10v4M7 20v-2h18v2M16 14v6" stroke="currentColor" strokeWidth="1.6" />
+      </svg>
+    ),
+  },
+  "graphs-deep-dive": { level: "INTERMEDIATE", icon: <Waypoints size={22} /> },
+  "dp-from-zero": { level: "ADVANCED", icon: <Trophy size={22} /> },
+};
+
+function buildPathCards(progress: ProgressData, activeSlug: string | null): PathCard[] {
+  const pctOf = (slug: string) => progress.algorithms[slug]?.masteryPct ?? 0;
+
+  return paths.map((path) => {
+    const allSlugs = path.modules.flatMap((m) => m.itemSlugs);
+    const unique = Array.from(new Set(allSlugs));
+    const totalPct = unique.reduce((sum, s) => sum + pctOf(s), 0);
+    const pct = unique.length === 0 ? 0 : Math.round(totalPct / unique.length);
+    const minutes = unique.reduce((sum, s) => sum + (getAlgorithm(s)?.estMinutes ?? 20), 0);
+
+    const moduleDone = path.modules.map(
+      (m) => m.itemSlugs.length > 0 && m.itemSlugs.every((s) => pctOf(s) >= 80),
+    );
+    const currentIndex = moduleDone.findIndex((d) => !d);
+    const nextSlug =
+      currentIndex === -1
+        ? null
+        : (path.modules[currentIndex]!.itemSlugs.find((s) => pctOf(s) < 80) ??
+          path.modules[currentIndex]!.itemSlugs[0] ??
+          null);
+
+    return {
+      slug: path.slug,
+      level: PATH_META[path.slug]?.level ?? "INTERMEDIATE",
+      title: path.title,
+      desc: path.subtitle,
+      progress: pct,
+      lessons: allSlugs.length,
+      hours: Math.max(1, Math.round(minutes / 60)),
+      bullets: path.outcomes.slice(0, 3),
+      steps: moduleDone.map((done, i) => ({ done, current: i === currentIndex })),
+      active: activeSlug === path.slug,
+      nextSlug,
+      icon: PATH_META[path.slug]?.icon ?? <Target size={22} />,
+    };
+  });
+}
+
+function PathTile({ card, onStart }: { card: PathCard; onStart: (card: PathCard) => void }) {
+  const started = card.progress > 0;
   return (
     <div
-      className={`relative rounded-2xl border bg-card p-7 ${
-        card.featured ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]" : "border-hairline"
+      className={`relative rounded-2xl border bg-card p-6 ${
+        card.active ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]" : "border-hairline"
       }`}
     >
-      {card.featured && (
+      {card.active && (
         <div className="absolute -top-3 right-6 rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] tracking-wider text-primary-foreground">
-          Most popular
+          Your path
         </div>
       )}
       <div className="flex items-start justify-between">
-        <Pill tone={card.level === "BEGINNER" ? "teal" : card.level === "INTERMEDIATE" ? "teal" : "teal"}>{card.level}</Pill>
+        <Pill>{card.level}</Pill>
         <div className="text-primary">{card.icon}</div>
       </div>
-      <h3 className="mt-5 font-sans text-[26px] font-medium leading-tight tracking-[-0.01em] text-foreground">{card.title}</h3>
-      <p className="mt-2 font-sans text-[14px] leading-[1.55] text-muted-foreground">{card.desc}</p>
+      <h3 className="mt-5 font-sans text-[22px] font-medium leading-tight tracking-[-0.01em] text-foreground">
+        {card.title}
+      </h3>
+      <p className="mt-2 line-clamp-3 font-sans text-[13.5px] leading-[1.55] text-muted-foreground">{card.desc}</p>
 
       <div className="mt-6 flex items-center gap-3">
         <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-secondary">
@@ -119,8 +180,8 @@ function PathTile({ card }: { card: PathCard }) {
 
       <ul className="mt-5 space-y-2.5">
         {card.bullets.map((b) => (
-          <li key={b} className="flex items-center gap-2.5 font-sans text-[14px] text-foreground">
-            <span className="inline-flex size-4 items-center justify-center rounded-full bg-primary text-primary-foreground">
+          <li key={b} className="flex items-start gap-2.5 font-sans text-[13.5px] leading-snug text-foreground">
+            <span className="mt-0.5 inline-flex size-4 shrink-0 items-center justify-center rounded-full bg-primary text-primary-foreground">
               <Check size={11} strokeWidth={3} />
             </span>
             {b}
@@ -128,11 +189,11 @@ function PathTile({ card }: { card: PathCard }) {
         ))}
       </ul>
 
-      <div className="mt-6 flex items-center gap-2">
+      <div className="mt-6 flex items-center gap-1.5">
         {card.steps.map((s, i) => (
           <div key={i} className="flex flex-1 items-center">
             <span
-              className={`inline-flex size-6 items-center justify-center rounded-full border-2 ${
+              className={`inline-flex size-5 items-center justify-center rounded-full border-2 ${
                 s.done
                   ? "border-primary bg-primary text-primary-foreground"
                   : s.current
@@ -140,7 +201,7 @@ function PathTile({ card }: { card: PathCard }) {
                   : "border-hairline bg-card text-muted-foreground"
               }`}
             >
-              {s.done && <Check size={12} strokeWidth={3} />}
+              {s.done && <Check size={10} strokeWidth={3} />}
             </span>
             {i < card.steps.length - 1 && (
               <span className={`h-[2px] flex-1 ${s.done ? "bg-primary" : "bg-hairline"}`} />
@@ -149,64 +210,23 @@ function PathTile({ card }: { card: PathCard }) {
         ))}
       </div>
 
-      <button className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-card px-4 py-3 font-sans text-[14px] font-medium text-foreground hover:border-primary/40 hover:text-primary transition-colors">
-        Start path <ArrowRight size={15} />
+      <button
+        onClick={() => onStart(card)}
+        className="mt-6 flex w-full items-center justify-center gap-2 rounded-md border border-hairline bg-card px-4 py-3 font-sans text-[14px] font-medium text-foreground transition-colors hover:border-primary/40 hover:text-primary"
+      >
+        {card.progress >= 100 ? "Review path" : started ? "Continue path" : "Start path"}{" "}
+        {started && card.progress < 100 ? <Play size={14} /> : <ArrowRight size={15} />}
       </button>
     </div>
   );
 }
 
-function PathsGrid() {
-  const cards: PathCard[] = [
-    {
-      level: "INTERMEDIATE",
-      title: "Interview Prep",
-      desc: "Ace coding interviews with confidence. Master patterns. Solve under pressure.",
-      progress: 45,
-      lessons: 68,
-      hours: 32,
-      bullets: ["Master interview patterns", "Solve real interview questions", "Build speed and accuracy"],
-      steps: [{ done: true }, { done: true }, { done: true }, { done: true }, { done: false }, { done: false }],
-      icon: <Target size={22} />,
-    },
-    {
-      level: "BEGINNER",
-      title: "Data Structures",
-      desc: "Build strong fundamentals in data structures.",
-      progress: 20,
-      lessons: 54,
-      hours: 24,
-      bullets: ["Learn core data structures", "Visualize how they work", "Solve problems with confidence"],
-      steps: [{ done: true }, { done: false, current: true }, { done: false }, { done: false }, { done: false }, { done: false }],
-      featured: true,
-      icon: (
-        <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden>
-          <rect x="12" y="4" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="3" y="20" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="12" y="20" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
-          <rect x="21" y="20" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
-          <path d="M16 10v4M7 20v-2h18v2M16 14v6" stroke="currentColor" strokeWidth="1.6" />
-        </svg>
-      ),
-    },
-    {
-      level: "ADVANCED",
-      title: "Competitive\u00A0Programming",
-      desc: "Level up with advanced algorithms and problem solving.",
-      progress: 10,
-      lessons: 72,
-      hours: 40,
-      bullets: ["Advanced algorithm design", "Contest strategies & tricks", "Performance tuning"],
-      steps: [{ done: true }, { done: false }, { done: false }, { done: false }, { done: false }, { done: false }],
-      icon: <Trophy size={22} />,
-    },
-  ];
-
+function PathsGrid({ cards, onStart }: { cards: PathCard[]; onStart: (card: PathCard) => void }) {
   return (
-    <section className="mx-auto max-w-[1280px] px-8">
-      <div className="grid grid-cols-3 gap-6">
+    <section id="paths-grid" className="mx-auto max-w-[1280px] px-8">
+      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
         {cards.map((c) => (
-          <PathTile key={c.title} card={c} />
+          <PathTile key={c.slug} card={c} onStart={onStart} />
         ))}
       </div>
     </section>
@@ -217,75 +237,88 @@ function MasteryNode({
   state,
   label,
   size = 40,
+  onClick,
 }: {
   state: "done" | "current" | "locked";
   label: string;
   size?: number;
+  onClick?: () => void;
 }) {
+  const circle = (
+    <span
+      className={`inline-flex items-center justify-center rounded-full border-2 ${
+        state === "done"
+          ? "border-primary bg-primary text-primary-foreground"
+          : state === "current"
+          ? "border-primary bg-card text-primary"
+          : "border-hairline bg-secondary text-muted-foreground"
+      }`}
+      style={{ width: size, height: size }}
+    >
+      {state === "done" && <Check size={size * 0.45} strokeWidth={3} />}
+      {state === "locked" && <Lock size={size * 0.4} />}
+    </span>
+  );
+
   return (
     <div className="flex flex-col items-center">
-      <span
-        className={`inline-flex items-center justify-center rounded-full border-2 ${
-          state === "done"
-            ? "border-primary bg-primary text-primary-foreground"
-            : state === "current"
-            ? "border-primary bg-card text-primary"
-            : "border-hairline bg-secondary text-muted-foreground"
-        }`}
-        style={{ width: size, height: size }}
-      >
-        {state === "done" && <Check size={size * 0.45} strokeWidth={3} />}
-        {state === "locked" && <Lock size={size * 0.4} />}
-      </span>
-      <div className="mt-2 max-w-[80px] text-center font-sans text-[12px] leading-tight text-foreground">{label}</div>
+      {onClick ? (
+        <button
+          onClick={onClick}
+          aria-label={`${label} — ${state}`}
+          className="rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+        >
+          {circle}
+        </button>
+      ) : (
+        circle
+      )}
+      <div className="mt-2 max-w-[84px] text-center font-sans text-[12px] leading-tight text-foreground">{label}</div>
     </div>
   );
 }
 
-function MasteryMap() {
-  // 5 columns, main row + branches
-  const columns: {
-    main: { state: "done" | "current" | "locked"; label: string };
-    children: { state: "done" | "current" | "locked"; label: string }[];
-    grandchild?: { state: "done" | "current" | "locked"; label: string };
-  }[] = [
-    {
-      main: { state: "done", label: "Arrays" },
-      children: [
-        { state: "done", label: "Arrays Basics" },
-        { state: "done", label: "Two Pointer Technique" },
-      ],
-    },
-    {
-      main: { state: "done", label: "Sorting" },
-      children: [
-        { state: "done", label: "Bubble Sort" },
-        { state: "done", label: "Quick Sort" },
-      ],
-    },
-    {
-      main: { state: "done", label: "Graphs" },
-      children: [
-        { state: "done", label: "BFS" },
-        { state: "done", label: "DFS" },
-      ],
-      grandchild: { state: "locked", label: "Dijkstra's Algorithm" },
-    },
-    {
-      main: { state: "current", label: "Dynamic Programming" },
-      children: [
-        { state: "locked", label: "DP on Sequences" },
-        { state: "locked", label: "DP on Grids" },
-      ],
-    },
-    {
-      main: { state: "locked", label: "Advanced Topics" },
-      children: [
-        { state: "locked", label: "Greedy" },
-        { state: "locked", label: "Segment Tree" },
-      ],
-    },
-  ];
+const MAP_COLUMNS: { label: string; categories: Category[]; picks: string[] }[] = [
+  { label: "Arrays", categories: ["arrays"], picks: ["two-pointers", "sliding-window"] },
+  { label: "Sorting", categories: ["sorting"], picks: ["bubble-sort", "quicksort"] },
+  { label: "Graphs", categories: ["graphs"], picks: ["bfs", "dfs"] },
+  { label: "Trees & Heaps", categories: ["trees", "heaps"], picks: ["bst-insert", "heap-insert"] },
+  { label: "Hashing & Search", categories: ["hashing", "searching"], picks: ["hash-table-chaining", "binary-search"] },
+];
+
+const MAP_GRANDCHILD: Record<string, string> = { Graphs: "dijkstra", "Trees & Heaps": "heap-sort" };
+
+function nodeStateFor(pct: number): "done" | "current" | "locked" {
+  if (pct >= 80) return "done";
+  if (pct > 0) return "current";
+  return "locked";
+}
+
+function MasteryMapSection({ progress }: { progress: ProgressData }) {
+  const navigate = useNavigate();
+  const pctOf = (slug: string) => progress.algorithms[slug]?.masteryPct ?? 0;
+
+  const columns = MAP_COLUMNS.map((col) => {
+    const inCol = algorithms.filter((a) => col.categories.includes(a.category));
+    const avg =
+      inCol.length === 0 ? 0 : Math.round(inCol.reduce((s, a) => s + pctOf(a.slug), 0) / inCol.length);
+    const grandSlug = MAP_GRANDCHILD[col.label];
+    return {
+      label: col.label,
+      state: nodeStateFor(avg),
+      avg,
+      children: col.picks.map((slug) => ({
+        slug,
+        label: getAlgorithm(slug)?.name ?? slug,
+        state: nodeStateFor(pctOf(slug)),
+      })),
+      grandchild: grandSlug
+        ? { slug: grandSlug, label: getAlgorithm(grandSlug)?.name ?? grandSlug, state: nodeStateFor(pctOf(grandSlug)) }
+        : undefined,
+    };
+  });
+
+  const go = (slug: string) => navigate({ to: "/algorithms/$slug", params: { slug } });
 
   return (
     <section className="mx-auto mt-8 max-w-[1280px] px-8">
@@ -323,22 +356,30 @@ function MasteryMap() {
           {/* horizontal connector line */}
           <div className="absolute left-[8%] right-[8%] top-[20px] h-[2px] bg-hairline" />
           <div className="relative grid grid-cols-5 gap-4">
-            {columns.map((col, i) => (
-              <div key={i} className="flex flex-col items-center">
-                <MasteryNode state={col.main.state} label={col.main.label} />
-                {/* vertical connector */}
-                <div className={`h-6 w-[2px] ${col.main.state === "locked" ? "bg-hairline" : "bg-hairline"}`} />
+            {columns.map((col) => (
+              <div key={col.label} className="flex flex-col items-center">
+                <MasteryNode state={col.state} label={`${col.label} · ${col.avg}%`} />
+                <div className="h-6 w-[2px] bg-hairline" />
                 <div className="flex w-full items-start justify-around gap-3">
-                  {col.children.map((c, j) => (
-                    <div key={j} className="flex flex-col items-center">
-                      <MasteryNode state={c.state} label={c.label} size={32} />
-                    </div>
+                  {col.children.map((c) => (
+                    <MasteryNode
+                      key={c.slug}
+                      state={c.state}
+                      label={c.label}
+                      size={32}
+                      onClick={() => go(c.slug)}
+                    />
                   ))}
                 </div>
                 {col.grandchild && (
                   <>
                     <div className="h-6 w-[2px] bg-hairline" />
-                    <MasteryNode state={col.grandchild.state} label={col.grandchild.label} size={32} />
+                    <MasteryNode
+                      state={col.grandchild.state}
+                      label={col.grandchild.label}
+                      size={32}
+                      onClick={() => go(col.grandchild!.slug)}
+                    />
                   </>
                 )}
               </div>
@@ -349,6 +390,7 @@ function MasteryMap() {
     </section>
   );
 }
+
 
 function HowItWorks() {
   const items = [
