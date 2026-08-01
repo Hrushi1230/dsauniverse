@@ -1,5 +1,10 @@
 # algora — interactivity roadmap
 
+> New here? Read [`PROJECT.md`](./PROJECT.md) first — it documents the stack, design system,
+> every page, the engine and everything already shipped. This file is the forward plan.
+
+
+
 Phase 0 shipped a pixel-perfect static desktop UI. This document tracks turning every
 screen into a real, interactive product **without changing a single pixel**.
 
