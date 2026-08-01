@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { usePlayerStore } from '@/stores/playerStore';
+import { usePlayerStoreApi } from '@/stores/playerStore';
 import { usePrefsStore } from '@/stores/prefsStore';
 
 const SPEEDS: Record<string, number> = {
@@ -22,6 +22,8 @@ function isTypingTarget(target: EventTarget | null): boolean {
  * never calls preventDefault on keys it does not handle.
  */
 export function usePlayerKeys(enabled: boolean = true): void {
+  const storeApi = usePlayerStoreApi();
+
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return;
 
@@ -29,7 +31,7 @@ export function usePlayerKeys(enabled: boolean = true): void {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTypingTarget(event.target)) return;
 
-      const player = usePlayerStore.getState();
+      const player = storeApi.getState();
       const prefs = usePrefsStore.getState();
       let handled = true;
 
@@ -68,7 +70,7 @@ export function usePlayerKeys(enabled: boolean = true): void {
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [enabled]);
+  }, [enabled, storeApi]);
 }
 
 export default usePlayerKeys;

@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { usePlayerStore } from '@/stores/playerStore';
+import { usePlayerStore, usePlayerStoreApi } from '@/stores/playerStore';
 import { usePrefsStore } from '@/stores/prefsStore';
 
 const BASE_MS_PER_STEP = 900;
@@ -10,6 +10,7 @@ const BASE_MS_PER_STEP = 900;
  * With reducedMotion on, it only advances after an explicit user press of play.
  */
 export function useAutoplay(): void {
+  const storeApi = usePlayerStoreApi();
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const speed = usePrefsStore((s) => s.playbackSpeed);
   const reducedMotion = usePrefsStore((s) => s.reducedMotion);
@@ -28,13 +29,13 @@ export function useAutoplay(): void {
     if (typeof window === 'undefined') return;
 
     const onVisibility = () => {
-      if (document.hidden && usePlayerStore.getState().isPlaying) {
-        usePlayerStore.getState().pause();
+      if (document.hidden && storeApi.getState().isPlaying) {
+        storeApi.getState().pause();
       }
     };
     document.addEventListener('visibilitychange', onVisibility);
     return () => document.removeEventListener('visibilitychange', onVisibility);
-  }, []);
+  }, [storeApi]);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -55,7 +56,7 @@ export function useAutoplay(): void {
 
       while (accRef.current >= interval) {
         accRef.current -= interval;
-        const state = usePlayerStore.getState();
+        const state = storeApi.getState();
         const total = state.run?.steps.length ?? 0;
         if (total === 0) {
           state.pause();
@@ -73,7 +74,7 @@ export function useAutoplay(): void {
         }
       }
 
-      if (usePlayerStore.getState().isPlaying) {
+      if (storeApi.getState().isPlaying) {
         frameRef.current = window.requestAnimationFrame(tick);
       }
     };
@@ -84,7 +85,7 @@ export function useAutoplay(): void {
       frameRef.current = null;
       lastRef.current = null;
     };
-  }, [isPlaying, speed, reducedMotion]);
+  }, [isPlaying, speed, reducedMotion, storeApi]);
 }
 
 export default useAutoplay;
