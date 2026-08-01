@@ -248,14 +248,14 @@ function ExplorePage(): React.ReactElement {
   React.useEffect(() => {
     if (debouncedQuery === search.q) return;
     const t = window.setTimeout(() => {
-      void navigate({ search: (prev) => ({ ...prev, q: debouncedQuery }), replace: true });
+      void navigate({ search: (prev: ExploreSearch) => ({ ...prev, q: debouncedQuery }), replace: true });
     }, 300);
     return () => window.clearTimeout(t);
   }, [debouncedQuery, search.q, navigate]);
 
   const patch = React.useCallback(
     (next: Partial<ExploreSearch>) => {
-      void navigate({ search: (prev) => ({ ...prev, ...next }), replace: true });
+      void navigate({ search: (prev: ExploreSearch) => ({ ...prev, ...next }), replace: true });
     },
     [navigate],
   );
@@ -265,7 +265,7 @@ function ExplorePage(): React.ReactElement {
       const active = search.category.includes(category);
       patch({
         category: active
-          ? search.category.filter((c) => c !== category)
+          ? search.category.filter((c: string) => c !== category)
           : [...search.category, category],
       });
     },
