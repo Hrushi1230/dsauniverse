@@ -121,18 +121,22 @@ export function AppSidebar({
         <div className="rounded-xl border border-hairline bg-card p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
-              AR
+              {initials}
             </span>
             <div>
-              <div className="text-[14px] font-semibold text-foreground">Arjun R.</div>
-              <div className="font-mono text-[12px] text-muted-foreground">Lvl 12</div>
+              <div className="text-[14px] font-semibold text-foreground">{shortName}</div>
+              <div className="font-mono text-[12px] text-muted-foreground">Lvl {level}</div>
             </div>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full w-[72%] rounded-full bg-primary" />
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-500"
+              style={{ width: `${pct}%` }}
+            />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-muted-foreground">
-            2,150 / 3,000 XP
+            {formatXp(xp - levelStart)} / {formatXp(levelEnd - levelStart)} XP
+
           </div>
         </div>
       </div>
