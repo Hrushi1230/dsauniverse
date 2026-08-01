@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { listModules, getModule } from "@/engine/registry";
 import { useAutoplay } from "@/hooks/useAutoplay";
 import { usePlayerStore, useCurrentStep } from "@/stores/playerStore";
+import { PlaybackBar, StepScrubber, CounterStrip } from "@/components/player";
 
 export const Route = createFileRoute("/dev/engine")({
   component: DevEngine,
@@ -81,6 +82,12 @@ function DevEngine(): React.ReactElement {
       </div>
 
       {error ? <p style={{ color: "crimson" }}>error: {error}</p> : null}
+
+      <div style={{ margin: "16px 0", maxWidth: 900 }}>
+        <StepScrubber className="mb-3" />
+        <CounterStrip className="mb-3" />
+        <PlaybackBar />
+      </div>
 
       <div style={{ marginBottom: 8, display: "flex", gap: 8, alignItems: "center" }}>
         <button type="button" onClick={prev} disabled={index <= 0}>
