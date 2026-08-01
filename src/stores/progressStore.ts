@@ -229,6 +229,12 @@ function seededState(): ProgressData {
   return base;
 }
 
+/**
+ * Deterministic pre-hydration snapshot. Identical on server and client, so UI that
+ * reads persisted progress can render this until `useHydrated()` flips to true.
+ */
+export const baselineProgress: ProgressData = seededState();
+
 /* ---------------- store ---------------- */
 
 export const useProgressStore = create<ProgressState>()(

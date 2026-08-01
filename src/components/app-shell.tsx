@@ -15,6 +15,39 @@ import {
   Trophy,
 } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
+import { mockUser } from "@/data/user";
+import { useHydrated } from "@/hooks/useHydrated";
+import { progressPct, xpAtLevelStart, xpForLevel } from "@/lib/xp";
+import { baselineProgress, useProgressStore } from "@/stores/progressStore";
+
+const displayName = mockUser.name;
+const shortName = `${displayName.split(" ")[0]} ${displayName.split(" ")[1]?.[0] ?? ""}.`.trim();
+const initials = displayName
+  .split(" ")
+  .map((w) => w[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
+
+/** Streak, XP and level, hydration-safe (pre-hydration falls back to the shared baseline). */
+function useHeaderStats(): { streak: number; xp: number; level: number } {
+  const hydrated = useHydrated();
+  const streak = useProgressStore((s) => s.streak.current);
+  const xp = useProgressStore((s) => s.xp);
+  const level = useProgressStore((s) => s.level);
+  if (!hydrated) {
+    return {
+      streak: baselineProgress.streak.current,
+      xp: baselineProgress.xp,
+      level: baselineProgress.level,
+    };
+  }
+  return { streak, xp, level };
+}
+
+
+const formatXp = (xp: number): string => xp.toLocaleString("en-US");
+
 
 export type AppNavKey =
   | "Dashboard"
@@ -44,7 +77,12 @@ export function AppSidebar({
   active: AppNavKey;
   collapsible?: boolean;
 }) {
+  const { xp, level } = useHeaderStats();
+  const levelStart = xpAtLevelStart(level);
+  const levelEnd = xpForLevel(level);
+  const pct = progressPct(xp);
   return (
+
     <aside className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-card">
       <div className="flex h-[68px] shrink-0 items-center px-6">
         <Link to="/" className="flex items-center gap-2">
@@ -83,18 +121,22 @@ export function AppSidebar({
         <div className="rounded-xl border border-hairline bg-card p-4">
           <div className="flex items-center gap-3">
             <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
-              AR
+              {initials}
             </span>
             <div>
-              <div className="text-[14px] font-semibold text-foreground">Arjun R.</div>
-              <div className="font-mono text-[12px] text-muted-foreground">Lvl 12</div>
+              <div className="text-[14px] font-semibold text-foreground">{shortName}</div>
+              <div className="font-mono text-[12px] text-muted-foreground">Lvl {level}</div>
             </div>
           </div>
           <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
-            <div className="h-full w-[72%] rounded-full bg-primary" />
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-500"
+              style={{ width: `${pct}%` }}
+            />
           </div>
           <div className="mt-2 font-mono text-[11.5px] text-muted-foreground">
-            2,150 / 3,000 XP
+            {formatXp(xp - levelStart)} / {formatXp(levelEnd - levelStart)} XP
+
           </div>
         </div>
       </div>
@@ -122,7 +164,9 @@ export function AppTopBar({
   searchValue?: string;
   onSearchChange?: (value: string) => void;
 }) {
+  const { streak, xp } = useHeaderStats();
   return (
+
     <header className="flex h-[68px] shrink-0 items-center gap-6 border-b border-hairline bg-card px-8">
       <h2 className="text-[18px] font-semibold text-foreground">{title}</h2>
 
@@ -146,20 +190,28 @@ export function AppTopBar({
 
 
       <div className="flex shrink-0 items-center gap-3">
-        <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
+        <span
+          className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground"
+          aria-label={`Current streak ${streak} days`}
+        >
+          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> {streak}
         </span>
         <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-          2,150 XP
+          {formatXp(xp)} XP
         </span>
-        <span className="relative">
+        <Link to="/notifications" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5 text-muted-foreground" strokeWidth={1.7} />
           <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary" />
-        </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
-          AR
-        </span>
+        </Link>
+        <Link
+          to="/settings"
+          aria-label="Account settings"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary"
+        >
+          {initials}
+        </Link>
       </div>
+
     </header>
   );
 }
@@ -167,7 +219,7 @@ export function AppTopBar({
 export function AppWorkspaceBar({
   crumbs,
   timer,
-  xp = "2,150 XP",
+  xp,
   search,
 }: {
   crumbs: string[];
@@ -175,7 +227,10 @@ export function AppWorkspaceBar({
   xp?: string;
   search?: boolean;
 }) {
+  const stats = useHeaderStats();
+  const xpLabel = xp ?? `${formatXp(stats.xp)} XP`;
   return (
+
     <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-card px-6">
       <button aria-label="Toggle navigation" className="text-muted-foreground hover:text-foreground">
         <Menu className="h-5 w-5" strokeWidth={1.8} />
@@ -208,19 +263,24 @@ export function AppWorkspaceBar({
           </span>
         )}
         <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> 23
+          <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> {stats.streak}
         </span>
         <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
-          {xp}
+          {xpLabel}
         </span>
-        <span className="relative">
+        <Link to="/notifications" className="relative" aria-label="Notifications">
           <Bell className="h-5 w-5 text-muted-foreground" strokeWidth={1.7} />
           <span className="absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full bg-primary" />
-        </span>
-        <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
-          AR
-        </span>
+        </Link>
+        <Link
+          to="/settings"
+          aria-label="Account settings"
+          className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary"
+        >
+          {initials}
+        </Link>
       </div>
+
     </header>
   );
 }

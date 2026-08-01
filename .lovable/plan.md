@@ -1,42 +1,98 @@
-## Goal
+# Making algora fully interactive — phased roadmap
 
-Make the design system a single source of truth: every token you listed becomes a real Tailwind utility (`bg-paper`, `text-ink`, `text-slate`, `bg-tint`, `text-accent`, `border-hairline`, `shadow-2`, `bg-viz-active`, …), plus the `.t-*` type scale and a global reduced-motion rule. No page or component is touched.
+## Where we are (verified)
 
-## One deviation you should know about
+Only 4 routes read live state today (`explore`, `algorithms/$slug`, `visualizer`, `dev/engine`).
+These are still static mock-ups: `dashboard`, `paths`, `mastery-map`, `review`, `quests`,
+`leagues`, `achievements`, `practice/two-sum`, `practice/results`, `settings`,
+`settings/billing`, `notifications`, `onboarding/*`, `auth`/`login`/`forgot-password`/
+`reset-password`/`verify-email`, and the marketing pages (`/`, `pricing`, `blog`, `campus`, `contact`).
 
-Your prompt assumes Vite + react-router-dom + `tailwind.config.ts` + `src/styles/tokens.css`. This project is TanStack Start with **Tailwind CSS v4**, where there is no `tailwind.config.ts` at all — theme tokens are declared in CSS via `@theme`. Creating a config file would be silently ignored, and a second `tokens.css` would fragment the source of truth. So the tokens go into the existing `src/styles.css` (which already holds the current palette). Everything you asked for still works exactly the same at the class level. Router/stack untouched.
+Foundations already built and reusable: engine + 12 algorithm modules, `playerStore`,
+`progressStore` (persisted), `prefsStore`, `xp.ts`, `recommend.ts`, viz renderers, player
+components, common primitives.
 
-Fonts are already correct: Instrument Sans + JetBrains Mono are preconnected and loaded in the root head, and mapped to `font-sans` / `font-mono`.
+## Ground rules for every step
 
-## Changes
+- Pixel output must not change. Wiring only: same markup, same spacing, same tokens.
+- No new visual system, no refactor of unrelated files.
+- Every step: real state from a store, keyboard accessible, `prefers-reduced-motion` respected,
+  no layout shift, 375px still unbroken, `tsgo` clean, tests where logic is added.
+- One step per turn, each independently shippable so it can be rolled back alone.
 
-**1. `src/styles.css` — `:root` token block (extend, keep existing shadcn vars)**
-- Brand: `--paper`, `--card`, `--hairline`, `--ink`, `--slate`, `--slate-soft`, `--accent`, `--accent-strong`, `--highlight`, `--tint`
-- Semantic: `--warning`, `--warning-tint`, `--error`, `--error-tint`
-- Radii: `--radius-sm 8px`, `--radius 12px`, `--radius-lg 16px`, `--radius-xl 24px`
-- Shadows: `--shadow-1/2/3` exactly as specified
-- Visualization states: all 14 `--viz-*` tokens (idle, active, visited, frontier, found, excluded, compare + their ink colors, edge, edge-active)
+## Step 0 — ROADMAP.md
 
-Existing shadcn variables (`--background`, `--primary`, `--border`, …) stay and are re-pointed at the new tokens where they already match, so current screens render identically.
+Create `ROADMAP.md` at the repo root: current state table (route → static/wired), the phase list
+below with acceptance criteria per step, and the ground rules. This becomes the tracking doc we
+tick off as we go.
 
-**2. `src/styles.css` — `@theme inline` mapping**
-- `--color-paper/card/hairline/ink/slate/slate-soft/accent/accent-strong/highlight/tint`
-- `--color-warning`, `--color-warning-tint`, `--color-error`, `--color-error-tint`
-- `--color-viz-*` for every visualization state
-- `--radius-*` aligned to 8/12/16/24 and `--shadow-1/2/3` so `shadow-1`, `shadow-2`, `shadow-3`, `rounded-lg`, `rounded-xl` are real utilities
+## Phase 1 — Progress plumbing (unblocks everything else)
 
-**3. Type scale utilities** (`@utility`, the v4 equivalent of `@layer components`)
-- `.t-display` — clamp 2.5rem→4rem, 600, tracking-tight, text-balance
-- `.t-h1` 2.25rem/600 · `.t-h2` 1.75rem/600 · `.t-h3` 1.25rem/600
-- `.t-body` 1rem/400/leading-relaxed · `.t-small` 0.875rem
-- `.t-mono-label` 0.75rem mono 500 uppercase tracking 0.08em, slate
+**Step 1. Dashboard live** — `/dashboard` reads `progressStore`: XP/level ring, streak, today's
+activity, due-review count, continue-learning card from `nextBestAction()`, activity heatmap from
+`activity`, recommended algorithms from `sortRecommended()`. Empty states when a new user has no
+data.
 
-**4. Reduced motion** — global `@media (prefers-reduced-motion: reduce)` collapsing all animation/transition durations to `0.01ms` and disabling scroll-behavior smoothing.
+**Step 2. Mastery map + paths live** — `/mastery-map` node states (locked / available / in
+progress / mastered) derived from `useCategoryMastery()` and per-algorithm mastery; nodes become
+real links into `/algorithms/$slug`. `/paths` shows real per-path completion, an active path
+(`activePathSlug`) and a working "Start / Continue path" action.
 
-**5. Base layer** — body gets `bg-paper text-ink font-sans antialiased` with relaxed body leading; the `bg-paper` background is applied at the `html` element level too (this stack renders `<html>` from the root route, so it's set in the stylesheet rather than a hand-edited class attribute — same result, no route file edit).
+**Step 3. Session recording** — a `useSession` hook so time in the visualizer, steps played and
+completions actually award XP, bump streak and raise mastery. Add a lesson-complete action on
+`/algorithms/$slug` that writes progress and toasts XP.
 
-## Acceptance
+## Phase 2 — Practice loop
 
-- App still renders every existing route unchanged (spot-check `/`, `/dashboard`, `/settings`).
-- `bg-paper`, `text-accent`, `border-hairline`, `bg-viz-active`, `shadow-2`, `font-mono`, `.t-display` all produce correct output.
-- No component or page file modified.
+**Step 4. Practice challenge** — `/practice/two-sum` becomes `/practice/$slug` driven by
+`src/data/problems.ts`: editable code editor (controlled textarea with mono gutter), language
+tabs, staged hint reveal, Run vs Submit, in-browser JS/TS test runner in a Web Worker with
+timeout, per-test pass/fail rows, and stored attempt state.
+
+**Step 5. Results + review queue** — `/practice/results` renders the real last attempt
+(tests passed, runtime, XP earned, complexity verdict) and offers Retry / Next problem.
+`/review` becomes a working SRS session: due cards, reveal, Again/Hard/Good/Easy scheduling
+into `reviewCards`, session summary.
+
+## Phase 3 — Gamification
+
+**Step 6. Quests + achievements** — quest progress computed from `progressStore` counters, claim
+button awards XP once, daily/weekly reset by calendar day; achievements unlock from real
+thresholds, locked ones greyed with progress hints, plus an unlock toast.
+
+**Step 7. Leagues** — deterministic seeded cohort (no `Math.random()` at render — that is the
+current hydration mismatch source), user's row inserted by real XP, promote/demote zones,
+week countdown from a stable timestamp.
+
+## Phase 4 — Account, onboarding, chrome
+
+**Step 8. Settings + notifications** — `/settings` forms bound to `prefsStore` (theme-independent
+prefs, reduced motion, code language, keyboard map) with dirty-state Save/Cancel; billing plan
+state drives the Pro gate used in `/explore` and `/visualizer`; notifications inbox with real
+read/unread, mark-all-read, filters, generated from progress events.
+
+**Step 9. Onboarding + auth flows** — goals → assessment → path writes goals, seeds mastery from
+the diagnostic answers, sets `activePathSlug`, then redirects to `/dashboard`. Auth screens get
+full client-side validation, password strength, submit/loading/error states and correct
+inter-screen navigation (local mock identity; no backend in this phase).
+
+**Step 10. Global chrome + polish** — command palette (⌘K) over algorithms/problems/pages,
+top-bar search working from any page, sidebar active states and real streak/XP counters,
+bookmark toggles everywhere, toasts mounted once, focus-visible pass, reduced-motion pass,
+and fixing the hydration mismatch so no console errors remain.
+
+## Phase 5 — Optional backend (only if you want accounts to persist)
+
+Enable Lovable Cloud: auth, per-user progress sync replacing localStorage, leaderboards from real
+rows. Deliberately last so nothing before it is blocked on it.
+
+## Technical notes
+
+- Test running in Phase 2 uses a Web Worker with a hard timeout so a student's infinite loop
+  cannot freeze the tab; Python stays display-only until/unless we add Pyodide.
+- League cohorts and any "random" data use a seeded PRNG keyed on the week number so SSR and
+  client render identically.
+- New logic lands next to existing tests: `src/lib/*.test.ts`, `src/stores/*.test.ts`.
+- No new dependencies expected except possibly a small seeded-random util (hand-rolled instead).
+
+I'll start with Step 0 + Step 1 in the first build turn, then stop for your review before Step 2.
