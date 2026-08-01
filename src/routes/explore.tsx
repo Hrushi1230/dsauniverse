@@ -1,463 +1,344 @@
-import type React from "react";
-import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowRight, Check, ChevronDown, ChevronLeft, ChevronRight, Lock } from "lucide-react";
-import { AppSidebar, AppTopBar } from "@/components/app-shell";
+import * as React from 'react';
+import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
+import { ArrowRight, Bookmark, LayoutGrid, List, SearchX } from 'lucide-react';
+import { AppSidebar, AppTopBar } from '@/components/app-shell';
+import { AlgorithmThumbnail } from '@/components/common/AlgorithmThumbnail';
+import { ComplexityTag, DifficultyBadge, EmptyState, RingProgress } from '@/components/common';
+import { Chip } from '@/components/common/Chip';
+import { CATEGORY_META, algorithms } from '@/data/algorithms';
+import type { Algorithm, Category, Difficulty } from '@/data/types';
+import { hasModule } from '@/engine/registry';
+import { useCategoryMastery } from '@/hooks/useProgress';
+import { sortRecommended } from '@/lib/recommend';
+import { useProgressStore } from '@/stores/progressStore';
 
-export const Route = createFileRoute("/explore")({
+/* ---------------- search params ---------------- */
+
+type StatusFilter = 'all' | 'not-started' | 'in-progress' | 'mastered';
+type SortKey = 'recommended' | 'az' | 'difficulty' | 'shortest';
+type ViewMode = 'grid' | 'list';
+
+interface ExploreSearch {
+  q: string;
+  category: string[];
+  difficulty: string;
+  status: StatusFilter;
+  sort: SortKey;
+  view: ViewMode;
+}
+
+const CATEGORY_KEYS = Object.keys(CATEGORY_META) as Category[];
+const DIFFICULTIES: Difficulty[] = ['easy', 'medium', 'hard'];
+const STATUSES: { value: StatusFilter; label: string }[] = [
+  { value: 'all', label: 'All' },
+  { value: 'not-started', label: 'Not started' },
+  { value: 'in-progress', label: 'In progress' },
+  { value: 'mastered', label: 'Mastered' },
+];
+const SORTS: { value: SortKey; label: string }[] = [
+  { value: 'recommended', label: 'Recommended' },
+  { value: 'az', label: 'A-Z' },
+  { value: 'difficulty', label: 'Difficulty' },
+  { value: 'shortest', label: 'Shortest' },
+];
+
+const DEFAULTS: ExploreSearch = {
+  q: '',
+  category: [],
+  difficulty: 'all',
+  status: 'all',
+  sort: 'recommended',
+  view: 'grid',
+};
+
+function asStringArray(value: unknown): string[] {
+  const raw = Array.isArray(value)
+    ? value
+    : typeof value === 'string' && value.length > 0
+      ? value.split(',')
+      : [];
+  return raw.filter(
+    (v): v is string => typeof v === 'string' && (CATEGORY_KEYS as string[]).includes(v),
+  );
+}
+
+export const Route = createFileRoute('/explore')({
   component: ExplorePage,
+  validateSearch: (search: Record<string, unknown>): ExploreSearch => {
+    const difficulty =
+      typeof search['difficulty'] === 'string' &&
+      (DIFFICULTIES as string[]).includes(search['difficulty'])
+        ? (search['difficulty'] as string)
+        : DEFAULTS.difficulty;
+    const status = STATUSES.some((s) => s.value === search['status'])
+      ? (search['status'] as StatusFilter)
+      : DEFAULTS.status;
+    const sort = SORTS.some((s) => s.value === search['sort'])
+      ? (search['sort'] as SortKey)
+      : DEFAULTS.sort;
+    const view = search['view'] === 'list' ? 'list' : 'grid';
+    return {
+      q: typeof search['q'] === 'string' ? search['q'].slice(0, 100) : DEFAULTS.q,
+      category: asStringArray(search['category']),
+      difficulty,
+      status,
+      sort,
+      view,
+    };
+  },
   head: () => ({
     meta: [
-      { title: "Explore algorithms — Algora" },
+      { title: 'Explore algorithms — Algora' },
       {
-        name: "description",
+        name: 'description',
         content:
-          "Browse 60+ interactive algorithm visualizers across data structures, graphs, sorting, searching, and dynamic programming.",
+          'Browse interactive algorithm visualizers across data structures, graphs, sorting, searching, and dynamic programming.',
       },
-      { property: "og:title", content: "Explore algorithms — Algora" },
+      { property: 'og:title', content: 'Explore algorithms — Algora' },
       {
-        property: "og:description",
+        property: 'og:description',
         content:
-          "Filter and open 60+ step-through visualizers for BFS, Dijkstra, Quicksort, DP tables and more.",
+          'Filter and open step-through visualizers for BFS, Dijkstra, Quicksort, DP tables and more.',
       },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { property: 'og:type', content: 'website' },
+      { name: 'twitter:card', content: 'summary' },
     ],
   }),
 });
-
-const TEAL = "var(--primary)";
-const INK = "var(--ink)";
-const LINE = "var(--viz-edge)";
 
 function TealPeriod() {
   return <span className="ml-1 inline-block h-2.5 w-2.5 bg-primary align-baseline" />;
 }
 
-/* ---------------- mini visualizations ---------------- */
+/* ---------------- filtering ---------------- */
 
-function Node({
-  cx,
-  cy,
-  n,
-  filled = true,
-  r = 11,
-}: {
-  cx: number;
-  cy: number;
-  n: number | string;
-  filled?: boolean;
-  r?: number;
-}) {
-  return (
-    <g>
-      <circle
-        cx={cx}
-        cy={cy}
-        r={r}
-        fill={filled ? TEAL : "var(--card)"}
-        stroke={filled ? TEAL : LINE}
-        strokeWidth="1.25"
-      />
-      <text
-        x={cx}
-        y={cy + 3.6}
-        textAnchor="middle"
-        fontFamily="JetBrains Mono, monospace"
-        fontSize="10"
-        fill={filled ? "var(--card)" : INK}
-      >
-        {n}
-      </text>
-    </g>
-  );
-}
+const DIFFICULTY_RANK: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
 
-function Arrow({ x1, y1, x2, y2 }: { x1: number; y1: number; x2: number; y2: number }) {
-  return <line x1={x1} y1={y1} x2={x2} y2={y2} stroke={TEAL} strokeWidth="1.25" markerEnd="url(#ah)" />;
-}
-
-function Defs() {
-  return (
-    <defs>
-      <marker id="ah" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
-        <path d="M0 1 L6.5 4 L0 7 z" fill={TEAL} />
-      </marker>
-    </defs>
-  );
-}
-
-const THUMB = "h-[80px] w-[128px] shrink-0";
-
-function BfsThumb() {
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <Defs />
-      <Arrow x1={28} y1={26} x2={57} y2={26} />
-      <Arrow x1={90} y1={26} x2={119} y2={26} />
-      <Arrow x1={28} y1={66} x2={57} y2={66} />
-      <Arrow x1={90} y1={66} x2={119} y2={66} />
-      <Arrow x1={17} y1={38} x2={17} y2={53} />
-      <Arrow x1={75} y1={38} x2={75} y2={53} />
-      <Arrow x1={133} y1={38} x2={133} y2={53} />
-      <Node cx={17} cy={26} n={1} />
-      <Node cx={75} cy={26} n={2} />
-      <Node cx={133} cy={26} n={3} />
-      <Node cx={17} cy={66} n={4} />
-      <Node cx={75} cy={66} n={5} />
-      <Node cx={133} cy={66} n={6} />
-    </svg>
-  );
-}
-
-function DfsThumb() {
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <line x1={75} y1={22} x2={45} y2={52} stroke={LINE} strokeWidth="1.25" />
-      <line x1={75} y1={22} x2={105} y2={52} stroke={LINE} strokeWidth="1.25" />
-      <line x1={45} y1={52} x2={26} y2={78} stroke={LINE} strokeWidth="1.25" />
-      <line x1={45} y1={52} x2={68} y2={78} stroke={LINE} strokeWidth="1.25" />
-      <line x1={105} y1={52} x2={110} y2={78} stroke={LINE} strokeWidth="1.25" />
-      <Node cx={75} cy={16} n={1} filled={false} />
-      <Node cx={45} cy={52} n={2} />
-      <Node cx={105} cy={52} n={3} filled={false} />
-      <Node cx={26} cy={80} n={4} />
-      <Node cx={68} cy={80} n={5} filled={false} />
-      <Node cx={110} cy={80} n={6} filled={false} />
-    </svg>
-  );
-}
-
-function DijkstraThumb() {
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <line x1={75} y1={20} x2={30} y2={46} stroke={INK} strokeWidth="1.1" />
-      <line x1={75} y1={20} x2={120} y2={46} stroke={INK} strokeWidth="1.1" />
-      <line x1={30} y1={46} x2={75} y2={74} stroke={INK} strokeWidth="1.1" />
-      <line x1={120} y1={46} x2={75} y2={74} stroke={INK} strokeWidth="1.1" />
-      <text x={60} y={36} fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
-        2
-      </text>
-      <text x={84} y={36} fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
-        4
-      </text>
-      <text x={57} y={64} fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
-        1
-      </text>
-      <Node cx={75} cy={20} n={2} filled={false} />
-      <Node cx={30} cy={46} n={1} filled={false} />
-      <Node cx={120} cy={46} n={3} filled={false} />
-      <Node cx={75} cy={74} n={4} filled={false} />
-    </svg>
-  );
-}
-
-function QuicksortThumb() {
-  const bars = [
-    { x: 8, h: 34, f: 34 },
-    { x: 36, h: 52, f: 18 },
-    { x: 64, h: 62, f: 26 },
-    { x: 92, h: 44, f: 44 },
-    { x: 120, h: 70, f: 30 },
-  ];
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <Defs />
-      <path d="M28 18 A20 12 0 0 1 62 16" fill="none" stroke={INK} strokeWidth="1.1" markerEnd="url(#ah)" />
-      {bars.map((b) => (
-        <g key={b.x}>
-          <rect
-            x={b.x}
-            y={84 - b.h}
-            width="22"
-            height={b.h}
-            rx="2"
-            fill="var(--card)"
-            stroke={LINE}
-            strokeDasharray="3 2"
-            strokeWidth="1"
-          />
-          <rect x={b.x} y={84 - b.f} width="22" height={b.f} rx="2" fill={TEAL} />
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-function Cell({
-  x,
-  y,
-  v,
-  active = false,
-  w = 24,
-  h = 20,
-}: {
-  x: number;
-  y: number;
-  v: number | string;
-  active?: boolean;
-  w?: number;
-  h?: number;
-}) {
-  return (
-    <g>
-      <rect
-        x={x}
-        y={y}
-        width={w}
-        height={h}
-        rx="3"
-        fill={active ? TEAL : "var(--card)"}
-        stroke={active ? TEAL : LINE}
-        strokeWidth="1"
-      />
-      <text
-        x={x + w / 2}
-        y={y + h / 2 + 3.4}
-        textAnchor="middle"
-        fontFamily="JetBrains Mono, monospace"
-        fontSize="9.5"
-        fill={active ? "var(--card)" : INK}
-      >
-        {v}
-      </text>
-    </g>
-  );
-}
-
-function MergeSortThumb() {
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <Defs />
-      {[3, 1, 4, 2].map((v, i) => (
-        <Cell key={i} x={27 + i * 24} y={2} v={v} />
-      ))}
-      <line x1={51} y1={22} x2={39} y2={34} stroke={LINE} strokeWidth="1" markerEnd="url(#ah)" />
-      <line x1={99} y1={22} x2={111} y2={34} stroke={LINE} strokeWidth="1" markerEnd="url(#ah)" />
-      {[1, 3].map((v, i) => (
-        <Cell key={i} x={15 + i * 24} y={36} v={v} />
-      ))}
-      {[2, 4].map((v, i) => (
-        <Cell key={i} x={87 + i * 24} y={36} v={v} />
-      ))}
-      <line x1={39} y1={56} x2={57} y2={66} stroke={LINE} strokeWidth="1" markerEnd="url(#ah)" />
-      <line x1={111} y1={56} x2={93} y2={66} stroke={LINE} strokeWidth="1" markerEnd="url(#ah)" />
-      {[1, 2, 3, 4].map((v, i) => (
-        <Cell key={i} x={27 + i * 24} y={70} v={v} />
-      ))}
-    </svg>
-  );
-}
-
-function BinarySearchThumb() {
-  const vals = [1, 3, 5, 7, 9, 11, 13];
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      {vals.map((v, i) => (
-        <Cell key={i} x={5 + i * 20.5} y={14} v={v} w={19} h={22} active={v === 7} />
-      ))}
-      <line x1={78} y1={38} x2={78} y2={58} stroke={TEAL} strokeWidth="1.25" />
-      <Cell x={66} y={58} v={7} w={24} h={22} />
-    </svg>
-  );
-}
-
-function DpTableThumb() {
-  const grid = [
-    ["i\\j", "0", "1", "2", "3"],
-    ["0", "1", "0", "0", "0"],
-    ["1", "1", "1", "1", "0"],
-    ["2", "1", "1", "2", "2"],
-    ["3", "1", "1", "2", "3"],
-  ];
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      {grid.map((row, r) =>
-        row.map((v, c) => {
-          const active = r === 4 && c === 4;
-          const head = r === 0 || c === 0;
-          return (
-            <g key={`${r}-${c}`}>
-              <rect
-                x={13 + c * 25}
-                y={4 + r * 17}
-                width="25"
-                height="17"
-                fill={active ? TEAL : head ? "var(--paper)" : "var(--card)"}
-                stroke={LINE}
-                strokeWidth="0.9"
-              />
-              <text
-                x={13 + c * 25 + 12.5}
-                y={4 + r * 17 + 11.6}
-                textAnchor="middle"
-                fontFamily="JetBrains Mono, monospace"
-                fontSize="8.5"
-                fill={active ? "var(--card)" : INK}
-              >
-                {v}
-              </text>
-            </g>
-          );
-        }),
-      )}
-    </svg>
-  );
-}
-
-function UnionFindThumb() {
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <Defs />
-      <Arrow x1={22} y1={20} x2={45} y2={20} />
-      <Arrow x1={95} y1={20} x2={118} y2={20} />
-      <line x1={129} y1={31} x2={129} y2={48} stroke={TEAL} strokeWidth="1.25" markerEnd="url(#ah)" />
-      <Arrow x1={22} y1={68} x2={45} y2={68} />
-      <Arrow x1={95} y1={68} x2={118} y2={68} />
-      <path d="M20 78 C55 92 95 92 122 80" fill="none" stroke={LINE} strokeWidth="1.1" strokeDasharray="3 3" />
-      <Node cx={12} cy={20} n={1} filled={false} r={10} />
-      <Node cx={56} cy={20} n={2} filled={false} r={10} />
-      <Node cx={85} cy={20} n={3} filled={false} r={10} />
-      <Node cx={129} cy={20} n={4} filled={false} r={10} />
-      <Node cx={12} cy={68} n={1} filled={false} r={10} />
-      <Node cx={56} cy={68} n={2} filled={false} r={10} />
-      <Node cx={85} cy={68} n={3} filled={false} r={10} />
-      <Node cx={129} cy={68} n={4} filled={false} r={10} />
-    </svg>
-  );
-}
-
-function HeapThumb() {
-  return (
-    <svg viewBox="0 0 150 92" className={THUMB} aria-hidden>
-      <Defs />
-      <line x1={75} y1={22} x2={45} y2={44} stroke={INK} strokeWidth="1.05" markerEnd="url(#ah)" />
-      <line x1={75} y1={22} x2={105} y2={44} stroke={INK} strokeWidth="1.05" markerEnd="url(#ah)" />
-      <line x1={45} y1={62} x2={26} y2={76} stroke={INK} strokeWidth="1.05" markerEnd="url(#ah)" />
-      <line x1={45} y1={62} x2={64} y2={76} stroke={INK} strokeWidth="1.05" markerEnd="url(#ah)" />
-      <line x1={105} y1={62} x2={90} y2={76} stroke={INK} strokeWidth="1.05" markerEnd="url(#ah)" />
-      <line x1={105} y1={62} x2={122} y2={76} stroke={INK} strokeWidth="1.05" markerEnd="url(#ah)" />
-      <Node cx={75} cy={14} n={1} filled={false} r={10} />
-      <Node cx={45} cy={50} n={3} filled={false} r={10} />
-      <Node cx={105} cy={50} n={2} filled={false} r={10} />
-      <Node cx={22} cy={80} n={7} filled={false} r={10} />
-      <Node cx={64} cy={80} n={8} filled={false} r={10} />
-      <Node cx={88} cy={80} n={5} filled={false} r={10} />
-      <Node cx={126} cy={80} n={4} filled={false} r={10} />
-    </svg>
-  );
-}
-
-/* ---------------- data ---------------- */
-
-type Card = {
-  name: string;
-  desc: string;
-  level: "Easy" | "Medium" | "Hard";
-  progress: number;
-  thumb: () => React.ReactElement;
-  tag?: "In progress" | "Mastered" | "Pro";
-};
-
-const CARDS: Card[] = [
-  { name: "BFS", desc: "Breadth-first search traversal of a graph.", level: "Easy", progress: 60, thumb: BfsThumb, tag: "In progress" },
-  { name: "DFS", desc: "Depth-first search traversal of a graph.", level: "Easy", progress: 40, thumb: DfsThumb, tag: "In progress" },
-  { name: "Dijkstra", desc: "Single-source shortest paths in a weighted graph.", level: "Medium", progress: 0, thumb: DijkstraThumb, tag: "Pro" },
-  { name: "Quicksort", desc: "Divide and conquer sorting algorithm.", level: "Medium", progress: 0, thumb: QuicksortThumb, tag: "Pro" },
-  { name: "Merge Sort", desc: "Efficient, stable sorting using divide and conquer.", level: "Medium", progress: 30, thumb: MergeSortThumb },
-  { name: "Binary Search", desc: "Find an element in a sorted array.", level: "Easy", progress: 100, thumb: BinarySearchThumb, tag: "Mastered" },
-  { name: "DP Table", desc: "Dynamic programming with state transitions.", level: "Medium", progress: 20, thumb: DpTableThumb },
-  { name: "Union-Find", desc: "Disjoint set union with path compression.", level: "Medium", progress: 0, thumb: UnionFindThumb, tag: "Pro" },
-  { name: "Heap", desc: "Binary heap and priority queue.", level: "Easy", progress: 15, thumb: HeapThumb },
-];
-
-const CATEGORIES = ["All", "Data Structures", "Graphs", "Sorting", "Searching", "Dynamic Programming"];
-
-const LEVEL_CLASS: Record<Card["level"], string> = {
-  Easy: "bg-primary-tint text-primary",
-  Medium: "bg-warning-tint text-warning",
-  Hard: "bg-error-tint text-error",
-};
-
-function Tag({ tag }: { tag: Card["tag"] }) {
-  if (!tag) return null;
-  if (tag === "Pro") {
-    return (
-      <span className="inline-flex shrink-0 items-center gap-1.5">
-        <span className="rounded-md border border-hairline bg-card px-2 py-0.5 font-mono text-[11px] text-muted-foreground">
-          Pro
-        </span>
-        <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.7} />
-      </span>
-    );
+function fuzzyName(name: string, query: string): boolean {
+  const target = name.toLowerCase();
+  let i = 0;
+  for (const ch of query.toLowerCase()) {
+    const found = target.indexOf(ch, i);
+    if (found === -1) return false;
+    i = found + 1;
   }
-  if (tag === "Mastered") {
-    return (
-      <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md bg-primary-tint px-2 py-1 font-mono text-[11px] text-primary">
-        Mastered
-        <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-primary">
-          <Check className="h-2.5 w-2.5 text-primary-foreground" strokeWidth={3} />
-        </span>
-      </span>
-    );
-  }
-  return (
-    <span className="shrink-0 rounded-md bg-primary-tint px-2 py-1 font-mono text-[11px] text-primary">
-      In progress
-    </span>
-  );
+  return true;
 }
 
-function AlgoCard({ card }: { card: Card }) {
-  const Thumb = card.thumb;
-  const isTopTag = card.tag === "In progress" || card.tag === "Mastered";
+function matchesQuery(algo: Algorithm, query: string): boolean {
+  const q = query.trim().toLowerCase();
+  if (!q) return true;
+  if (fuzzyName(algo.name, q)) return true;
+  if (algo.tags.some((t) => t.toLowerCase().includes(q))) return true;
+  if (CATEGORY_META[algo.category].label.toLowerCase().includes(q)) return true;
+  if (algo.category.toLowerCase().includes(q)) return true;
+  return false;
+}
+
+function statusBucket(masteryPct: number): Exclude<StatusFilter, 'all'> {
+  if (masteryPct >= 100) return 'mastered';
+  if (masteryPct > 0) return 'in-progress';
+  return 'not-started';
+}
+
+/* ---------------- card ---------------- */
+
+function AlgoCard({ algo, view }: { algo: Algorithm; view: ViewMode }): React.ReactElement {
+  const mastery = useProgressStore((s) => s.algorithms[algo.slug]?.masteryPct ?? 0);
+  const bookmarked = useProgressStore((s) => s.bookmarks.includes(algo.slug));
+  const toggleBookmark = useProgressStore((s) => s.toggleBookmark);
+  const runnable = hasModule(algo.slug);
+
   return (
     <article className="relative flex flex-col rounded-2xl border border-hairline bg-card">
-      {isTopTag && (
-        <div className="absolute right-3 top-3">
-          <Tag tag={card.tag} />
-        </div>
-      )}
-      <div className="flex flex-1 items-center gap-2 px-3.5 pt-3 pb-2.5">
-        <Thumb />
-        <div className="min-w-0 flex-1">
-          <div className={`flex items-center gap-2 ${isTopTag ? "pr-[104px]" : ""}`}>
-            <h3 className="font-mono text-[15px] font-medium leading-tight text-foreground">
-              {card.name}
-            </h3>
-            {isTopTag ? null : <Tag tag={card.tag} />}
-          </div>
-          <p className="mt-1.5 text-[12.5px] leading-[1.4] text-muted-foreground">{card.desc}</p>
-        </div>
-      </div>
-
-
-      <div className="flex items-center gap-3 border-t border-hairline px-4 py-2.5">
-        <span
-          className={`rounded-md px-2 py-1 font-mono text-[11px] ${LEVEL_CLASS[card.level]}`}
+      <div className="absolute right-3 top-3 z-10">
+        <button
+          type="button"
+          aria-label={bookmarked ? `Remove bookmark for ${algo.name}` : `Bookmark ${algo.name}`}
+          aria-pressed={bookmarked}
+          onClick={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            toggleBookmark(algo.slug);
+          }}
+          className="flex h-7 w-7 items-center justify-center rounded-lg border border-hairline bg-card text-muted-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          {card.level}
-        </span>
-        <span className="w-[34px] shrink-0 font-mono text-[11.5px] text-primary">
-          {card.progress}%
-        </span>
-        <div className="h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-secondary">
-          <div
-            className="h-full rounded-full bg-primary"
-            style={{ width: `${card.progress}%` }}
+          <Bookmark
+            size={16}
+            strokeWidth={1.5}
+            className={bookmarked ? 'fill-primary text-primary' : ''}
           />
-        </div>
-        <Link
-          to="/algorithms/bfs"
-          className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[12.5px] text-primary transition-opacity hover:opacity-80"
-        >
-          Open <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.9} />
-        </Link>
+        </button>
       </div>
+
+      <Link
+        to="/algorithms/$slug"
+        params={{ slug: algo.slug }}
+        className="flex flex-1 flex-col rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+      >
+        <div
+          className={
+            view === 'list'
+              ? 'flex flex-1 items-center gap-4 px-3.5 pt-3 pb-2.5'
+              : 'flex flex-1 items-center gap-2 px-3.5 pt-3 pb-2.5'
+          }
+        >
+          <div className="h-[80px] w-[128px] shrink-0">
+            <AlgorithmThumbnail slug={algo.slug} animateOnHover className="h-full min-h-0" />
+          </div>
+          <div className="min-w-0 flex-1">
+            <div className="flex items-center gap-2 pr-9">
+              <h3 className="truncate font-mono text-[15px] font-medium leading-tight text-foreground">
+                {algo.name}
+              </h3>
+              <Chip tone="neutral" className="shrink-0">
+                {CATEGORY_META[algo.category].label}
+              </Chip>
+            </div>
+            <p className="mt-1.5 text-[12.5px] leading-[1.4] text-muted-foreground">
+              {algo.oneLiner}
+            </p>
+            {!runnable && (
+              <p className="mt-1 font-mono text-[11px] text-muted-foreground">visual coming soon</p>
+            )}
+          </div>
+          <RingProgress percent={mastery} size={44} strokeWidth={5} className="shrink-0" />
+        </div>
+
+        <div className="flex items-center gap-3 border-t border-hairline px-4 py-2.5">
+          <DifficultyBadge difficulty={algo.difficulty} className="shrink-0" />
+          <ComplexityTag notation={algo.timeAvg} className="shrink-0" />
+          <span className="shrink-0 font-mono text-[11.5px] text-muted-foreground">
+            {algo.estMinutes} min
+          </span>
+          <span className="ml-auto inline-flex shrink-0 items-center gap-1.5 font-mono text-[12.5px] text-primary">
+            Open <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.9} />
+          </span>
+        </div>
+      </Link>
     </article>
   );
 }
 
-function ExplorePage() {
+/* ---------------- page ---------------- */
+
+function ExplorePage(): React.ReactElement {
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const progressEntries = useProgressStore((s) => s.algorithms);
+  const progress = useProgressStore((s) => s);
+  const categoryMastery = useCategoryMastery();
+
+  const [queryInput, setQueryInput] = React.useState(search.q);
+  const [debouncedQuery, setDebouncedQuery] = React.useState(search.q);
+
+  /* keep the input in sync when the URL changes externally (back/forward, reload) */
+  React.useEffect(() => {
+    setQueryInput(search.q);
+    setDebouncedQuery(search.q);
+  }, [search.q]);
+
+  /* 200ms debounce for filtering */
+  React.useEffect(() => {
+    const t = window.setTimeout(() => setDebouncedQuery(queryInput), 200);
+    return () => window.clearTimeout(t);
+  }, [queryInput]);
+
+  /* ~300ms debounce for URL sync */
+  React.useEffect(() => {
+    if (debouncedQuery === search.q) return;
+    const t = window.setTimeout(() => {
+      void navigate({ search: (prev) => ({ ...prev, q: debouncedQuery }), replace: true });
+    }, 300);
+    return () => window.clearTimeout(t);
+  }, [debouncedQuery, search.q, navigate]);
+
+  const patch = React.useCallback(
+    (next: Partial<ExploreSearch>) => {
+      void navigate({ search: (prev) => ({ ...prev, ...next }), replace: true });
+    },
+    [navigate],
+  );
+
+  const toggleCategory = React.useCallback(
+    (category: Category) => {
+      const active = search.category.includes(category);
+      patch({
+        category: active
+          ? search.category.filter((c) => c !== category)
+          : [...search.category, category],
+      });
+    },
+    [patch, search.category],
+  );
+
+  const clearAll = React.useCallback(() => {
+    setQueryInput('');
+    setDebouncedQuery('');
+    void navigate({ search: { ...DEFAULTS, view: search.view }, replace: true });
+  }, [navigate, search.view]);
+
+  const categoryCounts = React.useMemo(() => {
+    const counts = new Map<Category, number>();
+    for (const a of algorithms) {
+      if (!matchesQuery(a, debouncedQuery)) continue;
+      if (search.difficulty !== 'all' && a.difficulty !== search.difficulty) continue;
+      const bucket = statusBucket(progressEntries[a.slug]?.masteryPct ?? 0);
+      if (search.status !== 'all' && bucket !== search.status) continue;
+      counts.set(a.category, (counts.get(a.category) ?? 0) + 1);
+    }
+    return counts;
+  }, [debouncedQuery, search.difficulty, search.status, progressEntries]);
+
+  const results = React.useMemo(() => {
+    const filtered = algorithms.filter((a) => {
+      if (!matchesQuery(a, debouncedQuery)) return false;
+      if (search.category.length > 0 && !search.category.includes(a.category)) return false;
+      if (search.difficulty !== 'all' && a.difficulty !== search.difficulty) return false;
+      if (search.status !== 'all') {
+        if (statusBucket(progressEntries[a.slug]?.masteryPct ?? 0) !== search.status) return false;
+      }
+      return true;
+    });
+
+    if (search.sort === 'az') {
+      return [...filtered].sort((a, b) => a.name.localeCompare(b.name));
+    }
+    if (search.sort === 'difficulty') {
+      return [...filtered].sort(
+        (a, b) =>
+          DIFFICULTY_RANK[a.difficulty] - DIFFICULTY_RANK[b.difficulty] ||
+          a.name.localeCompare(b.name),
+      );
+    }
+    if (search.sort === 'shortest') {
+      return [...filtered].sort(
+        (a, b) => a.estMinutes - b.estMinutes || a.name.localeCompare(b.name),
+      );
+    }
+    const order = sortRecommended(
+      filtered.map((a) => a.slug),
+      progress,
+    );
+    const bySlug = new Map(filtered.map((a) => [a.slug, a]));
+    return order.map((slug) => bySlug.get(slug)!).filter(Boolean);
+  }, [
+    debouncedQuery,
+    search.category,
+    search.difficulty,
+    search.status,
+    search.sort,
+    progressEntries,
+    progress,
+  ]);
+
+  const filtersActive =
+    search.q !== '' ||
+    search.category.length > 0 ||
+    search.difficulty !== 'all' ||
+    search.status !== 'all' ||
+    search.sort !== 'recommended';
+
   return (
     <div className="flex h-screen overflow-hidden bg-paper text-foreground">
       <AppSidebar active="Explore" />
@@ -465,106 +346,248 @@ function ExplorePage() {
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppTopBar title="Explore" />
 
-        <main className="flex-1 overflow-hidden px-8 pt-4 pb-2">
+        <main className="flex-1 overflow-y-auto px-8 pt-4 pb-6">
           <h1 className="text-[30px] font-semibold leading-none tracking-[-0.025em] text-foreground">
             Explore algorithms
             <TealPeriod />
           </h1>
           <p className="mt-2 font-mono text-[13.5px] text-muted-foreground">
-            60+ interactive visualizers across data structures, graphs, and DP.
+            {algorithms.length} interactive visualizers across data structures, graphs, and DP.
           </p>
 
           {/* Filter bar */}
-          <div className="mt-3.5 flex items-end gap-6 rounded-2xl border border-hairline bg-card px-5 py-3">
-            <div className="min-w-0">
+          <div className="mt-3.5 rounded-2xl border border-hairline bg-card px-5 py-3">
+            <div className="flex items-end gap-6">
+              <div className="min-w-0 flex-1">
+                <label
+                  htmlFor="explore-search"
+                  className="mb-2 block font-mono text-[12px] text-muted-foreground"
+                >
+                  Search
+                </label>
+                <input
+                  id="explore-search"
+                  type="search"
+                  value={queryInput}
+                  onChange={(e) => setQueryInput(e.target.value)}
+                  placeholder="Search name, tag or category…"
+                  className="h-9 w-full max-w-[340px] rounded-xl border border-hairline bg-card px-3 font-mono text-[12.5px] text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                />
+              </div>
+
+              <div className="shrink-0">
+                <div className="mb-2 font-mono text-[12px] text-muted-foreground">Difficulty</div>
+                <div
+                  role="group"
+                  aria-label="Difficulty"
+                  className="flex items-center overflow-hidden rounded-xl border border-hairline"
+                >
+                  {(['all', ...DIFFICULTIES] as string[]).map((d) => (
+                    <button
+                      key={d}
+                      type="button"
+                      aria-pressed={search.difficulty === d}
+                      onClick={() => patch({ difficulty: d })}
+                      className={[
+                        'h-9 px-3 font-mono text-[12.5px] capitalize transition-colors',
+                        search.difficulty === d
+                          ? 'bg-primary text-primary-foreground'
+                          : 'bg-card text-foreground hover:bg-secondary',
+                      ].join(' ')}
+                    >
+                      {d === 'all' ? 'All' : d}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="shrink-0">
+                <label
+                  htmlFor="explore-status"
+                  className="mb-2 block font-mono text-[12px] text-muted-foreground"
+                >
+                  Status
+                </label>
+                <select
+                  id="explore-status"
+                  value={search.status}
+                  onChange={(e) => patch({ status: e.target.value as StatusFilter })}
+                  className="h-9 w-[140px] rounded-xl border border-hairline bg-card px-3 font-mono text-[13px] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {STATUSES.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="shrink-0">
+                <label
+                  htmlFor="explore-sort"
+                  className="mb-2 block font-mono text-[12px] text-muted-foreground"
+                >
+                  Sort:
+                </label>
+                <select
+                  id="explore-sort"
+                  value={search.sort}
+                  onChange={(e) => patch({ sort: e.target.value as SortKey })}
+                  className="h-9 w-[164px] rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  {SORTS.map((s) => (
+                    <option key={s.value} value={s.value}>
+                      {s.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="shrink-0">
+                <div className="mb-2 font-mono text-[12px] text-muted-foreground">View</div>
+                <div
+                  role="group"
+                  aria-label="View mode"
+                  className="flex items-center overflow-hidden rounded-xl border border-hairline"
+                >
+                  <button
+                    type="button"
+                    aria-label="Grid view"
+                    aria-pressed={search.view === 'grid'}
+                    onClick={() => patch({ view: 'grid' })}
+                    className={[
+                      'flex h-9 w-9 items-center justify-center transition-colors',
+                      search.view === 'grid'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card text-foreground hover:bg-secondary',
+                    ].join(' ')}
+                  >
+                    <LayoutGrid size={16} strokeWidth={1.5} />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="List view"
+                    aria-pressed={search.view === 'list'}
+                    onClick={() => patch({ view: 'list' })}
+                    className={[
+                      'flex h-9 w-9 items-center justify-center transition-colors',
+                      search.view === 'list'
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-card text-foreground hover:bg-secondary',
+                    ].join(' ')}
+                  >
+                    <List size={16} strokeWidth={1.5} />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-3">
               <div className="mb-2 font-mono text-[12px] text-muted-foreground">Category</div>
-              <div className="flex items-center gap-2">
-                {CATEGORIES.map((c) => {
-                  const active = c === "Graphs";
+              <div className="flex flex-wrap items-center gap-2">
+                {CATEGORY_KEYS.map((c) => {
+                  const active = search.category.includes(c);
                   return (
                     <button
                       key={c}
                       type="button"
+                      aria-pressed={active}
+                      onClick={() => toggleCategory(c)}
                       className={[
-                        "h-9 whitespace-nowrap rounded-xl px-3 font-mono text-[12.5px] transition-colors",
+                        'h-9 whitespace-nowrap rounded-xl px-3 font-mono text-[12.5px] transition-colors',
                         active
-                          ? "bg-primary text-primary-foreground"
-                          : "border border-hairline bg-card text-foreground hover:bg-secondary",
-                      ].join(" ")}
+                          ? 'bg-primary text-primary-foreground'
+                          : 'border border-hairline bg-card text-foreground hover:bg-secondary',
+                      ].join(' ')}
                     >
-                      {c}
+                      {CATEGORY_META[c].label}
+                      <span className="ml-1.5 opacity-70">{categoryCounts.get(c) ?? 0}</span>
                     </button>
                   );
                 })}
               </div>
             </div>
-
-            <div className="ml-auto flex shrink-0 items-end gap-3">
-              <div>
-                <div className="mb-2 font-mono text-[12px] text-muted-foreground">Difficulty</div>
-                <button
-                  type="button"
-                  className="flex h-9 w-[130px] items-center justify-between whitespace-nowrap rounded-xl border border-hairline bg-card px-3 font-mono text-[13px] text-foreground hover:bg-secondary"
-                >
-                  All levels
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
-                </button>
-              </div>
-              <div>
-                <div className="mb-2 font-mono text-[12px] text-muted-foreground">Sort:</div>
-                <button
-                  type="button"
-                  className="flex h-9 w-[164px] items-center justify-between rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13px] text-foreground hover:bg-secondary"
-                >
-                  Recommended
-                  <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} />
-                </button>
-              </div>
-            </div>
           </div>
 
-          {/* Grid */}
-          <div className="mt-3.5 grid grid-cols-3 gap-3.5">
-            {CARDS.map((c) => (
-              <AlgoCard key={c.name} card={c} />
-            ))}
-          </div>
-
-          {/* Pagination */}
-          <div className="mt-3.5 flex items-center justify-center gap-2">
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-card text-muted-foreground hover:bg-secondary"
-            >
-              <ChevronLeft className="h-4 w-4" strokeWidth={1.8} />
-            </button>
-            {["1", "2", "3"].map((p) => (
+          {/* Results header */}
+          <div className="mt-3.5 flex items-center gap-3">
+            <span className="font-mono text-[12.5px] text-muted-foreground">
+              {results.length} of {algorithms.length} algorithms
+            </span>
+            {filtersActive && (
               <button
-                key={p}
                 type="button"
-                className={[
-                  "h-9 w-9 rounded-xl font-mono text-[13px] transition-colors",
-                  p === "1"
-                    ? "bg-primary text-primary-foreground"
-                    : "border border-hairline bg-card text-foreground hover:bg-secondary",
-                ].join(" ")}
+                onClick={clearAll}
+                className="font-mono text-[12.5px] text-primary underline-offset-2 hover:underline"
               >
-                {p}
+                clear all filters
               </button>
-            ))}
-            <span className="px-1 font-mono text-[13px] text-muted-foreground">…</span>
-            <button
-              type="button"
-              className="h-9 w-9 rounded-xl border border-hairline bg-card font-mono text-[13px] text-foreground hover:bg-secondary"
-            >
-              7
-            </button>
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-xl border border-hairline bg-card text-muted-foreground hover:bg-secondary"
-            >
-              <ChevronRight className="h-4 w-4" strokeWidth={1.8} />
-            </button>
+            )}
+          </div>
+
+          <div className="mt-3.5 flex gap-6">
+            {/* Left rail on xl+ */}
+            <aside className="hidden w-[220px] shrink-0 xl:block">
+              <div className="rounded-2xl border border-hairline bg-card px-4 py-3">
+                <div className="mb-2 font-mono text-[12px] text-muted-foreground">
+                  Category mastery
+                </div>
+                <ul className="space-y-2.5">
+                  {CATEGORY_KEYS.map((c) => {
+                    const pct = categoryMastery[c] ?? 0;
+                    const active = search.category.includes(c);
+                    return (
+                      <li key={c}>
+                        <button
+                          type="button"
+                          aria-pressed={active}
+                          onClick={() => toggleCategory(c)}
+                          className="w-full text-left"
+                        >
+                          <span className="flex items-center justify-between font-mono text-[12px]">
+                            <span className={active ? 'text-primary' : 'text-foreground'}>
+                              {CATEGORY_META[c].label}
+                            </span>
+                            <span className="text-muted-foreground">{pct}%</span>
+                          </span>
+                          <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-secondary">
+                            <span
+                              className="block h-full rounded-full bg-primary"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </aside>
+
+            <div className="min-w-0 flex-1">
+              {results.length === 0 ? (
+                <div className="rounded-2xl border border-hairline bg-card">
+                  <EmptyState
+                    icon={SearchX}
+                    title="No algorithms match these filters"
+                    description="Try a different search term, or clear the filters to see everything."
+                    action={{ label: 'Clear all filters', onClick: clearAll }}
+                  />
+                </div>
+              ) : (
+                <div
+                  className={
+                    search.view === 'list'
+                      ? 'grid grid-cols-1 gap-3.5'
+                      : 'grid grid-cols-1 gap-3.5 md:grid-cols-2 2xl:grid-cols-3'
+                  }
+                >
+                  {results.map((algo) => (
+                    <AlgoCard key={algo.slug} algo={algo} view={search.view} />
+                  ))}
+                </div>
+              )}
+            </div>
           </div>
         </main>
       </div>
