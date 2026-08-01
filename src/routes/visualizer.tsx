@@ -167,6 +167,15 @@ function useInstanceCounters(store: PlayerStoreApi): Record<string, number> {
   return useStore(store, (s) => (s.run ? s.run.steps[s.index]?.counters ?? EMPTY_COUNTERS : EMPTY_COUNTERS));
 }
 
+/** Records time, steps watched and completion XP for the primary instance. */
+function SessionHost({ store, slug }: { store: PlayerStoreApi; slug: string }): null {
+  const index = useStore(store, (s) => s.index);
+  const totalSteps = useStore(store, (s) => s.run?.steps.length ?? 0);
+  useSession({ slug, index, totalSteps, enabled: totalSteps > 0 });
+  return null;
+}
+
+
 /* ---------------- compare summary ---------------- */
 
 function CompareSummary({
