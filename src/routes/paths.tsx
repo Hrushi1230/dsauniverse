@@ -11,7 +11,6 @@ import {
   Star,
   Play,
   ArrowRight,
-  Waypoints,
 } from "lucide-react";
 import { SiteNav, SiteFooter } from "@/components/site-chrome";
 import { algorithms, getAlgorithm } from "@/data/algorithms";
@@ -99,14 +98,17 @@ type PathCard = {
   bullets: string[];
   steps: { done: boolean; current?: boolean }[];
   active: boolean;
+  popular: boolean;
   nextSlug: string | null;
   icon: React.ReactNode;
 };
 
-const PATH_META: Record<string, { level: string; icon: React.ReactNode }> = {
-  "interview-sprint": { level: "INTERMEDIATE", icon: <Target size={22} /> },
-  "cs-fundamentals": {
+
+const PATH_META: Record<string, { level: string; popular?: boolean; icon: React.ReactNode }> = {
+  "interview-prep": { level: "INTERMEDIATE", icon: <Target size={22} /> },
+  "data-structures": {
     level: "BEGINNER",
+    popular: true,
     icon: (
       <svg width="26" height="26" viewBox="0 0 32 32" fill="none" aria-hidden>
         <rect x="12" y="4" width="8" height="6" rx="1.2" stroke="currentColor" strokeWidth="1.6" />
@@ -117,9 +119,9 @@ const PATH_META: Record<string, { level: string; icon: React.ReactNode }> = {
       </svg>
     ),
   },
-  "graphs-deep-dive": { level: "INTERMEDIATE", icon: <Waypoints size={22} /> },
-  "dp-from-zero": { level: "ADVANCED", icon: <Trophy size={22} /> },
+  "competitive-programming": { level: "ADVANCED", icon: <Trophy size={22} /> },
 };
+
 
 function buildPathCards(progress: ProgressData, activeSlug: string | null): PathCard[] {
   const pctOf = (slug: string) => progress.algorithms[slug]?.masteryPct ?? 0;
@@ -153,6 +155,8 @@ function buildPathCards(progress: ProgressData, activeSlug: string | null): Path
       bullets: path.outcomes.slice(0, 3),
       steps: moduleDone.map((done, i) => ({ done, current: i === currentIndex })),
       active: activeSlug === path.slug,
+      popular: PATH_META[path.slug]?.popular ?? false,
+
       nextSlug,
       icon: PATH_META[path.slug]?.icon ?? <Target size={22} />,
     };
@@ -161,17 +165,30 @@ function buildPathCards(progress: ProgressData, activeSlug: string | null): Path
 
 function PathTile({ card, onStart }: { card: PathCard; onStart: (card: PathCard) => void }) {
   const started = card.progress > 0;
+  const featured = card.popular;
   return (
     <div
-      className={`relative rounded-2xl border bg-card p-6 ${
-        card.active ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]" : "border-hairline"
+      className={`relative rounded-2xl border bg-card p-6 ${featured ? "-mt-2 pb-8" : ""} ${
+        card.active || featured
+          ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]"
+          : "border-hairline"
       }`}
     >
+      {featured && (
+        <div className="absolute -top-[26px] right-5 rounded-t-lg border border-b-0 border-primary/40 bg-primary px-3 py-1 font-sans text-[12.5px] font-medium text-primary-foreground">
+          Most popular
+        </div>
+      )}
       {card.active && (
-        <div className="absolute -top-3 right-6 rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] tracking-wider text-primary-foreground">
+        <div
+          className={`absolute -top-3 rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] tracking-wider text-primary-foreground ${
+            featured ? "left-6" : "right-6"
+          }`}
+        >
           Your path
         </div>
       )}
+
       <div className="flex items-start justify-between">
         <Pill>{card.level}</Pill>
         <div className="text-primary">{card.icon}</div>
@@ -239,8 +256,8 @@ function PathTile({ card, onStart }: { card: PathCard; onStart: (card: PathCard)
 
 function PathsGrid({ cards, onStart }: { cards: PathCard[]; onStart: (card: PathCard) => void }) {
   return (
-    <section id="paths-grid" className="mx-auto max-w-[1280px] px-8">
-      <div className="grid grid-cols-2 gap-5 xl:grid-cols-4">
+    <section id="paths-grid" className="mx-auto max-w-[1280px] px-8 pt-4">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-3">
         {cards.map((c) => (
           <PathTile key={c.slug} card={c} onStart={onStart} />
         ))}
