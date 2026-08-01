@@ -32,15 +32,19 @@ const initials = displayName
 /** Streak, XP and level, hydration-safe (pre-hydration falls back to the shared baseline). */
 function useHeaderStats(): { streak: number; xp: number; level: number } {
   const hydrated = useHydrated();
-  const live = useProgressStore((s) => ({ streak: s.streak.current, xp: s.xp, level: s.level }));
-  return hydrated
-    ? live
-    : {
-        streak: baselineProgress.streak.current,
-        xp: baselineProgress.xp,
-        level: baselineProgress.level,
-      };
+  const streak = useProgressStore((s) => s.streak.current);
+  const xp = useProgressStore((s) => s.xp);
+  const level = useProgressStore((s) => s.level);
+  if (!hydrated) {
+    return {
+      streak: baselineProgress.streak.current,
+      xp: baselineProgress.xp,
+      level: baselineProgress.level,
+    };
+  }
+  return { streak, xp, level };
 }
+
 
 const formatXp = (xp: number): string => xp.toLocaleString("en-US");
 
