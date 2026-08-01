@@ -166,17 +166,30 @@ function buildPathCards(progress: ProgressData, activeSlug: string | null): Path
 
 function PathTile({ card, onStart }: { card: PathCard; onStart: (card: PathCard) => void }) {
   const started = card.progress > 0;
+  const featured = card.popular;
   return (
     <div
-      className={`relative rounded-2xl border bg-card p-6 ${
-        card.active ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]" : "border-hairline"
+      className={`relative rounded-2xl border bg-card p-6 ${featured ? "-mt-2 pb-8" : ""} ${
+        card.active || featured
+          ? "border-primary/40 shadow-[0_8px_30px_-14px_rgba(14,156,134,0.35)]"
+          : "border-hairline"
       }`}
     >
+      {featured && (
+        <div className="absolute -top-[26px] right-5 rounded-t-lg border border-b-0 border-primary/40 bg-primary px-3 py-1 font-sans text-[12.5px] font-medium text-primary-foreground">
+          Most popular
+        </div>
+      )}
       {card.active && (
-        <div className="absolute -top-3 right-6 rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] tracking-wider text-primary-foreground">
+        <div
+          className={`absolute -top-3 rounded-md bg-primary px-2.5 py-1 font-mono text-[11px] tracking-wider text-primary-foreground ${
+            featured ? "left-6" : "right-6"
+          }`}
+        >
           Your path
         </div>
       )}
+
       <div className="flex items-start justify-between">
         <Pill>{card.level}</Pill>
         <div className="text-primary">{card.icon}</div>
