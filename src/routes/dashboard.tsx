@@ -626,7 +626,8 @@ function DashboardPage() {
               </span>
             ) : (
               <Link
-                to="/practice/two-sum"
+                to="/practice/$slug"
+                params={{ slug: "two-sum" }}
                 className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
               >
                 Go to practice <ArrowRight className="h-4 w-4" />

@@ -200,7 +200,8 @@ function WorkspaceHeader({
             </Link>
           )}
           <Link
-            to="/practice/two-sum"
+            to="/practice/$slug"
+            params={{ slug: "two-sum" }}
             className="inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-hairline bg-card px-4 text-sm font-medium text-ink transition-colors hover:bg-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2"
           >
             <MonitorPlay size={16} strokeWidth={1.5} aria-hidden />
