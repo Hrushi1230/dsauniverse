@@ -229,7 +229,12 @@ function ExplorePage(): React.ReactElement {
     if (debouncedQuery === search.q) return;
     const t = window.setTimeout(() => {
       void navigate({
-        search: (prev: ExploreSearchResolved) => ({ ...prev, q: debouncedQuery, page: 1 }),
+        search: (prev: ExploreSearch) => ({
+          ...DEFAULTS,
+          ...prev,
+          q: debouncedQuery,
+          page: 1,
+        }),
         replace: true,
       });
     }, 300);
@@ -239,7 +244,7 @@ function ExplorePage(): React.ReactElement {
   const patch = React.useCallback(
     (next: Partial<ExploreSearch>) => {
       void navigate({
-        search: (prev: ExploreSearchResolved) => ({ ...prev, ...next }),
+        search: (prev: ExploreSearch) => ({ ...DEFAULTS, ...prev, ...next }),
         replace: true,
       });
     },
