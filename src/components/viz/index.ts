@@ -6,3 +6,4 @@ export * from "@/components/viz/GraphView";
 export * from "@/components/viz/GridView";
 export * from "@/components/viz/TableView";
 export * from "@/components/viz/FrameView";
+export * from "@/components/viz/StateIcon";

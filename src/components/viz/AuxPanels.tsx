@@ -5,48 +5,6 @@ import type { AuxPanel, CellState } from "@/engine/types";
 
 const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
-const FILL: Record<CellState, string> = {
-  idle: "var(--viz-idle)",
-  active: "var(--viz-active)",
-  visited: "var(--viz-visited)",
-  frontier: "var(--viz-frontier)",
-  found: "var(--viz-found)",
-  excluded: "var(--viz-excluded)",
-  compare: "var(--viz-compare)",
-  sorted: "var(--viz-sorted)",
-};
-
-const INK: Record<CellState, string> = {
-  idle: "var(--viz-idle-ink)",
-  active: "var(--viz-active-ink)",
-  visited: "var(--viz-visited-ink)",
-  frontier: "var(--viz-frontier-ink)",
-  found: "var(--viz-found-ink)",
-  excluded: "var(--viz-excluded-ink)",
-  compare: "var(--viz-compare-ink)",
-  sorted: "var(--viz-sorted-ink)",
-};
-
-function PanelShell({
-  label,
-  children,
-}: {
-  label: string;
-  children: React.ReactNode;
-}): React.ReactElement {
-  return (
-    <section className="rounded-lg border border-hairline bg-card p-3">
-      <h3 className="t-mono-label mb-2">{label}</h3>
-      {children}
-    </section>
-  );
-}
-
-function itemStyle(state: CellState | undefined): React.CSSProperties {
-  const s = state ?? "idle";
-  return { backgroundColor: FILL[s], color: INK[s] };
-}
-
 export interface AuxPanelsProps {
   aux: AuxPanel[] | undefined;
   className?: string;
@@ -59,134 +17,102 @@ export function AuxPanels({ aux, className }: AuxPanelsProps): React.ReactElemen
   if (!aux || aux.length === 0) return null;
 
   return (
-    <div className={cn("grid gap-3", className)}>
+    <div className={cn("flex flex-wrap items-center gap-4", className)}>
       {aux.map((panel, panelIndex) => {
-        if (panel.kind === "stack") {
+        // For queue or stack, we map the items into a bracketed array string like [2, 3, 4]
+        if (panel.kind === "queue" || panel.kind === "stack") {
           return (
-            <PanelShell key={`${panel.kind}-${panelIndex}`} label={panel.label}>
-              <ul className="flex flex-col-reverse gap-1" aria-label={panel.label}>
+            <div
+              key={`${panel.kind}-${panelIndex}`}
+              className="flex items-center gap-3 rounded-lg border border-hairline px-4 py-2 font-mono text-[12px]"
+            >
+              <span className="text-slate lowercase">{panel.label}:</span>
+              <ul className="flex items-center" aria-label={panel.label}>
+                <span className="text-primary mr-1">[</span>
                 <AnimatePresence initial={false}>
                   {panel.items.map((item, i) => (
                     <motion.li
                       key={item.id}
                       layout={!reduced}
-                      initial={reduced ? false : { opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduced ? { opacity: 0 } : { opacity: 0, y: 8 }}
+                      initial={reduced ? false : { opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={reduced ? { opacity: 0, scale: 0.8 } : { opacity: 0 }}
                       transition={transition}
-                      style={itemStyle(item.state)}
-                      className="flex items-center justify-between rounded-md px-2 py-1 font-mono text-xs"
+                      className="text-primary flex items-center"
                     >
-                      <span>{item.label}</span>
-                      {i === panel.items.length - 1 ? (
-                        <span className="ml-2 text-[10px] uppercase opacity-80">top</span>
-                      ) : null}
+                      {item.label}
+                      {i < panel.items.length - 1 && <span className="mr-1">,</span>}
                     </motion.li>
                   ))}
                 </AnimatePresence>
+                <span className="text-primary ml-1">]</span>
+                {panel.items.length === 0 && (
+                  <span className="text-primary/50 text-[10px]">empty</span>
+                )}
               </ul>
-              {panel.items.length === 0 ? (
-                <p className="font-mono text-xs text-slate">empty</p>
-              ) : null}
-            </PanelShell>
+            </div>
           );
         }
 
-        if (panel.kind === "queue") {
-          return (
-            <PanelShell key={`${panel.kind}-${panelIndex}`} label={panel.label}>
-              <div className="flex items-center gap-2">
-                <span className="font-mono text-[10px] uppercase text-slate">front</span>
-                <ul className="flex flex-1 items-center gap-1 overflow-x-auto" aria-label={panel.label}>
-                  <AnimatePresence initial={false}>
-                    {panel.items.map((item) => (
-                      <motion.li
-                        key={item.id}
-                        layout={!reduced}
-                        initial={reduced ? false : { opacity: 0, x: 8 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={reduced ? { opacity: 0 } : { opacity: 0, x: -8 }}
-                        transition={transition}
-                        style={itemStyle(item.state)}
-                        className="rounded-md px-2 py-1 font-mono text-xs"
-                      >
-                        {item.label}
-                      </motion.li>
-                    ))}
-                  </AnimatePresence>
-                  {panel.items.length === 0 ? (
-                    <li className="font-mono text-xs text-slate">empty</li>
-                  ) : null}
-                </ul>
-                <span className="font-mono text-[10px] uppercase text-slate">back</span>
-              </div>
-            </PanelShell>
-          );
-        }
-
+        // For keyvalue (e.g., current node: 1)
         if (panel.kind === "keyvalue") {
+          // Flatten into pills
           return (
-            <PanelShell key={`${panel.kind}-${panelIndex}`} label={panel.label}>
-              <table className="w-full border-collapse font-mono text-xs">
-                <tbody>
-                  {panel.rows.map((row) => (
-                    <tr
-                      key={row.k}
-                      style={
-                        row.highlight
-                          ? { backgroundColor: FILL.visited, color: INK.visited }
-                          : undefined
-                      }
-                      className="border-b border-hairline last:border-0"
-                    >
-                      <th scope="row" className="py-1 pr-2 text-left font-medium">
-                        {row.k}
-                      </th>
-                      <td className="py-1 text-right tabular-nums">{row.v}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </PanelShell>
+            <React.Fragment key={`${panel.kind}-${panelIndex}`}>
+              {panel.rows.map((row) => (
+                <div
+                  key={row.k}
+                  className={cn(
+                    "flex items-center gap-3 rounded-lg border border-hairline px-4 py-2 font-mono text-[12px]",
+                    row.highlight && "bg-tint border-primary",
+                  )}
+                >
+                  <span className="text-slate lowercase">{row.k}:</span>
+                  <span className="text-primary">{row.v}</span>
+                </div>
+              ))}
+            </React.Fragment>
           );
         }
 
-        return (
-          <PanelShell key={`${panel.kind}-${panelIndex}`} label={panel.label}>
-            <LogList lines={panel.lines} />
-          </PanelShell>
-        );
+        // Log panel is rarely used inline, but if it is, render a simple pill with the latest log
+        if (panel.kind === "log") {
+          const lastLine = panel.lines[panel.lines.length - 1];
+          if (!lastLine) return null;
+          return (
+            <div
+              key={`${panel.kind}-${panelIndex}`}
+              className="flex items-center gap-3 rounded-lg border border-hairline px-4 py-2 font-mono text-[12px]"
+            >
+              <span className="text-slate lowercase">{panel.label}:</span>
+              <span className="text-primary truncate max-w-[200px]">{lastLine}</span>
+            </div>
+          );
+        }
+
+        // Cost-per-item panel, compacted to one pill for this inline strip: the
+        // player renders it as a full table (see WorkspacePanels).
+        if (panel.kind === "cost") {
+          return (
+            <div
+              key={`${panel.kind}-${panelIndex}`}
+              className="flex items-center gap-3 rounded-lg border border-hairline px-4 py-2 font-mono text-[12px]"
+            >
+              <span className="text-slate lowercase">{panel.label}:</span>
+              <span className="text-primary">{panel.rows.map((row) => row.cost).join(" + ")}</span>
+              {panel.total ? (
+                <span className="text-ink">
+                  = {panel.total.value} / {panel.total.budget} {panel.total.ok ? "✓" : "✕"}
+                </span>
+              ) : null}
+            </div>
+          );
+        }
+
+        return null;
       })}
     </div>
   );
-}
-
-function LogList({ lines }: { lines: string[] }): React.ReactElement {
-  return (
-    <ol
-      className="flex max-h-32 flex-col gap-0.5 overflow-y-auto font-mono text-xs text-slate"
-      tabIndex={0}
-      aria-label="Log"
-    >
-      {lines.map((line, i) => (
-        <li
-          key={`${i}-${line}`}
-          ref={i === lines.length - 1 ? scrollIntoLast : undefined}
-          className={i === lines.length - 1 ? "text-ink" : undefined}
-        >
-          {line}
-        </li>
-      ))}
-      {lines.length === 0 ? <li>no entries yet</li> : null}
-    </ol>
-  );
-}
-
-/** Ref callback keeps the newest line in view without an effect-driven timer. */
-function scrollIntoLast(node: HTMLLIElement | null): void {
-  if (!node) return;
-  const parent = node.parentElement;
-  if (parent) parent.scrollTop = parent.scrollHeight;
 }
 
 export default AuxPanels;

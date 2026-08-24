@@ -12,6 +12,7 @@ import {
   NODE_R,
   VIEW_BOX,
 } from "@/components/viz/tokens";
+import { StateIcon } from "@/components/viz/StateIcon";
 
 export interface TreeViewProps {
   frame: TreeFrame;
@@ -113,6 +114,21 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
             >
               {n.label}
             </text>
+            {n.state !== "idle" ? (
+              <g transform={`translate(${n.x - NODE_R - 2}, ${n.y - NODE_R - 2})`}>
+                <circle
+                  cx={1.8}
+                  cy={1.8}
+                  r={2.2}
+                  fill="var(--color-card)"
+                  stroke="var(--viz-edge)"
+                  strokeWidth={0.3}
+                />
+                <g transform="translate(0.3, 0.3)">
+                  <StateIcon state={n.state} size={3} color={INK[n.state]} />
+                </g>
+              </g>
+            ) : null}
             {n.badge ? (
               <g>
                 <rect

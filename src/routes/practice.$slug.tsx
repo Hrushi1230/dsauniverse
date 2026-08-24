@@ -17,30 +17,25 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
-import { problems } from "@/data/problems";
-import type { Problem } from "@/data/types";
-import { getAlgorithm } from "@/data/algorithms";
+import { fetchProblem, getProblem } from "@/content/problems";
+import type { Problem } from "@/content/types";
+import { getAlgorithm } from "@/content/algorithms";
 import { useHydrated } from "@/hooks/useHydrated";
 import { useTestRunner } from "@/hooks/useTestRunner";
 import { formatArgs, solveXp, type RunnerLang, type TestResult } from "@/lib/runner";
 import { dayKey, useProgressStore } from "@/stores/progressStore";
 import { useResultStore } from "@/stores/resultStore";
 
-const findProblem = (slug: string): Problem | undefined => problems.find((p) => p.slug === slug);
-
 export const Route = createFileRoute("/practice/$slug")({
-  loader: ({ params }) => {
-    const problem = findProblem(params.slug);
+  loader: async ({ params }) => {
+    const problem = await fetchProblem(params.slug);
     if (!problem) throw notFound();
     return { problem };
   },
   head: ({ loaderData }) => {
     if (!loaderData) {
       return {
-        meta: [
-          { title: "Challenge unavailable — Algora" },
-          { name: "robots", content: "noindex" },
-        ],
+        meta: [{ title: "Challenge unavailable — Algora" }, { name: "robots", content: "noindex" }],
       };
     }
     const { problem } = loaderData;
@@ -225,7 +220,9 @@ function TestCases({
           onClick={onToggleHidden}
           className="inline-flex items-center gap-2 font-mono text-[12.5px] text-muted-foreground hover:text-primary"
         >
-          {showHidden ? "Show sample cases" : `View all test cases${hiddenCount ? ` (+${hiddenCount})` : ""}`}
+          {showHidden
+            ? "Show sample cases"
+            : `View all test cases${hiddenCount ? ` (+${hiddenCount})` : ""}`}
           <Maximize2 className="h-3.5 w-3.5" strokeWidth={1.8} />
         </button>
       </div>
@@ -347,7 +344,7 @@ function PracticeChallenge() {
   const toggleBookmark = useProgressStore((s) => s.toggleBookmark);
   const setLastResult = useResultStore((s) => s.setLast);
 
-  const runner = useTestRunner(problem.tests);
+  const runner = useTestRunner(problem.tests, problem.io);
   const solved = hydrated && Boolean(stored?.solvedAt);
   const attempts = hydrated ? (stored?.attempts ?? 0) : 0;
   const xpOffer = useMemo(
@@ -370,10 +367,7 @@ function PracticeChallenge() {
   }, [hydrated, stored]);
 
   const code = drafts[lang];
-  const setCode = useCallback(
-    (next: string) => setDrafts((d) => ({ ...d, [lang]: next })),
-    [lang],
-  );
+  const setCode = useCallback((next: string) => setDrafts((d) => ({ ...d, [lang]: next })), [lang]);
 
   const pickLang = useCallback(
     (next: RunnerLang) => {
@@ -437,8 +431,7 @@ function PracticeChallenge() {
       hintsUsed: hintsShown,
       xpAwarded: gained,
       lang,
-      solvedToday:
-        (useProgressStore.getState().activity[dayKey()]?.solved ?? 0),
+      solvedToday: useProgressStore.getState().activity[dayKey()]?.solved ?? 0,
     });
     void navigate({ to: "/practice/results" });
   }, [
@@ -613,7 +606,9 @@ function PracticeChallenge() {
                           ) : (
                             <span className="inline-flex items-center gap-2 text-muted-foreground">
                               <Lock className="h-3.5 w-3.5" strokeWidth={1.8} />
-                              {i === hintsShown ? "Locked — reveal to read" : "Reveal the previous hint first"}
+                              {i === hintsShown
+                                ? "Locked — reveal to read"
+                                : "Reveal the previous hint first"}
                             </span>
                           )}
                         </p>
@@ -644,10 +639,7 @@ function PracticeChallenge() {
                     </div>
                   ) : (
                     <div className="rounded-xl border border-hairline bg-background px-4 py-6 text-center">
-                      <Lock
-                        className="mx-auto h-5 w-5 text-muted-foreground"
-                        strokeWidth={1.8}
-                      />
+                      <Lock className="mx-auto h-5 w-5 text-muted-foreground" strokeWidth={1.8} />
                       <p className="mt-2 text-[13px] text-muted-foreground">
                         Solutions unlock once you submit an accepted answer.
                       </p>

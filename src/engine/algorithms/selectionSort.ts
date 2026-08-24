@@ -1,8 +1,21 @@
 import { StepBuilder } from "@/engine/builder";
 import { parseNumberList } from "@/engine/algorithms/binarySearch";
-import type { AlgorithmModule, AlgorithmRun, ArrayFrame, CellState, ValidationResult } from "@/engine/types";
+import type {
+  AlgorithmModule,
+  AlgorithmRun,
+  ArrayFrame,
+  CellState,
+  CodeLineMap,
+  ValidationResult,
+} from "@/engine/types";
 
-const MAX_ITEMS = 40;
+const MAX_ITEMS = 25;
+
+/** Pseudocode -> listing line. The braced listings close two loops before the swap. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 5, 6, 7, 10, 11, 14],
+  ts: [1, 2, 3, 4, 5, 6, 7, 10, 11, 14],
+};
 
 const PSEUDOCODE: string[] = [
   "function selectionSort(a)",
@@ -104,7 +117,7 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const original = parsed["values"] as number[];
   const values = [...original];
   const n = values.length;
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   b.emit({
     frame: frameFor(values, 0, null),
@@ -170,7 +183,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   b.emit({
     frame: frameFor(values, n, null, { allSorted: true }),
     codeLine: 10,
-    narration: "Only one value is left over and it is already in the right place, so the list is sorted.",
+    narration:
+      "Only one value is left over and it is already in the right place, so the list is sorted.",
     phase: "done",
     isMilestone: true,
   });

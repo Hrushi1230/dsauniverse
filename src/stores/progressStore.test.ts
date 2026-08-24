@@ -1,9 +1,15 @@
-import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest';
-import { algorithms } from '@/data/algorithms';
-import { lessons } from '@/data/lessons';
-import { problems } from '@/data/problems';
-import { dayKey, useProgressStore } from '@/stores/progressStore';
-import { xpForLevel } from '@/lib/xp';
+import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
+import { getAlgorithms } from "@/content/algorithms";
+import { getLessons } from "@/content/lessons";
+import { getProblems } from "@/content/problems";
+import {
+  dayKey,
+  calendarDaysBetween,
+  useProgressStore,
+  migrateProgressState,
+} from "@/stores/progressStore";
+import type { ProgressData } from "@/stores/progressStore";
+import { xpForLevel } from "@/lib/xp";
 
 const store = useProgressStore;
 
@@ -17,8 +23,8 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-describe('streaks (local calendar days)', () => {
-  it('same calendar day is a no-op', () => {
+describe("streaks (local calendar days)", () => {
+  it("same calendar day is a no-op", () => {
     store.getState().touchStreak();
     const first = store.getState().streak.current;
     vi.setSystemTime(new Date(2026, 0, 10, 22, 0, 0));
@@ -26,7 +32,7 @@ describe('streaks (local calendar days)', () => {
     expect(store.getState().streak.current).toBe(first);
   });
 
-  it('23:50 then 00:10 next day increments', () => {
+  it("23:50 then 00:10 next day increments", () => {
     vi.setSystemTime(new Date(2026, 0, 10, 23, 50, 0));
     store.getState().touchStreak();
     expect(store.getState().streak.current).toBe(1);
@@ -35,7 +41,7 @@ describe('streaks (local calendar days)', () => {
     expect(store.getState().streak.current).toBe(2);
   });
 
-  it('skipping two days resets to 1 and keeps longest', () => {
+  it("skipping two days resets to 1 and keeps longest", () => {
     store.getState().touchStreak();
     vi.setSystemTime(new Date(2026, 0, 11, 12, 0, 0));
     store.getState().touchStreak();
@@ -48,7 +54,7 @@ describe('streaks (local calendar days)', () => {
     expect(store.getState().streak.longest).toBe(3);
   });
 
-  it('one missed day is covered by a freeze, and resets without one', () => {
+  it("one missed day is covered by a freeze, and resets without one", () => {
     store.getState().touchStreak();
     vi.setSystemTime(new Date(2026, 0, 11, 12, 0, 0));
     store.getState().touchStreak();
@@ -71,23 +77,23 @@ describe('streaks (local calendar days)', () => {
   });
 });
 
-describe('xp and mastery', () => {
-  it('awardXp reports leveledUp exactly on threshold crossings', () => {
+describe("xp and mastery", () => {
+  it("awardXp reports leveledUp exactly on threshold crossings", () => {
     const threshold = xpForLevel(1);
-    const first = store.getState().awardXp(threshold - 1, 'test');
+    const first = store.getState().awardXp(threshold - 1, "test");
     expect(first.leveledUp).toBe(false);
     expect(first.newLevel).toBe(1);
-    const second = store.getState().awardXp(1, 'test');
+    const second = store.getState().awardXp(1, "test");
     expect(second.leveledUp).toBe(true);
     expect(second.newLevel).toBe(2);
-    const third = store.getState().awardXp(1, 'test');
+    const third = store.getState().awardXp(1, "test");
     expect(third.leveledUp).toBe(false);
   });
 
-  it('masteryPct is 0 fresh and 100 fully complete', () => {
-    const lesson = lessons[0]!;
+  it("masteryPct is 0 fresh and 100 fully complete", () => {
+    const lesson = getLessons()[0]!;
     const algoSlug = lesson.algorithmSlug;
-    const related = problems.filter((p) => p.algorithmSlug === algoSlug);
+    const related = getProblems().filter((p) => p.algorithmSlug === algoSlug);
 
     expect(store.getState().algorithms[algoSlug]).toBeUndefined();
     store.getState().recordStepsWatched(algoSlug, 5);
@@ -97,47 +103,139 @@ describe('xp and mastery', () => {
         ...s.algorithms,
         [algoSlug]: {
           ...s.algorithms[algoSlug]!,
-          problemsSolved: ['a', 'b', 'c'],
+          problemsSolved: ["a", "b", "c"],
         },
       },
     }));
     store.getState().recordStepsWatched(algoSlug, 1); // re-derives masteryPct
     expect(store.getState().algorithms[algoSlug]!.masteryPct).toBe(100);
-    expect(store.getState().algorithms[algoSlug]!.status).toBe('mastered');
+    expect(store.getState().algorithms[algoSlug]!.status).toBe("mastered");
     expect(related.length).toBeGreaterThanOrEqual(0);
 
-    const fresh = algorithms.find((a) => a.slug !== algoSlug)!;
+    const fresh = getAlgorithms().find((a) => a.slug !== algoSlug)!;
     store.getState().recordStepsWatched(fresh.slug, 0);
     expect(store.getState().algorithms[fresh.slug]).toBeUndefined();
   });
 });
 
-describe('activity + unknown slugs', () => {
-  it('every action upserts today and xp accumulates', () => {
+describe("activity + unknown slugs", () => {
+  it("every action upserts today and xp accumulates", () => {
     const key = dayKey();
     expect(store.getState().activity[key]).toBeUndefined();
-    store.getState().awardXp(50, 'a');
+    store.getState().awardXp(50, "a");
     expect(store.getState().activity[key]!.xp).toBe(50);
-    store.getState().awardXp(25, 'b');
+    store.getState().awardXp(25, "b");
     expect(store.getState().activity[key]!.xp).toBe(75);
-    store.getState().toggleBookmark(algorithms[0]!.slug);
+    store.getState().toggleBookmark(getAlgorithms()[0]!.slug);
     store.getState().setActivePath(null);
-    store.getState().recordStepsWatched(algorithms[0]!.slug, 4);
+    store.getState().recordStepsWatched(getAlgorithms()[0]!.slug, 4);
     expect(store.getState().activity[key]!.steps).toBe(4);
     expect(store.getState().activity[key]!.xp).toBe(75);
   });
 
-  it('unknown slugs never create records', () => {
-    store.getState().recordStepsWatched('not-a-real-algorithm', 5);
-    store.getState().completeLesson('not-a-real-lesson', 100);
-    store.getState().recordAttempt('not-a-real-problem', 'x', 'js');
-    store.getState().markSolved('not-a-real-problem', 12);
-    store.getState().gradeCard('not-a-real-algorithm', 3);
-    store.getState().toggleBookmark('not-a-real-algorithm');
-    expect(store.getState().algorithms['not-a-real-algorithm']).toBeUndefined();
-    expect(store.getState().lessons['not-a-real-lesson']).toBeUndefined();
-    expect(store.getState().problems['not-a-real-problem']).toBeUndefined();
-    expect(store.getState().reviewCards['not-a-real-algorithm']).toBeUndefined();
+  it("unknown slugs never create records", () => {
+    store.getState().recordStepsWatched("not-a-real-algorithm", 5);
+    store.getState().completeLesson("not-a-real-lesson", 100);
+    store.getState().recordAttempt("not-a-real-problem", "x", "js");
+    store.getState().markSolved("not-a-real-problem", 12);
+    store.getState().gradeCard("not-a-real-algorithm", 3);
+    store.getState().toggleBookmark("not-a-real-algorithm");
+    expect(store.getState().algorithms["not-a-real-algorithm"]).toBeUndefined();
+    expect(store.getState().lessons["not-a-real-lesson"]).toBeUndefined();
+    expect(store.getState().problems["not-a-real-problem"]).toBeUndefined();
+    expect(store.getState().reviewCards["not-a-real-algorithm"]).toBeUndefined();
     expect(store.getState().bookmarks).toHaveLength(0);
+  });
+});
+
+describe("store migration v1 -> v2 (S5.8)", () => {
+  it("upgrades a raw v1 JSON payload to v2 while preserving XP, level, and streak", () => {
+    const rawV1Json = JSON.stringify({
+      state: {
+        xp: 2500,
+        level: 3,
+        streak: {
+          current: 14,
+          longest: 21,
+          lastActiveISO: "2026-01-09T22:00:00.000Z",
+          freezesLeft: 1,
+        },
+        algorithms: {
+          "binary-search": {
+            status: "mastered",
+            stepsWatched: 15,
+            lessonDone: true,
+            quizScore: 100,
+            problemsSolved: ["p1"],
+            lastSeenISO: "2026-01-08T10:00:00.000Z",
+            masteryPct: 100,
+          },
+        },
+      },
+      version: 1,
+    });
+
+    const parsed = JSON.parse(rawV1Json);
+    const migrated = migrateProgressState(parsed.state, parsed.version);
+
+    expect(migrated.xp).toBe(2500);
+    expect(migrated.level).toBe(3);
+    expect(migrated.streak.current).toBe(14);
+    expect(migrated.streak.longest).toBe(21);
+    expect(migrated.streak.lastActiveISO).toBe("2026-01-09T22:00:00.000Z");
+    expect(migrated.streak.freezesLeft).toBe(1);
+    expect(migrated.algorithms["binary-search"]?.status).toBe("mastered");
+
+    expect(migrated.reviewCards).toEqual({});
+    expect(migrated.quests).toEqual({});
+    expect(migrated.achievements).toEqual({});
+    expect(migrated.bookmarks).toEqual([]);
+  });
+
+  it("handles corrupt or empty v1 payloads gracefully without losing defaults", () => {
+    const corrupt = migrateProgressState(null, 1);
+    expect(corrupt.xp).toBe(0);
+    expect(corrupt.level).toBe(1);
+    expect(corrupt.streak.current).toBe(0);
+    expect(corrupt.streak.freezesLeft).toBe(2);
+  });
+});
+
+describe("multi-timezone streak evaluation (S4.8, S11.5/R-9)", () => {
+  it("Asia/Kolkata (IST) at 01:00 — late night study does not break a 23-day streak", () => {
+    const lastActiveISO = "2026-01-10T18:00:00.000Z";
+    const currentSessionDate = new Date("2026-01-10T19:30:00.000Z");
+
+    expect(dayKey(new Date(lastActiveISO), "Asia/Kolkata")).toBe("2026-01-10");
+    expect(dayKey(currentSessionDate, "Asia/Kolkata")).toBe("2026-01-11");
+
+    const diff = calendarDaysBetween(lastActiveISO, currentSessionDate, "Asia/Kolkata");
+    expect(diff).toBe(1);
+
+    const prevStreak = 23;
+    const newStreak = diff === 1 ? prevStreak + 1 : 1;
+    expect(newStreak).toBe(24);
+  });
+
+  it("Pacific/Auckland midnight edge — transitions cleanly across midnight", () => {
+    const session1 = "2026-01-10T10:55:00.000Z";
+    const session2 = new Date("2026-01-10T11:05:00.000Z");
+
+    expect(dayKey(new Date(session1), "Pacific/Auckland")).toBe("2026-01-10");
+    expect(dayKey(session2, "Pacific/Auckland")).toBe("2026-01-11");
+
+    const diff = calendarDaysBetween(session1, session2, "Pacific/Auckland");
+    expect(diff).toBe(1);
+  });
+
+  it("America/Los_Angeles (PST) evening study schedules remain stable across UTC date changes", () => {
+    const day1 = "2026-01-11T05:00:00.000Z";
+    const day2 = new Date("2026-01-12T04:00:00.000Z");
+
+    expect(dayKey(new Date(day1), "America/Los_Angeles")).toBe("2026-01-10");
+    expect(dayKey(day2, "America/Los_Angeles")).toBe("2026-01-11");
+
+    const diff = calendarDaysBetween(day1, day2, "America/Los_Angeles");
+    expect(diff).toBe(1);
   });
 });

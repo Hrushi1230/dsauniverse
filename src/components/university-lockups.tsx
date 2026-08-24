@@ -1,7 +1,7 @@
 export function MitLockup() {
   return (
     <div className="flex h-10 items-center gap-2.5" aria-label="MIT">
-      <svg viewBox="0 0 44 28" className="h-7" fill="currentColor" aria-hidden>
+      <svg viewBox="0 0 44 28" className="h-7" fill="currentColor" aria-hidden="true">
         <rect x="0" y="4" width="6" height="20" />
         <rect x="9" y="4" width="6" height="14" />
         <rect x="18" y="4" width="6" height="20" />
@@ -45,9 +45,13 @@ export function CmuLockup() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
-        aria-hidden
+        aria-hidden="true"
       >
-        <path d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z" fill="currentColor" fillOpacity="0.15" />
+        <path
+          d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z"
+          fill="currentColor"
+          fillOpacity="0.15"
+        />
         <line x1="12" y1="6" x2="12" y2="24" />
         <line x1="4" y1="14" x2="20" y2="14" />
       </svg>
@@ -69,7 +73,7 @@ export function WaterlooLockup() {
         fill="none"
         stroke="currentColor"
         strokeWidth="1.5"
-        aria-hidden
+        aria-hidden="true"
       >
         <path d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z" />
         <path d="M7 10 L9 20 L12 12 L15 20 L17 10" />

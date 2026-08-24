@@ -70,7 +70,6 @@
   --color-viz-edge-tree: var(--viz-edge-tree);
   --color-viz-edge-rejected: var(--viz-edge-rejected);
 
-
   /* shadcn surface mapping (unchanged behaviour) */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
@@ -94,6 +93,8 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-focus-ring: var(--primary);
+  --color-focus-halo: var(--tint);
 }
 
 :root {
@@ -157,7 +158,6 @@
   --viz-edge-tree: #0b7f6d;
   --viz-edge-rejected: #cfd6d4;
 
-
   /* shadcn mapping */
   --background: var(--paper);
   --foreground: var(--ink);
@@ -178,11 +178,29 @@
   --accent-foreground: #0e9c86;
   --teal: #0e9c86;
 
+  /* Brand / External Icon Colors */
+  --color-google-blue: #4285f4;
+  --color-google-green: #34a853;
+  --color-google-yellow: #fbbc05;
+  --color-google-red: #ea4335;
+
+  /* League Tier Medal Colors */
+  --tier-bronze-bg: #f3e2d3;
+  --tier-bronze-border: #b07d4e;
+  --tier-silver-bg: #eef1f2;
+  --tier-silver-border: #93a1a6;
+  --tier-gold-bg: #fbeec4;
+  --tier-gold-border: #c9a23c;
+  --tier-diamond-bg: #eaf0f4;
+  --tier-diamond-border: #7d97a8;
+
   --destructive: var(--error);
   --destructive-foreground: #ffffff;
   --border: var(--hairline);
   --input: var(--hairline);
   --ring: #0e9c86;
+  --focus-ring: var(--primary);
+  --focus-halo: var(--tint);
 }
 
 @utility t-display {
@@ -233,9 +251,30 @@
   color: var(--slate);
 }
 
+@utility focus-ring {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px var(--tint);
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
+  }
+
+  /* S7.4 — Visible pale-teal focus rings on all interactive elements */
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 4px var(--tint);
+  }
+
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 0px;
+    box-shadow: 0 0 0 4px var(--tint);
   }
 
   html {
@@ -256,13 +295,49 @@
   }
 }
 
+@layer components {
+  .chart-container .recharts-cartesian-axis-tick text {
+    fill: var(--muted-foreground);
+  }
+  .chart-container .recharts-cartesian-grid line[stroke="#ccc"],
+  .chart-container .recharts-polar-grid [stroke="#ccc"],
+  .chart-container .recharts-reference-line [stroke="#ccc"] {
+    stroke: var(--border);
+    opacity: 0.5;
+  }
+  .chart-container .recharts-curve.recharts-tooltip-cursor {
+    stroke: var(--border);
+  }
+  .chart-container .recharts-dot[stroke="#fff"],
+  .chart-container .recharts-sector[stroke="#fff"] {
+    stroke: transparent;
+  }
+  .chart-container .recharts-layer,
+  .chart-container .recharts-sector,
+  .chart-container .recharts-surface {
+    outline: none;
+  }
+  .chart-container .recharts-radial-bar-background-sector,
+  .chart-container .recharts-rectangle.recharts-tooltip-cursor {
+    fill: var(--muted);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast-token: 0ms !important;
+    --duration-base-token: 0ms !important;
+    --duration-slow-token: 0ms !important;
+  }
+
   *,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
     scroll-behavior: auto !important;
   }
 
@@ -271,3 +346,20 @@
   }
 }
 
+html[data-reduced-motion="true"] {
+  --duration-fast-token: 0ms !important;
+  --duration-base-token: 0ms !important;
+  --duration-slow-token: 0ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-reduced-motion="true"] *,
+html[data-reduced-motion="true"] *::before,
+html[data-reduced-motion="true"] *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  animation-delay: 0ms !important;
+  transition-duration: 0.01ms !important;
+  transition-delay: 0ms !important;
+  scroll-behavior: auto !important;
+}

@@ -12,6 +12,7 @@ import {
   NODE_R,
   VIEW_BOX,
 } from "@/components/viz/tokens";
+import { StateIcon } from "@/components/viz/StateIcon";
 
 export interface GraphViewProps {
   frame: GraphFrame;
@@ -36,9 +37,7 @@ function describe(frame: GraphFrame): string {
   for (const [s, list] of Object.entries(byState)) parts.push(`${s}: ${list.join(", ")}.`);
   const withDist = frame.nodes.filter((n) => n.dist !== undefined);
   if (withDist.length > 0) {
-    parts.push(
-      `Distances: ${withDist.map((n) => `${n.label} ${distLabel(n.dist)}`).join(", ")}.`,
-    );
+    parts.push(`Distances: ${withDist.map((n) => `${n.label} ${distLabel(n.dist)}`).join(", ")}.`);
   }
   return parts.join(" ");
 }
@@ -134,7 +133,7 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
                   width={w}
                   height={4.8}
                   rx={1.6}
-                  fill="var(--color-card, #ffffff)"
+                  fill="var(--color-card)"
                   stroke="var(--viz-edge)"
                   strokeWidth={0.3}
                 />
@@ -188,6 +187,21 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
               >
                 {distLabel(n.dist)}
               </text>
+            ) : null}
+            {n.state !== "idle" ? (
+              <g transform={`translate(${n.x - NODE_R - 2}, ${n.y - NODE_R - 2})`}>
+                <circle
+                  cx={1.8}
+                  cy={1.8}
+                  r={2.2}
+                  fill="var(--color-card)"
+                  stroke="var(--viz-edge)"
+                  strokeWidth={0.3}
+                />
+                <g transform="translate(0.3, 0.3)">
+                  <StateIcon state={n.state} size={3} color={INK[n.state]} />
+                </g>
+              </g>
             ) : null}
             {n.badge ? (
               <g>

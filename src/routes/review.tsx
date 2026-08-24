@@ -52,7 +52,12 @@ const GEDGES: [number, number, boolean][] = [
 function HintGraph({ frontier }: { frontier: number }) {
   const byId = (id: number) => GNODES.find((n) => n.id === id)!;
   return (
-    <svg viewBox="0 0 420 124" className="h-[124px] w-[420px]" role="img" aria-label="Frontier graph">
+    <svg
+      viewBox="0 0 420 124"
+      className="h-[124px] w-[420px]"
+      role="img"
+      aria-label="Frontier graph"
+    >
       {GEDGES.map(([a, b]) => {
         const A = byId(a);
         const B = byId(b);

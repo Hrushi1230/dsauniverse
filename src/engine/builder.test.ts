@@ -1,13 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { StepBuilder } from "@/engine/builder";
+import { StepBuilder, MAX_FRAMES } from "@/engine/builder";
 import type { ArrayFrame, AuxPanel } from "@/engine/types";
 
 const PSEUDO: string[] = ["for i in range(n)", "  compare a[i], a[j]", "  swap", "return a"];
 
-const CODE: Record<"js" | "ts" | "py", string[]> = {
+const CODE: Record<"js" | "ts" | "py" | "java" | "cpp", string[]> = {
   js: ["for (…)", "compare", "swap", "return a"],
   ts: ["for (…)", "compare", "swap", "return a"],
   py: ["for i in range(n):", "compare", "swap", "return a"],
+  java: ["// Coming soon"],
+  cpp: ["// Coming soon"],
 };
 
 function makeBuilder(): StepBuilder {
@@ -161,5 +163,27 @@ describe("StepBuilder", () => {
     expect(secondAux.items).toHaveLength(2);
     expect(secondAux.label).toBe("Changed");
     expect(firstAux.items).not.toBe(secondAux.items);
+  });
+
+  it("enforces MAX_FRAMES = 2000 and sets truncated flag when threshold is reached (S2.7)", () => {
+    const b = makeBuilder();
+    const frame = makeArrayFrame();
+
+    for (let n = 0; n < MAX_FRAMES + 50; n += 1) {
+      b.emit({ frame, codeLine: 1, narration: `step ${n}`, phase: "loop" });
+    }
+
+    expect(b.count).toBe(MAX_FRAMES);
+
+    const run = b.finish("slug", "input", "done");
+    expect(run.steps).toHaveLength(MAX_FRAMES);
+    expect(run.truncated).toBe(true);
+  });
+
+  it("sets truncated flag to false when under MAX_FRAMES", () => {
+    const b = makeBuilder();
+    b.emit({ frame: makeArrayFrame(), codeLine: 1, narration: "step 0", phase: "init" });
+    const run = b.finish("slug", "input", "done");
+    expect(run.truncated).toBe(false);
   });
 });

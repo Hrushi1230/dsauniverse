@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Search, ArrowRight, Mail } from "lucide-react";
 import { SiteNav, SiteFooter } from "@/components/site-chrome";
+import { blogNewsletterClaim } from "@/content/marketing-claims";
 
 export const Route = createFileRoute("/blog")({
   component: BlogPage,
@@ -15,8 +16,7 @@ export const Route = createFileRoute("/blog")({
       { property: "og:title", content: "The Algora Blog" },
       {
         property: "og:description",
-        content:
-          "Deep dives, study techniques, and interview prep from the Algora team.",
+        content: "Deep dives, study techniques, and interview prep from the Algora team.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -34,7 +34,7 @@ const LINE = "var(--viz-edge)";
 
 function FeaturedArt() {
   return (
-    <svg viewBox="0 0 304 272" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 304 272" className="h-full w-full" aria-hidden="true">
       {/* graph */}
       <g stroke={INK} strokeWidth="1.1" fill="none">
         <path d="M60 62 L104 30 L148 62" />
@@ -125,7 +125,14 @@ function Node({
 }) {
   return (
     <g>
-      <circle cx={x} cy={y} r={r} fill={fill} stroke={fill === "var(--card)" ? INK : TEAL} strokeWidth="1.2" />
+      <circle
+        cx={x}
+        cy={y}
+        r={r}
+        fill={fill}
+        stroke={fill === "var(--card)" ? INK : TEAL}
+        strokeWidth="1.2"
+      />
       <text
         x={x}
         y={y + 4}
@@ -142,7 +149,7 @@ function Node({
 
 function ThumbDijkstra() {
   return (
-    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden="true">
       <g stroke={INK} strokeWidth="1" fill="none">
         <path d="M78 24 L34 52 L50 100 L104 100 L120 52 Z" />
         <path d="M34 52 L104 100" strokeDasharray="3 3" stroke={TEAL} />
@@ -155,7 +162,14 @@ function ThumbDijkstra() {
         ["4", 50, 100, TINT],
         ["5", 104, 100, "var(--card)"],
       ].map(([l, x, y, f]) => (
-        <Node key={l as string} label={l as string} x={x as number} y={y as number} fill={f as string} r={11} />
+        <Node
+          key={l as string}
+          label={l as string}
+          x={x as number}
+          y={y as number}
+          fill={f as string}
+          r={11}
+        />
       ))}
       {[
         ["2", 52, 34],
@@ -197,10 +211,22 @@ function ThumbDijkstra() {
           ["5", "4"],
         ].map(([a, b], i) => (
           <g key={i}>
-            <text x="168" y={48 + i * 16} fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
+            <text
+              x="168"
+              y={48 + i * 16}
+              fontFamily="JetBrains Mono, monospace"
+              fontSize="9"
+              fill={INK}
+            >
               {a}
             </text>
-            <text x="196" y={48 + i * 16} fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
+            <text
+              x="196"
+              y={48 + i * 16}
+              fontFamily="JetBrains Mono, monospace"
+              fontSize="9"
+              fill={INK}
+            >
               {b}
             </text>
             <line x1="160" y1={52 + i * 16} x2="216" y2={52 + i * 16} stroke={LINE} />
@@ -213,7 +239,7 @@ function ThumbDijkstra() {
 
 function ThumbRecursion() {
   return (
-    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden="true">
       <line x1="22" y1="18" x2="22" y2="108" stroke={TEAL} strokeWidth="1.2" />
       <path d="M18 102 L22 112 L26 102" fill="none" stroke={TEAL} strokeWidth="1.2" />
       {["factorial(4)", "factorial(3)", "factorial(2)", "factorial(1)"].map((t, i) => (
@@ -257,7 +283,7 @@ function ThumbRecursion() {
 
 function ThumbBigO() {
   return (
-    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden="true">
       <text
         x="116"
         y="24"
@@ -283,7 +309,11 @@ function ThumbBigO() {
           </text>
         </g>
       ))}
-      <path d="M44 72 q0 10 10 10 h52 q10 0 10 10 q0 -10 10 -10 h52 q10 0 10 -10" fill="none" stroke={INK} />
+      <path
+        d="M44 72 q0 10 10 10 h52 q10 0 10 10 q0 -10 10 -10 h52 q10 0 10 -10"
+        fill="none"
+        stroke={INK}
+      />
       <text
         x="116"
         y="112"
@@ -300,10 +330,18 @@ function ThumbBigO() {
 
 function ThumbSpaced() {
   return (
-    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden="true">
       {["1d", "3d", "7d", "14d"].map((t, i) => (
         <g key={t}>
-          <rect x={24 + i * 46} y="42" width="34" height="26" rx="4" fill="var(--card)" stroke={INK} />
+          <rect
+            x={24 + i * 46}
+            y="42"
+            width="34"
+            height="26"
+            rx="4"
+            fill="var(--card)"
+            stroke={INK}
+          />
           <text
             x={41 + i * 46}
             y="59"
@@ -314,15 +352,14 @@ function ThumbSpaced() {
           >
             {t}
           </text>
+          {i < 3 && <path d={`M${58 + i * 46} 55 h8`} stroke={INK} strokeWidth="1" markerEnd="" />}
           {i < 3 && (
             <path
-              d={`M${58 + i * 46} 55 h8`}
+              d={`M${64 + i * 46} 51 L${69 + i * 46} 55 L${64 + i * 46} 59`}
+              fill="none"
               stroke={INK}
-              strokeWidth="1"
-              markerEnd=""
             />
           )}
-          {i < 3 && <path d={`M${64 + i * 46} 51 L${69 + i * 46} 55 L${64 + i * 46} 59`} fill="none" stroke={INK} />}
           <circle cx={41 + i * 46} cy="90" r="8" fill={TEAL} />
           <path
             d={`M${37 + i * 46} 90 l3 3 l5 -6`}
@@ -339,11 +376,25 @@ function ThumbSpaced() {
 
 function ThumbDfsBfs() {
   return (
-    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
-      <text x="52" y="18" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
+    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden="true">
+      <text
+        x="52"
+        y="18"
+        textAnchor="middle"
+        fontFamily="JetBrains Mono, monospace"
+        fontSize="9"
+        fill={INK}
+      >
         DFS
       </text>
-      <text x="176" y="18" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fontSize="9" fill={INK}>
+      <text
+        x="176"
+        y="18"
+        textAnchor="middle"
+        fontFamily="JetBrains Mono, monospace"
+        fontSize="9"
+        fill={INK}
+      >
         BFS
       </text>
       {[0, 1].map((g) => {
@@ -386,12 +437,19 @@ function ThumbStudyPlan() {
     [1, 1, 0, 0, 0],
   ];
   return (
-    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden>
+    <svg viewBox="0 0 232 132" className="h-full w-full" aria-hidden="true">
       <rect x="36" y="18" width="160" height="14" fill={TEAL} />
       {checks.map((row, r) =>
         row.map((c, i) => (
           <g key={`${r}-${i}`}>
-            <rect x={36 + i * 32} y={32 + r * 20} width="32" height="20" fill="var(--card)" stroke={LINE} />
+            <rect
+              x={36 + i * 32}
+              y={32 + r * 20}
+              width="32"
+              height="20"
+              fill="var(--card)"
+              stroke={LINE}
+            />
             {c === 1 && (
               <path
                 d={`M${46 + i * 32} ${42 + r * 20} l4 4 l7 -8`}
@@ -409,7 +467,14 @@ function ThumbStudyPlan() {
 
 /* ---------------------------------- page ---------------------------------- */
 
-const CATEGORIES = ["All", "Algorithms", "Data Structures", "Interview Prep", "Study Tips", "Product"];
+const CATEGORIES = [
+  "All",
+  "Algorithms",
+  "Data Structures",
+  "Interview Prep",
+  "Study Tips",
+  "Product",
+];
 
 const POSTS = [
   {
@@ -487,7 +552,7 @@ function Header() {
         Deep dives, study techniques, and interview prep from the Algora team.
       </p>
 
-      <div className="mx-auto mt-8 flex max-w-[450px] items-center gap-3 rounded-xl border border-hairline bg-card px-4 py-3">
+      <div className="mx-auto mt-8 flex max-w-[450px] items-center gap-3 rounded-xl border border-hairline bg-card px-4 py-3 focus-within:border-primary focus-within:ring-4 focus-within:ring-primary/15 transition-all">
         <input
           className="w-full bg-transparent font-sans text-[14px] text-foreground outline-none placeholder:text-muted-foreground"
           placeholder="Search articles, topics, or guides..."
@@ -530,8 +595,8 @@ function Featured() {
               How to actually explain your time complexity in interviews
             </h2>
             <p className="mt-4 max-w-[520px] font-sans text-[15px] leading-relaxed text-muted-foreground">
-              A clear framework to think out loud, handle edge cases, and communicate complexity with
-              confidence. Includes real examples and a handy cheat sheet.
+              A clear framework to think out loud, handle edge cases, and communicate complexity
+              with confidence. Includes real examples and a handy cheat sheet.
             </p>
             <div className="mt-7 flex items-center gap-3">
               <span className="grid size-9 shrink-0 place-items-center rounded-full bg-primary-tint font-mono text-[12px] font-medium text-primary">
@@ -610,7 +675,7 @@ function Newsletter() {
             </p>
             <div className="mx-auto mt-6 flex max-w-[440px] items-stretch">
               <input
-                className="min-w-0 flex-1 rounded-l-xl border border-hairline bg-card px-4 py-3 font-sans text-[14px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary"
+                className="min-w-0 flex-1 rounded-l-xl border border-hairline bg-card px-4 py-3 font-sans text-[14px] text-foreground outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-4 focus:ring-primary/15 transition-all"
                 placeholder="Enter your email"
                 aria-label="Email address"
               />
@@ -619,7 +684,7 @@ function Newsletter() {
               </button>
             </div>
             <p className="mt-5 font-mono text-[12px] text-muted-foreground">
-              Join 40k+ students. Unsubscribe anytime.
+              {blogNewsletterClaim.rawText}
             </p>
           </div>
           <NoteArt />
@@ -631,7 +696,7 @@ function Newsletter() {
 
 function NoteArt() {
   return (
-    <svg width="104" height="104" viewBox="0 0 104 104" fill="none" aria-hidden>
+    <svg width="104" height="104" viewBox="0 0 104 104" fill="none" aria-hidden="true">
       <path d="M22 14 h44 l14 14 v58 h-58 z" fill="var(--card)" stroke={INK} strokeWidth="1.2" />
       <path d="M66 14 v14 h14" fill="none" stroke={INK} strokeWidth="1.2" />
       {[0, 1, 2, 3, 4, 5].map((i) => (
@@ -645,7 +710,12 @@ function NoteArt() {
           strokeWidth="1.4"
         />
       ))}
-      <path d="M76 76 l16 -22 l6 4 l-16 22 l-8 3 z" fill="var(--card)" stroke={INK} strokeWidth="1.2" />
+      <path
+        d="M76 76 l16 -22 l6 4 l-16 22 l-8 3 z"
+        fill="var(--card)"
+        stroke={INK}
+        strokeWidth="1.2"
+      />
     </svg>
   );
 }

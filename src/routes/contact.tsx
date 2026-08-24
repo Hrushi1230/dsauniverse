@@ -44,11 +44,13 @@ function ContactPage() {
   return (
     <div className="min-h-screen bg-paper text-foreground">
       <SiteNav />
-      <Hero />
-      <PrimaryArea />
-      <SelfServe />
-      <FaqSection />
-      <CtaBand />
+      <main id="main-content">
+        <Hero />
+        <PrimaryArea />
+        <SelfServe />
+        <FaqSection />
+        <CtaBand />
+      </main>
       <SiteFooter />
     </div>
   );
@@ -66,7 +68,8 @@ function Hero() {
         <span className="inline-block ml-1 h-3 w-3 translate-y-[-2px] bg-primary" />
       </h1>
       <p className="mx-auto mt-5 max-w-[640px] font-sans text-[16px] leading-[1.6] text-muted-foreground">
-        Questions about learning, campus plans, partnerships, or your account? Reach the right team and expect a thoughtful response.
+        Questions about learning, campus plans, partnerships, or your account? Reach the right team
+        and expect a thoughtful response.
       </p>
       <div className="mt-7 flex items-center justify-center gap-8 font-sans text-[14px] text-foreground/80">
         {trust.map((t) => (
@@ -100,7 +103,9 @@ function PrimaryArea() {
       <div className="grid grid-cols-[1.9fr_1fr] gap-6">
         {/* Form */}
         <div className="rounded-2xl border border-hairline bg-card p-8">
-          <h2 className="font-sans text-[28px] tracking-[-0.01em] text-foreground">Send us a message</h2>
+          <h2 className="font-sans text-[28px] tracking-[-0.01em] text-foreground">
+            Send us a message
+          </h2>
           <p className="mt-2 font-sans text-[14px] text-muted-foreground">
             Tell us what you need, and we'll route your message to the right person.
           </p>
@@ -127,8 +132,13 @@ function PrimaryArea() {
           <div className="mt-5">
             <Label required>WHAT CAN WE HELP WITH?</Label>
             <div className="relative">
-              <select className={`${inputCls} appearance-none pr-10 text-muted-foreground/80`} defaultValue="">
-                <option value="" disabled>Select an option</option>
+              <select
+                className={`${inputCls} appearance-none pr-10 text-muted-foreground/80`}
+                defaultValue=""
+              >
+                <option value="" disabled>
+                  Select an option
+                </option>
                 <option>Product support</option>
                 <option>Campus plans</option>
                 <option>Partnerships</option>
@@ -148,7 +158,9 @@ function PrimaryArea() {
                 className={`${inputCls} resize-none`}
                 placeholder="Tell us more about your question or request..."
               />
-              <div className="absolute bottom-2 right-3 font-mono text-[11px] text-muted-foreground">0 / 1000</div>
+              <div className="absolute bottom-2 right-3 font-mono text-[11px] text-muted-foreground">
+                0 / 1000
+              </div>
             </div>
           </div>
 
@@ -156,7 +168,10 @@ function PrimaryArea() {
             <Shield className="mt-0.5 size-4 shrink-0 text-primary" />
             <div>
               Your privacy matters. We never share your information. <br />
-              See our <a className="text-primary underline underline-offset-2">Privacy Policy</a> for details.
+              See our <a className="text-primary underline underline-offset-2">
+                Privacy Policy
+              </a>{" "}
+              for details.
             </div>
           </div>
 
@@ -222,13 +237,19 @@ function RouteCard({
 function SelfServe() {
   const items = [
     { Icon: BookOpen, title: "Help center", body: "Guides for accounts, lessons, and progress." },
-    { Icon: FileText, title: "Billing FAQ", body: "Plans, invoices, discounts, and cancellations." },
+    {
+      Icon: FileText,
+      title: "Billing FAQ",
+      body: "Plans, invoices, discounts, and cancellations.",
+    },
     { Icon: Activity, title: "Platform status", body: "", status: true },
     { Icon: Users, title: "Student community", body: "Learn alongside other algorithm explorers." },
   ];
   return (
     <section className="mx-auto max-w-[1280px] px-8 pb-16 text-center">
-      <h2 className="font-sans text-[36px] tracking-[-0.02em] text-foreground">Find an answer faster</h2>
+      <h2 className="font-sans text-[36px] tracking-[-0.02em] text-foreground">
+        Find an answer faster
+      </h2>
       <p className="mx-auto mt-3 max-w-[560px] font-sans text-[15px] text-muted-foreground">
         Explore the most common questions before sending a message.
       </p>
@@ -236,14 +257,18 @@ function SelfServe() {
         {items.map((it) => (
           <div key={it.title} className="rounded-2xl border border-hairline bg-card p-6">
             <it.Icon className="size-6 text-primary" strokeWidth={1.75} />
-            <div className="mt-4 font-sans text-[17px] tracking-[-0.01em] text-foreground">{it.title}</div>
+            <div className="mt-4 font-sans text-[17px] tracking-[-0.01em] text-foreground">
+              {it.title}
+            </div>
             {it.status ? (
               <div className="mt-2 flex items-center gap-2 font-sans text-[13px] text-muted-foreground">
                 <span className="size-2 rounded-full bg-primary" />
                 All systems operational.
               </div>
             ) : (
-              <p className="mt-2 font-sans text-[13px] leading-[1.55] text-muted-foreground">{it.body}</p>
+              <p className="mt-2 font-sans text-[13px] leading-[1.55] text-muted-foreground">
+                {it.body}
+              </p>
             )}
             <div className="mt-4 inline-flex items-center gap-1.5 font-sans text-[13px] text-primary">
               Explore <ArrowRight className="size-3.5" />
@@ -272,9 +297,12 @@ function FaqSection() {
       <div className="rounded-2xl border border-hairline bg-card p-10">
         <div className="grid grid-cols-[1fr_1.8fr] gap-10">
           <div>
-            <div className="font-mono text-[11px] tracking-wider text-primary">COMMON QUESTIONS</div>
+            <div className="font-mono text-[11px] tracking-wider text-primary">
+              COMMON QUESTIONS
+            </div>
             <h2 className="mt-3 font-sans text-[34px] leading-[1.1] tracking-[-0.02em] text-foreground">
-              Before you hit send<span className="inline-block ml-1 h-2.5 w-2.5 translate-y-[-2px] bg-primary" />
+              Before you hit send
+              <span className="inline-block ml-1 h-2.5 w-2.5 translate-y-[-2px] bg-primary" />
             </h2>
             <p className="mt-4 font-sans text-[14px] leading-[1.6] text-muted-foreground">
               Quick answers to the most common questions from learners and teams.
@@ -335,7 +363,9 @@ function CtaBand() {
           </div>
 
           <div className="text-center">
-            <h3 className="font-sans text-[30px] tracking-[-0.02em] text-foreground">Ready to learn instead?</h3>
+            <h3 className="font-sans text-[30px] tracking-[-0.02em] text-foreground">
+              Ready to learn instead?
+            </h3>
             <p className="mt-2 font-sans text-[14px] text-muted-foreground">
               Start visualizing your first algorithm in minutes.
             </p>
@@ -347,12 +377,19 @@ function CtaBand() {
                 Explore the visualizer
               </button>
             </div>
-            <div className="mt-3 font-mono text-[11px] text-muted-foreground">No credit card required.</div>
+            <div className="mt-3 font-mono text-[11px] text-muted-foreground">
+              No credit card required.
+            </div>
           </div>
 
           {/* Flag illustration */}
           <div className="relative size-[120px]">
-            <svg viewBox="0 0 120 120" className="size-full text-primary" fill="none">
+            <svg
+              viewBox="0 0 120 120"
+              className="size-full text-primary"
+              fill="none"
+              aria-hidden="true"
+            >
               <circle
                 cx="60"
                 cy="60"

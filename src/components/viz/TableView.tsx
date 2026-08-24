@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { CellState, TableFrame } from "@/engine/types";
 import { DURATION, EASE, FILL, INK } from "@/components/viz/tokens";
+import { StateIcon } from "@/components/viz/StateIcon";
 
 export interface TableViewProps {
   frame: TableFrame;
@@ -47,7 +48,9 @@ export function TableView({ frame, className }: TableViewProps): React.ReactElem
   return (
     <div className={cn("relative", className)}>
       {frame.title ? (
-        <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-slate">{frame.title}</p>
+        <p className="mb-2 font-mono text-[11px] uppercase tracking-wide text-slate">
+          {frame.title}
+        </p>
       ) : null}
       <div
         ref={scrollRef}
@@ -95,11 +98,14 @@ export function TableView({ frame, className }: TableViewProps): React.ReactElem
                       >
                         <span
                           className={cn(
-                            "flex h-full w-full items-center justify-center rounded-md",
+                            "flex h-full w-full items-center justify-center gap-1 rounded-md",
                             isActive && "ring-2 ring-accent ring-offset-1 ring-offset-card",
                           )}
                         >
-                          {cell?.value ?? ""}
+                          {state !== "idle" ? (
+                            <StateIcon state={state} size={12} className="shrink-0 opacity-80" />
+                          ) : null}
+                          <span>{cell?.value ?? ""}</span>
                         </span>
                       </motion.div>
                     </td>

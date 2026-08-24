@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -16,6 +17,9 @@ import {
   StepBadge,
   TealPeriod,
 } from "@/components/onboarding-chrome";
+import useHydrated from "@/hooks/useHydrated";
+import { usePrefsStore } from "@/stores/prefsStore";
+import { useProgressStore } from "@/stores/progressStore";
 
 export const Route = createFileRoute("/onboarding/path")({
   component: PathResultPage,
@@ -64,8 +68,15 @@ function XpRing() {
   const r = 24;
   const c = 2 * Math.PI * r;
   return (
-    <svg width="60" height="60" viewBox="0 0 60 60">
-      <circle cx="30" cy="30" r={r} fill="none" stroke="var(--primary-tint-strong)" strokeWidth="4" />
+    <svg width="60" height="60" viewBox="0 0 60 60" role="img" aria-label="Level 1 progress">
+      <circle
+        cx="30"
+        cy="30"
+        r={r}
+        fill="none"
+        stroke="var(--primary-tint-strong)"
+        strokeWidth="4"
+      />
       <circle
         cx="30"
         cy="30"
@@ -92,9 +103,22 @@ function XpRing() {
 }
 
 function PathResultPage() {
+  const navigate = useNavigate();
+  const hydrated = useHydrated();
+  const userEmail = usePrefsStore((s) => s.profile.email);
+  const setActivePath = useProgressStore((s) => s.setActivePath);
+
+  const handleStartLearning = useCallback(() => {
+    setActivePath("interview-fast-track");
+    navigate({ to: "/dashboard" });
+  }, [setActivePath, navigate]);
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
-      <OnboardingTopBar current={3} right={<span>Signed in as arjun@stanford.edu</span>} />
+      <OnboardingTopBar
+        current={3}
+        right={<span>Signed in as {hydrated && userEmail ? userEmail : "arjun@stanford.edu"}</span>}
+      />
 
       <main className="flex flex-1 min-h-0 items-center justify-center overflow-hidden px-6">
         <div className="w-full max-w-[960px] rounded-2xl border border-hairline bg-card px-9 py-6 shadow-sm">
@@ -159,7 +183,6 @@ function PathResultPage() {
                             : step.state === "next"
                               ? "bg-primary-tint-strong text-foreground"
                               : "bg-secondary text-muted-foreground",
-                          step.state === "locked" ? "" : "",
                         ].join(" ")}
                       >
                         {step.n}
@@ -231,12 +254,13 @@ function PathResultPage() {
               Adjust goals
             </Link>
             <div className="flex flex-col items-center">
-              <Link
-                to="/visualizer"
+              <button
+                type="button"
+                onClick={handleStartLearning}
                 className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-8 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
               >
                 Start learning <ArrowRight className="h-4 w-4" />
-              </Link>
+              </button>
               <span className="mt-2 font-mono text-[11.5px] text-muted-foreground">
                 Jump straight into your first visualized lesson.
               </span>

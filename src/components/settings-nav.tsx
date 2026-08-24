@@ -1,34 +1,13 @@
 import { Link } from "@tanstack/react-router";
-import {
-  AlertTriangle,
-  Bell,
-  CreditCard,
-  ShieldCheck,
-  SlidersHorizontal,
-  User,
-  type LucideIcon,
-} from "lucide-react";
-
-export type SettingsNavKey =
-  | "Profile"
-  | "Security"
-  | "Preferences"
-  | "Notifications"
-  | "Billing"
-  | "Danger zone";
-
-const ITEMS: { label: SettingsNavKey; icon: LucideIcon; to: string; muted?: boolean }[] = [
-  { label: "Profile", icon: User, to: "/settings" },
-  { label: "Security", icon: ShieldCheck, to: "/settings" },
-  { label: "Preferences", icon: SlidersHorizontal, to: "/settings" },
-  { label: "Notifications", icon: Bell, to: "/notifications" },
-  { label: "Billing", icon: CreditCard, to: "/settings/billing" },
-  { label: "Danger zone", icon: AlertTriangle, to: "/settings", muted: true },
-];
+export type { SettingsNavKey } from "@/content/nav";
+import { SETTINGS_NAV as ITEMS, type SettingsNavKey } from "@/content/nav";
 
 export function SettingsNav({ active }: { active: SettingsNavKey }) {
   return (
-    <nav className="w-[220px] shrink-0 space-y-1 self-start rounded-2xl border border-hairline bg-card p-3">
+    <nav
+      aria-label="Settings"
+      className="w-[220px] shrink-0 space-y-1 self-start rounded-2xl border border-hairline bg-card p-3"
+    >
       {ITEMS.map(({ label, icon: Icon, to, muted }) => {
         const isActive = label === active;
         return (

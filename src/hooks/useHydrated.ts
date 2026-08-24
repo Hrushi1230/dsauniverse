@@ -1,4 +1,4 @@
-import * as React from 'react';
+import * as React from "react";
 
 /**
  * False during SSR and on the very first client render, true afterwards.

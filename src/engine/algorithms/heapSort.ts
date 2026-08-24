@@ -5,11 +5,22 @@ import type {
   AlgorithmRun,
   AuxPanel,
   CellState,
+  CodeLineMap,
   TreeFrame,
   ValidationResult,
 } from "@/engine/types";
 
 const MAX_ITEMS = 15;
+
+/**
+ * Pseudocode -> listing line. Both listings split siftDown into its own
+ * function, so the second half of the pseudocode maps past the heapSort body.
+ */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 15, 16, 17, 18, 19],
+  ts: [1, 2, 3, 4, 6, 7, 8, 10, 12, 13, 15, 16, 17, 18, 19],
+  py: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16],
+};
 
 const PSEUDOCODE: string[] = [
   "function heapSort(a)",
@@ -149,14 +160,15 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const original = parsed["values"] as number[];
   const values = [...original];
   const n = values.length;
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   b.emit({
     frame: frameFor(values, n, null),
     aux: auxFor(values, n),
     codeLine: 2,
     narration: "We read the list as a binary tree, where each value sits above its two children.",
-    detail: "Heap sort first turns the list into a max-heap, then repeatedly pulls the largest value off the top.",
+    detail:
+      "Heap sort first turns the list into a max-heap, then repeatedly pulls the largest value off the top.",
     phase: "setup",
     isMilestone: true,
   });

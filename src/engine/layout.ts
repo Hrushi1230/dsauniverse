@@ -55,11 +55,31 @@ export function layeredLayout(
 
   const positions: Positions = {};
   const layerCount = layers.length;
+  const maxRows = 6;
+  const colCount = Math.max(1, Math.ceil(layerCount / maxRows));
+  const colWidth = 80 / colCount;
+
   for (let d = 0; d < layerCount; d += 1) {
     const layer = layers[d] ?? [];
-    const y = layerCount <= 1 ? 22 : PAD + (SPAN * d) / Math.max(1, layerCount - 1);
+    const colIndex = Math.floor(d / maxRows);
+    const isSnakingUp = colIndex % 2 === 1;
+
+    const rawRow = d % maxRows;
+    const rowIndex = isSnakingUp ? maxRows - 1 - rawRow : rawRow;
+
+    const effectiveRows = Math.min(layerCount, maxRows);
+    const y = effectiveRows <= 1 ? 22 : PAD + (SPAN * rowIndex) / (effectiveRows - 1);
+
+    const colCenterX = 10 + (colIndex + 0.5) * colWidth;
+
     for (let i = 0; i < layer.length; i += 1) {
-      positions[layer[i]!] = { x: round(spread(layer.length, i)), y: round(y) };
+      let x = colCenterX;
+      if (layer.length > 1) {
+        const spreadSpan = colCount > 1 ? colWidth * 0.8 : colWidth;
+        const xOffset = (spreadSpan * i) / (layer.length - 1) - spreadSpan / 2;
+        x += xOffset;
+      }
+      positions[layer[i]!] = { x: round(x), y: round(y) };
     }
   }
 

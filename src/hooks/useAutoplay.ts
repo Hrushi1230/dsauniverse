@@ -1,50 +1,54 @@
-import { useEffect, useRef } from 'react';
-import { usePlayerStore, usePlayerStoreApi } from '@/stores/playerStore';
-import { usePrefsStore } from '@/stores/prefsStore';
+import { useEffect, useRef } from "react";
+import { usePlayerStore, usePlayerStoreApi } from "@/stores/playerStore";
+import { usePrefsStore } from "@/stores/prefsStore";
+import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
 
 const BASE_MS_PER_STEP = 900;
 
 /**
  * requestAnimationFrame autoplay loop with accumulated delta time.
  * Speed comes from prefsStore.playbackSpeed. Pauses when the tab is hidden.
- * With reducedMotion on, it only advances after an explicit user press of play.
+ * Under prefers-reduced-motion / reducedMotion, autoplay is completely disabled
+ * requiring explicit manual stepping (Criterion S7.7).
  */
 export function useAutoplay(): void {
   const storeApi = usePlayerStoreApi();
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const speed = usePrefsStore((s) => s.playbackSpeed);
-  const reducedMotion = usePrefsStore((s) => s.reducedMotion);
+  const reducedMotion = useIsReducedMotion();
 
   const frameRef = useRef<number | null>(null);
   const accRef = useRef(0);
   const lastRef = useRef<number | null>(null);
-  /** true once the user has pressed play in this session */
-  const userStartedRef = useRef(false);
 
   useEffect(() => {
-    if (isPlaying) userStartedRef.current = true;
-  }, [isPlaying]);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
 
     const onVisibility = () => {
       if (document.hidden && storeApi.getState().isPlaying) {
         storeApi.getState().pause();
       }
     };
-    document.addEventListener('visibilitychange', onVisibility);
-    return () => document.removeEventListener('visibilitychange', onVisibility);
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
   }, [storeApi]);
 
   useEffect(() => {
-    if (typeof window === 'undefined') return;
+    if (typeof window === "undefined") return;
+
+    // Under reduced motion, automatic playback is disabled (Criterion S7.7).
+    if (reducedMotion && isPlaying) {
+      storeApi.getState().pause();
+      accRef.current = 0;
+      lastRef.current = null;
+      return;
+    }
+
     if (!isPlaying) {
       accRef.current = 0;
       lastRef.current = null;
       return;
     }
-    if (reducedMotion && !userStartedRef.current) return;
 
     const interval = BASE_MS_PER_STEP / Math.max(0.1, speed);
 

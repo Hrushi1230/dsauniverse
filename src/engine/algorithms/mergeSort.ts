@@ -6,10 +6,21 @@ import type {
   ArrayFrame,
   AuxPanel,
   CellState,
+  CodeLineMap,
   ValidationResult,
 } from "@/engine/types";
 
-const MAX_ITEMS = 32;
+const MAX_ITEMS = 25;
+
+/**
+ * Pseudocode -> listing line. Both listings hoist `mid` past the early-return
+ * block, and the Python merge body packs the two copy-back lines differently.
+ */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 18],
+  ts: [1, 2, 3, 5, 6, 7, 8, 10, 11, 12, 13, 14, 15, 15, 16, 16, 18],
+  py: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 13, 14, 15, 16, 17, 19],
+};
 
 const PSEUDOCODE: string[] = [
   "function mergeSort(a, lo, hi)",
@@ -115,7 +126,16 @@ function frameFor(
   const pointers: ArrayFrame["pointers"] = [];
   if (marks?.write !== undefined) pointers.push({ name: "k", index: marks.write, color: "accent" });
 
-  return { kind: "array", values: [...values], states, pointers, ranges: [...ranges] };
+  // Merging shows two brackets (left half + right half), the rest of the run
+  // shows one. Reserving both keeps the canvas height constant across steps.
+  return {
+    kind: "array",
+    values: [...values],
+    states,
+    pointers,
+    ranges: [...ranges],
+    rangeRows: 2,
+  };
 }
 
 function auxFor(log: string[]): AuxPanel[] {
@@ -131,14 +151,20 @@ function auxFor(log: string[]): AuxPanel[] {
 function run(parsed: Record<string, unknown>): AlgorithmRun {
   const original = parsed["values"] as number[];
   const values = [...original];
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
   const log: string[] = [];
 
   b.emit({
-    frame: frameFor(values, [{ from: 0, to: values.length - 1, label: "whole list", tone: "tint" }], null),
+    frame: frameFor(
+      values,
+      [{ from: 0, to: values.length - 1, label: "whole list", tone: "tint" }],
+      null,
+    ),
     codeLine: 1,
-    narration: "We begin with the whole list, which we will keep cutting in half until every piece is tiny.",
-    detail: "Merge sort splits the list down to single values, then merges the pieces back together in order.",
+    narration:
+      "We begin with the whole list, which we will keep cutting in half until every piece is tiny.",
+    detail:
+      "Merge sort splits the list down to single values, then merges the pieces back together in order.",
     phase: "setup",
     isMilestone: true,
   });
@@ -146,7 +172,9 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const sortRange = (lo: number, hi: number): void => {
     if (lo >= hi) {
       b.emit({
-        frame: frameFor(values, [{ from: lo, to: hi, label: "single value", tone: "tint" }], { sorted: [lo, hi] }),
+        frame: frameFor(values, [{ from: lo, to: hi, label: "single value", tone: "tint" }], {
+          sorted: [lo, hi],
+        }),
         codeLine: 3,
         narration: `A piece with just ${values[lo]!} in it is already sorted, so we hand it straight back.`,
         phase: "split",
@@ -203,11 +231,10 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
       const takeLeft = left[i]! <= right[j]!;
       const value = takeLeft ? left[i]! : right[j]!;
       b.emit({
-        frame: frameFor(
-          values,
-          [{ from: lo, to: hi, label: "merging", tone: "tint" }],
-          { compare: [lo + i, mid + 1 + j], write: k },
-        ),
+        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], {
+          compare: [lo + i, mid + 1 + j],
+          write: k,
+        }),
         aux: auxFor(log),
         codeLine: takeLeft ? 14 : 16,
         narration: `${value} is the smaller of the two front values, so it goes into the merged run next.`,
@@ -224,7 +251,9 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
       values[k] = left[i]!;
       b.bump("writes");
       b.emit({
-        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], { write: k }),
+        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], {
+          write: k,
+        }),
         aux: auxFor(log),
         codeLine: 17,
         narration: `The right half ran out, so the leftover ${left[i]!} is copied across as it is.`,
@@ -237,7 +266,9 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
       values[k] = right[j]!;
       b.bump("writes");
       b.emit({
-        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], { write: k }),
+        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], {
+          write: k,
+        }),
         aux: auxFor(log),
         codeLine: 17,
         narration: `The left half ran out, so the leftover ${right[j]!} is copied across as it is.`,
@@ -250,7 +281,9 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     b.bump("merges");
     log.push(`merged [${lo}..${hi}] -> [${values.slice(lo, hi + 1).join(", ")}]`);
     b.emit({
-      frame: frameFor(values, [{ from: lo, to: hi, label: "sorted run", tone: "tint" }], { sorted: [lo, hi] }),
+      frame: frameFor(values, [{ from: lo, to: hi, label: "sorted run", tone: "tint" }], {
+        sorted: [lo, hi],
+      }),
       aux: auxFor(log),
       codeLine: 7,
       narration: `The piece from ${lo} to ${hi} is now a single sorted run.`,
@@ -292,7 +325,10 @@ export const mergeSortModule: AlgorithmModule = {
     const list = parseNumberList(raw["values"] ?? "");
     if (!list.ok) return { ok: false, error: list.error };
     if (list.values.length > MAX_ITEMS) {
-      return { ok: false, error: `Merge sort makes a lot of steps — please use ${MAX_ITEMS} numbers or fewer.` };
+      return {
+        ok: false,
+        error: `Merge sort makes a lot of steps — please use ${MAX_ITEMS} numbers or fewer.`,
+      };
     }
     return { ok: true, parsed: { values: list.values } };
   },

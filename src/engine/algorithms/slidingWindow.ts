@@ -6,10 +6,17 @@ import type {
   ArrayFrame,
   AuxPanel,
   CellState,
+  CodeLineMap,
   ValidationResult,
 } from "@/engine/types";
 
-const MAX_ITEMS = 40;
+const MAX_ITEMS = 25;
+
+/** Pseudocode -> listing line. The braced listings close the priming loop first. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 16],
+  ts: [1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 16],
+};
 
 const PSEUDOCODE: string[] = [
   "function maxWindowSum(a, k)",
@@ -107,10 +114,17 @@ function frameFor(
     { from: window.from, to: window.to, label: "window", tone: "tint" },
   ];
   if (marks?.best && (marks.best.from !== window.from || marks.best.to !== window.to)) {
-    ranges.push({ from: marks.best.from, to: marks.best.to, label: "best so far", tone: "warning" });
+    ranges.push({
+      from: marks.best.from,
+      to: marks.best.to,
+      label: "best so far",
+      tone: "warning",
+    });
   }
 
-  return { kind: "array", values: [...values], states, pointers, ranges };
+  // "best so far" comes and goes; reserving both rows keeps the canvas one
+  // height for the whole run instead of jumping as the second bracket appears.
+  return { kind: "array", values: [...values], states, pointers, ranges, rangeRows: 2 };
 }
 
 function auxFor(sum: number, max: number, best: number, bestStart: number, k: number): AuxPanel[] {
@@ -132,7 +146,7 @@ function auxFor(sum: number, max: number, best: number, bestStart: number, k: nu
 function run(parsed: Record<string, unknown>): AlgorithmRun {
   const values = parsed["values"] as number[];
   const k = parsed["k"] as number;
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   let sum = 0;
   for (let i = 0; i < k; i += 1) {
@@ -156,7 +170,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     aux: auxFor(sum, Math.max(...values.slice(0, k)), best, bestStart, k),
     codeLine: 5,
     narration: `The first window adds up to ${sum}, so that is our best result so far.`,
-    detail: "Instead of re-adding every value, the window slides: one value joins and one value leaves.",
+    detail:
+      "Instead of re-adding every value, the window slides: one value joins and one value leaves.",
     phase: "window-ready",
     isMilestone: true,
   });
@@ -166,10 +181,14 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     b.bump("additions");
     sum += values[right]!;
     b.emit({
-      frame: frameFor(values, { from: leaving, to: right }, {
-        entering: right,
-        best: { from: bestStart, to: bestStart + k - 1 },
-      }),
+      frame: frameFor(
+        values,
+        { from: leaving, to: right },
+        {
+          entering: right,
+          best: { from: bestStart, to: bestStart + k - 1 },
+        },
+      ),
       aux: auxFor(sum, Math.max(...values.slice(leaving, right + 1)), best, bestStart, k),
       codeLine: 8,
       narration: `${values[right]!} slides into the window on the right, so we add it to the running total.`,
@@ -179,10 +198,14 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     b.bump("subtractions");
     sum -= values[leaving]!;
     b.emit({
-      frame: frameFor(values, { from: leaving + 1, to: right }, {
-        leaving,
-        best: { from: bestStart, to: bestStart + k - 1 },
-      }),
+      frame: frameFor(
+        values,
+        { from: leaving + 1, to: right },
+        {
+          leaving,
+          best: { from: bestStart, to: bestStart + k - 1 },
+        },
+      ),
       aux: auxFor(sum, Math.max(...values.slice(leaving + 1, right + 1)), best, bestStart, k),
       codeLine: 9,
       narration: `${values[leaving]!} drops off the left, so we subtract it and the window is the right size again.`,
@@ -195,7 +218,11 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
       best = sum;
       bestStart = leaving + 1;
       b.emit({
-        frame: frameFor(values, { from: bestStart, to: right }, { best: { from: bestStart, to: right } }),
+        frame: frameFor(
+          values,
+          { from: bestStart, to: right },
+          { best: { from: bestStart, to: right } },
+        ),
         aux: auxFor(sum, Math.max(...values.slice(bestStart, right + 1)), best, bestStart, k),
         codeLine: 11,
         narration: `This window adds up to ${sum}, which is the biggest total we have seen.`,
@@ -204,9 +231,13 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
       });
     } else {
       b.emit({
-        frame: frameFor(values, { from: leaving + 1, to: right }, {
-          best: { from: bestStart, to: bestStart + k - 1 },
-        }),
+        frame: frameFor(
+          values,
+          { from: leaving + 1, to: right },
+          {
+            best: { from: bestStart, to: bestStart + k - 1 },
+          },
+        ),
         aux: auxFor(sum, Math.max(...values.slice(leaving + 1, right + 1)), best, bestStart, k),
         codeLine: 10,
         narration: `This window totals ${sum}, which does not beat the best of ${best}, so we keep sliding.`,
@@ -216,9 +247,13 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   }
 
   b.emit({
-    frame: frameFor(values, { from: bestStart, to: bestStart + k - 1 }, {
-      best: { from: bestStart, to: bestStart + k - 1 },
-    }),
+    frame: frameFor(
+      values,
+      { from: bestStart, to: bestStart + k - 1 },
+      {
+        best: { from: bestStart, to: bestStart + k - 1 },
+      },
+    ),
     aux: auxFor(best, Math.max(...values.slice(bestStart, bestStart + k)), best, bestStart, k),
     codeLine: 13,
     narration: `The window has reached the end, so the best block of ${k} values sums to ${best}.`,
@@ -250,10 +285,14 @@ export const slidingWindowModule: AlgorithmModule = {
     const list = parseNumberList(raw["values"] ?? "");
     if (!list.ok) return { ok: false, error: list.error };
     const kRaw = (raw["k"] ?? "").trim();
-    if (kRaw.length === 0) return { ok: false, error: "Enter how many values the window should cover." };
+    if (kRaw.length === 0)
+      return { ok: false, error: "Enter how many values the window should cover." };
     const k = Number(kRaw);
     if (!Number.isInteger(k) || k < 1) {
-      return { ok: false, error: `"${kRaw}" is not a whole window size. Use a whole number like 3.` };
+      return {
+        ok: false,
+        error: `"${kRaw}" is not a whole window size. Use a whole number like 3.`,
+      };
     }
     if (k > list.values.length) {
       return {

@@ -1,26 +1,37 @@
-import * as React from 'react';
-import * as Icons from 'lucide-react';
-import { FrameView } from '@/components/viz/FrameView';
-import { CATEGORY_META, getAlgorithm } from '@/data/algorithms';
-import type { AlgorithmRun } from '@/engine/types';
-import { getModule, hasModule } from '@/engine/registry';
-import { cn } from '@/lib/utils';
-import { usePrefsStore } from '@/stores/prefsStore';
+import * as React from "react";
+import * as Icons from "lucide-react";
+import { FrameView } from "@/components/viz/FrameView";
+import { CATEGORY_META, getAlgorithm } from "@/content/algorithms";
+import type { AlgorithmRun } from "@/engine/types";
+import { getModule, getModuleForProblem, hasModule, hasModuleForProblem } from "@/engine/registry";
+import { cn } from "@/lib/utils";
+import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
 
 export interface AlgorithmThumbnailProps {
   slug: string;
+  /**
+   * Set on a question card. When this question owns a module, its own run is
+   * animated instead of the parent algorithm's — six searching questions share
+   * `binary-search` as their algorithm, and showing all six the same plain
+   * binary-search animation described none of them.
+   */
+  problemSlug?: string;
   animateOnHover?: boolean;
   className?: string;
 }
 
-/** One computed run per slug, shared by every card and preserved across remounts. */
+/** One computed run per cache key, shared by every card and preserved across remounts. */
 const runCache = new Map<string, AlgorithmRun | null>();
 
-function computeRun(slug: string): AlgorithmRun | null {
-  if (runCache.has(slug)) return runCache.get(slug) ?? null;
+function computeRun(slug: string, problemSlug?: string): AlgorithmRun | null {
+  const mod = (problemSlug ? getModuleForProblem(problemSlug) : undefined) ?? getModule(slug);
+  // Keyed by the module actually chosen, not by the card. The 40-odd questions
+  // with no module of their own all fall back to the same parent algorithm, and
+  // keying by card slug would recompute and store that one run once per card.
+  const key = mod?.slug ?? `none:${problemSlug ?? slug}`;
+  if (runCache.has(key)) return runCache.get(key) ?? null;
   let run: AlgorithmRun | null = null;
   try {
-    const mod = getModule(slug);
     if (mod) {
       const preset = mod.presets[0]?.values ?? {};
       const validated = mod.validate(preset);
@@ -29,7 +40,7 @@ function computeRun(slug: string): AlgorithmRun | null {
   } catch {
     run = null;
   }
-  runCache.set(slug, run);
+  runCache.set(key, run);
   return run;
 }
 
@@ -41,9 +52,9 @@ const MAX_STEPS = 6;
 
 function CategoryFallback({ slug }: { slug: string }): React.ReactElement {
   const algo = getAlgorithm(slug);
-  const iconName = algo ? CATEGORY_META[algo.category].icon : 'Sparkles';
+  const iconName = algo ? CATEGORY_META[algo.category].icon : "Sparkles";
   const Icon =
-    ((Icons as unknown as Record<string, React.ComponentType<Icons.LucideProps>>)[iconName]) ??
+    (Icons as unknown as Record<string, React.ComponentType<Icons.LucideProps>>)[iconName] ??
     Icons.Sparkles;
   return (
     <div className="flex size-full items-center justify-center rounded-lg bg-tint">
@@ -54,10 +65,11 @@ function CategoryFallback({ slug }: { slug: string }): React.ReactElement {
 
 export function AlgorithmThumbnail({
   slug,
+  problemSlug,
   animateOnHover = false,
   className,
 }: AlgorithmThumbnailProps): React.ReactElement {
-  const reducedMotion = usePrefsStore((s) => s.reducedMotion);
+  const reducedMotion = useIsReducedMotion();
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = React.useState(false);
   const [run, setRun] = React.useState<AlgorithmRun | null>(null);
@@ -65,12 +77,12 @@ export function AlgorithmThumbnail({
   const rafRef = React.useRef<number | null>(null);
   const ownsSlotRef = React.useRef(false);
 
-  const runnable = hasModule(slug);
+  const runnable = (problemSlug ? hasModuleForProblem(problemSlug) : false) || hasModule(slug);
 
   /* compute only once the card has been visible */
   React.useEffect(() => {
     const node = hostRef.current;
-    if (!node || typeof IntersectionObserver === 'undefined') {
+    if (!node || typeof IntersectionObserver === "undefined") {
       setVisible(true);
       return;
     }
@@ -81,7 +93,7 @@ export function AlgorithmThumbnail({
           observer.disconnect();
         }
       },
-      { rootMargin: '120px' },
+      { rootMargin: "120px" },
     );
     observer.observe(node);
     return () => observer.disconnect();
@@ -90,8 +102,8 @@ export function AlgorithmThumbnail({
   React.useEffect(() => {
     if (!visible || !runnable) return;
     setIndex(0);
-    setRun(computeRun(slug));
-  }, [visible, runnable, slug]);
+    setRun(computeRun(slug, problemSlug));
+  }, [visible, runnable, slug, problemSlug]);
 
   const stop = React.useCallback(() => {
     if (rafRef.current !== null) {
@@ -145,12 +157,16 @@ export function AlgorithmThumbnail({
       onFocus={start}
       onBlur={reset}
       className={cn(
-        'relative aspect-[16/9] min-h-[120px] w-full overflow-hidden rounded-lg bg-card',
+        "relative aspect-[16/9] min-h-[120px] w-full overflow-hidden rounded-lg bg-card",
         className,
       )}
     >
       <div className="absolute inset-0 flex items-center justify-center p-2">
-        {frame ? <FrameView frame={frame} className="max-h-full w-full" /> : <CategoryFallback slug={slug} />}
+        {frame ? (
+          <FrameView frame={frame} className="max-h-full w-full" />
+        ) : (
+          <CategoryFallback slug={slug} />
+        )}
       </div>
     </div>
   );

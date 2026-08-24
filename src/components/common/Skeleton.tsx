@@ -9,10 +9,7 @@ export const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
       <div
         ref={ref}
         aria-hidden="true"
-        className={cn(
-          "rounded-lg bg-viz-idle animate-pulse motion-reduce:animate-none",
-          className,
-        )}
+        className={cn("rounded-lg bg-viz-idle animate-pulse motion-reduce:animate-none", className)}
         {...props}
       />
     );

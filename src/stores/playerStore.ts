@@ -1,9 +1,10 @@
-import * as React from 'react';
-import { useStore, type StoreApi } from 'zustand';
-import { createStore } from 'zustand/vanilla';
-import { getModule } from '@/engine/registry';
-import type { AlgorithmRun, Step } from '@/engine/types';
-import { usePrefsStore } from '@/stores/prefsStore';
+import * as React from "react";
+import { useStore, type StoreApi } from "zustand";
+import { createStore } from "zustand/vanilla";
+import { resolveModule } from "@/engine/registry";
+import { paddedCounters } from "@/lib/counters";
+import type { AlgorithmRun, Step } from "@/engine/types";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 export interface PhaseSegment {
   phase: string;
@@ -47,7 +48,7 @@ function clampIndex(run: AlgorithmRun | null, i: number): number {
 }
 
 function defaultsFor(slug: string): Record<string, string> {
-  const mod = getModule(slug);
+  const mod = resolveModule(slug);
   if (!mod) return {};
   const raw: Record<string, string> = {};
   for (const field of mod.inputs) {
@@ -68,7 +69,7 @@ export function createPlayerStore(): PlayerStoreApi {
     rawInputs: {},
 
     load: (slug, rawInputs) => {
-      const mod = getModule(slug);
+      const mod = resolveModule(slug);
       if (!mod) {
         set({ error: `No visualizer is available for "${slug}" yet.` });
         return;
@@ -85,9 +86,13 @@ export function createPlayerStore(): PlayerStoreApi {
     },
 
     play: () => {
-      const { run } = get();
+      const { run, index } = get();
       if (!run || run.steps.length === 0) return;
-      set({ isPlaying: true });
+      if (index >= run.steps.length - 1) {
+        set({ index: 0, isPlaying: true });
+      } else {
+        set({ isPlaying: true });
+      }
     },
     pause: () => set({ isPlaying: false }),
     toggle: () => (get().isPlaying ? get().pause() : get().play()),
@@ -179,7 +184,7 @@ export const usePlayerStore = Object.assign(usePlayerStoreBase, {
 /* ---------------- derived selectors ---------------- */
 
 export function useCurrentStep(): Step | null {
-  return usePlayerStore((s) => (s.run ? s.run.steps[s.index] ?? null : null));
+  return usePlayerStore((s) => (s.run ? (s.run.steps[s.index] ?? null) : null));
 }
 
 export function useProgressPercent(): number {
@@ -190,13 +195,18 @@ export function useProgressPercent(): number {
   });
 }
 
+/**
+ * Counters for the current step, padded with every counter the run will ever
+ * show, so the strip keeps one width for the whole run. See `paddedCounters`.
+ */
 export function useCounters(): Record<string, number> {
+  const run = usePlayerStore((s) => s.run);
   const step = useCurrentStep();
-  return step?.counters ?? {};
+  return paddedCounters(run, step);
 }
 
 export function useCodeLine(): number | null {
-  return usePlayerStore((s) => (s.run ? s.run.steps[s.index]?.codeLine ?? null : null));
+  return usePlayerStore((s) => (s.run ? (s.run.steps[s.index]?.codeLine ?? null) : null));
 }
 
 export function useCanStepForward(): boolean {

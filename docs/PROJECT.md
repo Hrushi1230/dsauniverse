@@ -14,7 +14,7 @@ A gamified platform where CS students master **data structures & algorithms** th
 three views kept in sync: a **visualization**, the **code**, and a **plain-English
 explanation**.
 
-- Tagline: *"See the algorithm think."*
+- Tagline: _"See the algorithm think."_
 - Scope is strictly DSA — no CS-core / OS / networking content.
 - Status: **frontend-only**. There is no backend, no accounts table, no server database.
   All learner state lives in the browser (`localStorage`, key `algora-progress`).
@@ -24,19 +24,19 @@ explanation**.
 
 ## 2. Stack (from `package.json`)
 
-| Concern | Choice |
-| --- | --- |
-| Framework | TanStack Start v1 (`@tanstack/react-start`) on Vite |
-| Routing | TanStack Router file routes (`@tanstack/react-router`), generated `src/routeTree.gen.ts` |
-| UI runtime | React 19 + TypeScript 5.8 |
-| Styling | Tailwind CSS v4 via `@tailwindcss/vite`, tokens in `src/styles.css` |
-| Components | shadcn/ui on Radix primitives (`src/components/ui`) |
-| State | zustand 5 (`persist` middleware for progress/prefs) |
-| Animation | framer-motion for UI transitions; hand-written SVG for algorithm visuals |
-| Icons | lucide-react (1.5px stroke, sizes 16/20/24) |
-| Toasts | sonner, single host mounted in `src/routes/__root.tsx` |
-| Charts (marketing only) | recharts |
-| Tests | vitest — **103 tests across 9 files, all passing** |
+| Concern                 | Choice                                                                                   |
+| ----------------------- | ---------------------------------------------------------------------------------------- |
+| Framework               | TanStack Start v1 (`@tanstack/react-start`) on Vite                                      |
+| Routing                 | TanStack Router file routes (`@tanstack/react-router`), generated `src/routeTree.gen.ts` |
+| UI runtime              | React 19 + TypeScript 5.8                                                                |
+| Styling                 | Tailwind CSS v4 via `@tailwindcss/vite`, tokens in `src/styles.css`                      |
+| Components              | shadcn/ui on Radix primitives (`src/components/ui`)                                      |
+| State                   | zustand 5 (`persist` middleware for progress/prefs)                                      |
+| Animation               | framer-motion for UI transitions; hand-written SVG for algorithm visuals                 |
+| Icons                   | lucide-react (1.5px stroke, sizes 16/20/24)                                              |
+| Toasts                  | sonner, single host mounted in `src/routes/__root.tsx`                                   |
+| Charts (marketing only) | recharts                                                                                 |
+| Tests                   | vitest — **103 tests across 9 files, all passing**                                       |
 
 **There is no `tailwind.config.ts`** — Tailwind v4 tokens are declared in `@theme inline`
 inside `src/styles.css`. Never add a config file.
@@ -54,14 +54,14 @@ medal-tier gradients.
 
 **Surfaces & ink**
 
-| Token | Value | Use |
-| --- | --- | --- |
-| `--paper` | `#f7f9f8` | page background |
-| `--card` | white | cards, panels, the code editor (it is light too) |
-| `--hairline` | `#e4e9e7` | every 1px border |
-| `--ink` | `#0e1513` | headings and body |
-| `--slate` | `#5b6763` | secondary text |
-| `--slate-soft` | `#8a9591` | tertiary / captions |
+| Token          | Value     | Use                                              |
+| -------------- | --------- | ------------------------------------------------ |
+| `--paper`      | `#f7f9f8` | page background                                  |
+| `--card`       | white     | cards, panels, the code editor (it is light too) |
+| `--hairline`   | `#e4e9e7` | every 1px border                                 |
+| `--ink`        | `#0e1513` | headings and body                                |
+| `--slate`      | `#5b6763` | secondary text                                   |
+| `--slate-soft` | `#8a9591` | tertiary / captions                              |
 
 **Accent (exactly one)** — teal: `--highlight` `#14b8a6`, `--accent-strong` `#0b7f6d`,
 `--tint` `#e6f5f2`.
@@ -124,62 +124,62 @@ Chrome column = which shell the page composes.
 
 ### Marketing (static by design)
 
-| URL | File | Chrome | What it is |
-| --- | --- | --- | --- |
-| `/` | `index.tsx` | site-chrome | Landing page |
-| `/pricing` | `pricing.tsx` | site-chrome | Plans + comparison |
-| `/blog` | `blog.tsx` | site-chrome | Article index |
-| `/campus` | `campus.tsx` | site-chrome | University / campus program |
-| `/contact` | `contact.tsx` | site-chrome | Contact + form UI |
-| `/paths` | `paths.tsx` | site-chrome | Learning paths — **wired** to progress |
+| URL        | File          | Chrome      | What it is                             |
+| ---------- | ------------- | ----------- | -------------------------------------- |
+| `/`        | `index.tsx`   | site-chrome | Landing page                           |
+| `/pricing` | `pricing.tsx` | site-chrome | Plans + comparison                     |
+| `/blog`    | `blog.tsx`    | site-chrome | Article index                          |
+| `/campus`  | `campus.tsx`  | site-chrome | University / campus program            |
+| `/contact` | `contact.tsx` | site-chrome | Contact + form UI                      |
+| `/paths`   | `paths.tsx`   | site-chrome | Learning paths — **wired** to progress |
 
 ### Auth & onboarding
 
-| URL | File | Chrome | What it is |
-| --- | --- | --- | --- |
-| `/auth` | `auth.tsx` | AlgoraGlyph | Sign up |
-| `/login` | `login.tsx` | AlgoraGlyph | Log in |
-| `/forgot-password` | `forgot-password.tsx` | AlgoraGlyph | Request reset |
-| `/reset-password` | `reset-password.tsx` | AlgoraGlyph | Set new password |
-| `/verify-email` | `verify-email.tsx` | AlgoraGlyph | 6-digit mono code entry |
-| `/onboarding/goals` | `onboarding/goals.tsx` | onboarding-chrome | Step 1 — goals |
-| `/onboarding/assessment` | `onboarding/assessment.tsx` | onboarding-chrome | Step 2 — diagnostic |
-| `/onboarding/path` | `onboarding/path.tsx` | onboarding-chrome | Step 3 — recommended path |
+| URL                      | File                        | Chrome            | What it is                |
+| ------------------------ | --------------------------- | ----------------- | ------------------------- |
+| `/auth`                  | `auth.tsx`                  | AlgoraGlyph       | Sign up                   |
+| `/login`                 | `login.tsx`                 | AlgoraGlyph       | Log in                    |
+| `/forgot-password`       | `forgot-password.tsx`       | AlgoraGlyph       | Request reset             |
+| `/reset-password`        | `reset-password.tsx`        | AlgoraGlyph       | Set new password          |
+| `/verify-email`          | `verify-email.tsx`          | AlgoraGlyph       | 6-digit mono code entry   |
+| `/onboarding/goals`      | `onboarding/goals.tsx`      | onboarding-chrome | Step 1 — goals            |
+| `/onboarding/assessment` | `onboarding/assessment.tsx` | onboarding-chrome | Step 2 — diagnostic       |
+| `/onboarding/path`       | `onboarding/path.tsx`       | onboarding-chrome | Step 3 — recommended path |
 
 ### Core learning
 
-| URL | File | Chrome | What it is |
-| --- | --- | --- | --- |
-| `/explore` | `explore.tsx` | AppSidebar + AppTopBar | Catalog: fuzzy search, category tabs, difficulty/status/sort, pagination, URL-synced |
-| `/algorithms/$slug` | `algorithms.$slug.tsx` | AppSidebar | Flagship workspace — viz + code + explain, deep-linkable `input`/`step` |
-| `/visualizer` | `visualizer.tsx` | AppSidebar | Picker rail, compare mode (two player stores), free-tier gate after 3 algorithms |
-| `/mastery-map` | `mastery-map.tsx` | AppSidebar + AppWorkspaceBar | Four-tier skill tree with live node states, zoom / fit-to-view |
-| `/dev/engine` | `dev.engine.tsx` | none | Deliberately unstyled engine regression harness |
+| URL                 | File                   | Chrome                       | What it is                                                                           |
+| ------------------- | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------------ |
+| `/explore`          | `explore.tsx`          | AppSidebar + AppTopBar       | Catalog: fuzzy search, category tabs, difficulty/status/sort, pagination, URL-synced |
+| `/algorithms/$slug` | `algorithms.$slug.tsx` | AppSidebar                   | Flagship workspace — viz + code + explain, deep-linkable `input`/`step`              |
+| `/visualizer`       | `visualizer.tsx`       | AppSidebar                   | Picker rail, compare mode (two player stores), free-tier gate after 3 algorithms     |
+| `/mastery-map`      | `mastery-map.tsx`      | AppSidebar + AppWorkspaceBar | Four-tier skill tree with live node states, zoom / fit-to-view                       |
+| `/dev/engine`       | `dev.engine.tsx`       | none                         | Deliberately unstyled engine regression harness                                      |
 
 ### Practice & review
 
-| URL | File | Chrome | What it is |
-| --- | --- | --- | --- |
-| `/practice/$slug` | `practice.$slug.tsx` | AppSidebar + AppWorkspaceBar | Editable editor, JS/TS/PY tabs, staged hints, Run vs Submit, Worker test runner |
-| `/practice/results` | `practice.results.tsx` | AppSidebar + AppWorkspaceBar | Real last attempt: tests, runtime, XP breakdown, what's next |
-| `/review` | `review.tsx` | AppSidebar + AppWorkspaceBar | Spaced-repetition session, self-grade Again/Hard/Good/Easy |
+| URL                 | File                   | Chrome                       | What it is                                                                      |
+| ------------------- | ---------------------- | ---------------------------- | ------------------------------------------------------------------------------- |
+| `/practice/$slug`   | `practice.$slug.tsx`   | AppSidebar + AppWorkspaceBar | Editable editor, JS/TS/PY tabs, staged hints, Run vs Submit, Worker test runner |
+| `/practice/results` | `practice.results.tsx` | AppSidebar + AppWorkspaceBar | Real last attempt: tests, runtime, XP breakdown, what's next                    |
+| `/review`           | `review.tsx`           | AppSidebar + AppWorkspaceBar | Spaced-repetition session, self-grade Again/Hard/Good/Easy                      |
 
 ### Gamification
 
-| URL | File | Chrome | What it is |
-| --- | --- | --- | --- |
-| `/dashboard` | `dashboard.tsx` | AppSidebar + AppTopBar | XP/level, streak, weekly-minutes ring, continue-learning, today's plan |
-| `/quests` | `quests.tsx` | AppSidebar + AppWorkspaceBar | Daily/weekly quests, claimable rewards, reset countdowns |
-| `/achievements` | `achievements.tsx` | AppSidebar + AppWorkspaceBar | Badge gallery + rewards shop (spend XP on streak freezes) |
-| `/leagues` | `leagues.tsx` | AppSidebar + AppWorkspaceBar | Deterministic 120-member weekly cohort, promote/demote zones |
+| URL             | File               | Chrome                       | What it is                                                             |
+| --------------- | ------------------ | ---------------------------- | ---------------------------------------------------------------------- |
+| `/dashboard`    | `dashboard.tsx`    | AppSidebar + AppTopBar       | XP/level, streak, weekly-minutes ring, continue-learning, today's plan |
+| `/quests`       | `quests.tsx`       | AppSidebar + AppWorkspaceBar | Daily/weekly quests, claimable rewards, reset countdowns               |
+| `/achievements` | `achievements.tsx` | AppSidebar + AppWorkspaceBar | Badge gallery + rewards shop (spend XP on streak freezes)              |
+| `/leagues`      | `leagues.tsx`      | AppSidebar + AppWorkspaceBar | Deterministic 120-member weekly cohort, promote/demote zones           |
 
 ### Account
 
-| URL | File | Chrome | What it is |
-| --- | --- | --- | --- |
-| `/settings` | `settings.index.tsx` | app-shell + settings-nav | Account settings |
-| `/settings/billing` | `settings.billing.tsx` | app-shell + settings-nav | Subscription & billing |
-| `/notifications` | `notifications.tsx` | AppSidebar + AppWorkspaceBar | Inbox |
+| URL                 | File                   | Chrome                       | What it is             |
+| ------------------- | ---------------------- | ---------------------------- | ---------------------- |
+| `/settings`         | `settings.index.tsx`   | app-shell + settings-nav     | Account settings       |
+| `/settings/billing` | `settings.billing.tsx` | app-shell + settings-nav     | Subscription & billing |
+| `/notifications`    | `notifications.tsx`    | AppSidebar + AppWorkspaceBar | Inbox                  |
 
 Plus `__root.tsx` — the only root layout: html/head, the sonner toast host, `<Outlet />`.
 `src/routes/README.md` documents the filename → URL conventions.
@@ -241,6 +241,7 @@ shortcuts.
 ## 8. State layer
 
 ### `stores/progressStore.ts` — the learner record
+
 Persisted with zustand `persist`, name `algora-progress`, `version: 1`, with a `migrate`
 hook. Shape (`ProgressData`): `xp`, `level`, `streak` (`current`, `longest`,
 `lastActiveISO`, `freezesLeft`), and records keyed by slug/id for `algorithms`, `lessons`,
@@ -253,6 +254,7 @@ Actions: `awardXp`, `recordStepsWatched`, `recordMinutes`, `markLessonSection`,
 `setActivePath`, `resetAll`.
 
 Rules the store enforces:
+
 - **Mastery is derived, never stored as truth** — `computeMasteryPct()` from steps watched,
   lesson done, quiz score and problems solved.
 - Streaks use **local calendar days** (`dayKey`, `calendarDaysBetween`), not 24h windows.
@@ -261,6 +263,7 @@ Rules the store enforces:
   persist.
 
 ### Other stores
+
 - **`playerStore.ts`** — a `createPlayerStore()` **factory** provided through React context,
   so `/visualizer` compare mode can run two independent players. State: slug, run, index,
   isPlaying, loop, error, rawInputs; actions for play/pause/step/seek/first/last/milestones.
@@ -269,6 +272,7 @@ Rules the store enforces:
   to `/practice/results` (deliberately not persisted).
 
 ### SSR / hydration rule
+
 Persisted state is never read during the first render. `hooks/useHydrated.ts` returns false
 on the server and on the first client render, and `baselineProgress` supplies the SSR values,
 so server HTML and first client HTML are byte-identical. No `Math.random()` or `Date.now()`
@@ -278,17 +282,17 @@ in render — that is also why `lib/league.ts` uses a seeded `mulberry32` PRNG.
 
 ## 9. Pure logic libraries (`src/lib/`)
 
-| File | Responsibility |
-| --- | --- |
-| `xp.ts` | Level curve: `xpForLevel`, `levelFromXp`, `xpAtLevelStart`, `xpToNextLevel`, `progressPct` |
-| `recommend.ts` | `scoreAlgorithm`, `sortRecommended`, `nextBestAction` — powers dashboard, explore sort, mastery-map sidebar |
-| `session.ts` | Visualizer session scoring: `sessionXp`, `minutesFromSeconds`, `isRunComplete` (XP per step, 20-step cap, completion share) |
-| `runner.ts` | Practice execution: `stripTypes` (TS→JS), `entryName`, `deepEqual`, `workerSource`, `toResults`, `summarize`, `solveXp` (attempt + hint penalties) |
-| `review.ts` | SRS: `questionFor`, `cardFor`, `buildQueue`, `nextInterval`, `intervalLabel`, `gradeXp` |
-| `quests.ts` | `questCurrent`, `questState`, `periodKeyFor`, `periodEnd`, `formatCountdown`, `activePathPct`, `completedCategories` |
-| `achievements.ts` | `achievementCounter`, `evaluateAchievements`, `newlyUnlocked` — idempotent, re-derivable badges |
-| `league.ts` | Deterministic weekly cohort: `mulberry32`, `weekStart/End`, `isoWeek`, `weekDayKeys`, `buildLeague` |
-| `utils.ts` | `cn` class merge |
+| File              | Responsibility                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `xp.ts`           | Level curve: `xpForLevel`, `levelFromXp`, `xpAtLevelStart`, `xpToNextLevel`, `progressPct`                                                         |
+| `recommend.ts`    | `scoreAlgorithm`, `sortRecommended`, `nextBestAction` — powers dashboard, explore sort, mastery-map sidebar                                        |
+| `session.ts`      | Visualizer session scoring: `sessionXp`, `minutesFromSeconds`, `isRunComplete` (XP per step, 20-step cap, completion share)                        |
+| `runner.ts`       | Practice execution: `stripTypes` (TS→JS), `entryName`, `deepEqual`, `workerSource`, `toResults`, `summarize`, `solveXp` (attempt + hint penalties) |
+| `review.ts`       | SRS: `questionFor`, `cardFor`, `buildQueue`, `nextInterval`, `intervalLabel`, `gradeXp`                                                            |
+| `quests.ts`       | `questCurrent`, `questState`, `periodKeyFor`, `periodEnd`, `formatCountdown`, `activePathPct`, `completedCategories`                               |
+| `achievements.ts` | `achievementCounter`, `evaluateAchievements`, `newlyUnlocked` — idempotent, re-derivable badges                                                    |
+| `league.ts`       | Deterministic weekly cohort: `mulberry32`, `weekStart/End`, `isoWeek`, `weekDayKeys`, `buildLeague`                                                |
+| `utils.ts`        | `cn` class merge                                                                                                                                   |
 
 All take plain data in and return plain data out, which is what makes the 103-test suite
 possible without a DOM.
@@ -299,15 +303,15 @@ possible without a DOM.
 
 Typed by `data/types.ts`, no fetching anywhere.
 
-| File | Contents |
-| --- | --- |
-| `algorithms.ts` | `CATEGORY` list + **25 algorithms** (slug, name, one-liner, category, difficulty, complexity, estMinutes) |
-| `lessons.ts` | **6 lessons** mapped to algorithm slugs |
-| `problems.ts` | **11 practice problems** (incl. `two-sum`) with tests, starters, hints |
-| `paths.ts` | **3 DSA paths**: Interview Prep, Data Structures (most popular), Competitive Programming |
-| `quests.ts` | **12 quests** (daily + weekly) |
-| `achievements.ts` | **24 achievements** across lessons, problems, streaks, categories, paths, quests, level |
-| `user.ts` | `mockUser` — seeds the progress store on first run |
+| File              | Contents                                                                                                  |
+| ----------------- | --------------------------------------------------------------------------------------------------------- |
+| `algorithms.ts`   | `CATEGORY` list + **25 algorithms** (slug, name, one-liner, category, difficulty, complexity, estMinutes) |
+| `lessons.ts`      | **6 lessons** mapped to algorithm slugs                                                                   |
+| `problems.ts`     | **11 practice problems** (incl. `two-sum`) with tests, starters, hints                                    |
+| `paths.ts`        | **3 DSA paths**: Interview Prep, Data Structures (most popular), Competitive Programming                  |
+| `quests.ts`       | **12 quests** (daily + weekly)                                                                            |
+| `achievements.ts` | **24 achievements** across lessons, problems, streaks, categories, paths, quests, level                   |
+| `user.ts`         | `mockUser` — seeds the progress store on first run                                                        |
 
 ---
 
@@ -333,15 +337,15 @@ renderers behind `FrameView`.
 
 **Phase 4 — interactivity, one roadmap step per turn, zero pixel change:**
 
-| Step | Result |
-| --- | --- |
-| 1 | Dashboard live from real XP/streak/activity + `nextBestAction()` |
-| 2 | Mastery map node states and `/paths` completion from real mastery |
-| 3 | Session recording: `session.ts` + `useSession`, XP toasts, store-backed bookmarks |
-| 4 | Practice challenge: `runner.ts` + `useTestRunner` Worker with a 3s hard timeout |
-| 5 | Results screen from `resultStore`; `/review` as a working SRS session |
-| 6 | Quests + achievements derived from counters, one-time claims, period resets |
-| 7 | Leagues: deterministic seeded cohort, user placed by real weekly XP |
+| Step | Result                                                                            |
+| ---- | --------------------------------------------------------------------------------- |
+| 1    | Dashboard live from real XP/streak/activity + `nextBestAction()`                  |
+| 2    | Mastery map node states and `/paths` completion from real mastery                 |
+| 3    | Session recording: `session.ts` + `useSession`, XP toasts, store-backed bookmarks |
+| 4    | Practice challenge: `runner.ts` + `useTestRunner` Worker with a 3s hard timeout   |
+| 5    | Results screen from `resultStore`; `/review` as a working SRS session             |
+| 6    | Quests + achievements derived from counters, one-time claims, period resets       |
+| 7    | Leagues: deterministic seeded cohort, user placed by real weekly XP               |
 
 **Remaining** (see `ROADMAP.md`): Step 8 settings + notifications, Step 9 onboarding + auth
 flows, Step 10 global chrome (⌘K palette, global search, sidebar counters), and an optional

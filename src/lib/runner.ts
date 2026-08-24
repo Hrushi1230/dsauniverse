@@ -6,11 +6,12 @@
  * `src/hooks/useTestRunner.ts`.
  */
 
-import type { ProblemTest } from '@/data/types';
+import type { ProblemTest } from "@/content/types";
+import { IO_PREAMBLE_SOURCE, type ProblemIo } from "@/lib/problem-io";
 
-export type RunnerLang = 'js' | 'ts' | 'py';
+export type RunnerLang = "js" | "ts" | "py";
 
-export type TestOutcome = 'idle' | 'pass' | 'fail' | 'error';
+export type TestOutcome = "idle" | "pass" | "fail" | "error";
 
 export interface TestResult {
   id: string;
@@ -19,20 +20,21 @@ export interface TestResult {
   actual: string;
   expected: string;
   ms: number | null;
+  logs?: string[];
 }
 
 export interface RunSummary {
   passed: number;
   total: number;
   totalMs: number;
-  verdict: 'accepted' | 'failed' | 'error';
+  verdict: "accepted" | "failed" | "error";
 }
 
 /* ------------------------------ formatting ------------------------------ */
 
 /** Compact, deterministic display form for a test value. */
 export function formatValue(value: unknown): string {
-  if (value === undefined) return 'undefined';
+  if (value === undefined) return "undefined";
   try {
     return JSON.stringify(value) ?? String(value);
   } catch {
@@ -42,20 +44,20 @@ export function formatValue(value: unknown): string {
 
 /** Human-readable "Input: …" text for a test row. */
 export function formatArgs(input: unknown[]): string {
-  return input.map(formatValue).join(', ');
+  return input.map(formatValue).join(", ");
 }
 
 /** Structural equality with NaN treated as equal to NaN. */
 export function deepEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (typeof a === 'number' && typeof b === 'number') {
+  if (typeof a === "number" && typeof b === "number") {
     return Number.isNaN(a) && Number.isNaN(b);
   }
   if (Array.isArray(a) || Array.isArray(b)) {
     if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
     return a.every((v, i) => deepEqual(v, b[i]));
   }
-  if (a && b && typeof a === 'object' && typeof b === 'object') {
+  if (a && b && typeof a === "object" && typeof b === "object") {
     const ka = Object.keys(a as Record<string, unknown>);
     const kb = Object.keys(b as Record<string, unknown>);
     if (ka.length !== kb.length) return false;
@@ -74,204 +76,27 @@ export function deepEqual(a: unknown, b: unknown): boolean {
 export function entryName(code: string): string | null {
   const fn = /(?:^|\n)\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/.exec(code);
   if (fn?.[1]) return fn[1];
-  const arrow = /(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(/.exec(
-    code,
-  );
+  const arrow =
+    /(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(/.exec(
+      code,
+    );
   return arrow?.[1] ?? null;
 }
 
 /* ------------------------------ TS stripping ------------------------------ */
 
-type Ctx = 'params' | 'object' | 'block' | 'index';
-
-const TERMINATORS: Record<string, true> = { ',': true, ')': true, ';': true, '\n': true };
+import { transform } from "sucrase";
 
 /**
  * Remove TypeScript-only syntax so the source can run as plain JavaScript.
- * Handles parameter/return/variable annotations, `interface`/`type` aliases,
- * `as` assertions and non-null `!`. It is intentionally conservative: object
- * literal keys and template/string contents are never touched.
+ * Uses sucrase for robust handling of generics, `as const`, `satisfies`,
+ * parameter properties, arrow return types, and all other TS constructs.
  */
 export function stripTypes(src: string): string {
-  let out = '';
-  let i = 0;
-  const stack: Ctx[] = [];
-
-  const lastMeaningful = (): string => {
-    for (let k = out.length - 1; k >= 0; k -= 1) {
-      const ch = out[k]!;
-      if (ch !== ' ' && ch !== '\t' && ch !== '\n' && ch !== '\r') return ch;
-    }
-    return '';
-  };
-
-  const skipDeclaration = (from: number): number => {
-    // `interface X { … }` — skip to the matching closing brace.
-    let j = from;
-    while (j < src.length && src[j] !== '{') j += 1;
-    let depth = 0;
-    for (; j < src.length; j += 1) {
-      if (src[j] === '{') depth += 1;
-      else if (src[j] === '}') {
-        depth -= 1;
-        if (depth === 0) return j + 1;
-      }
-    }
-    return src.length;
-  };
-
-  while (i < src.length) {
-    const ch = src[i]!;
-
-    // strings + template literals: copy verbatim
-    if (ch === '"' || ch === "'" || ch === '`') {
-      const quote = ch;
-      out += ch;
-      i += 1;
-      while (i < src.length) {
-        out += src[i];
-        if (src[i] === '\\') {
-          out += src[i + 1] ?? '';
-          i += 2;
-          continue;
-        }
-        if (src[i] === quote) {
-          i += 1;
-          break;
-        }
-        i += 1;
-      }
-      continue;
-    }
-
-    // comments: copy verbatim
-    if (ch === '/' && src[i + 1] === '/') {
-      const end = src.indexOf('\n', i);
-      const stop = end === -1 ? src.length : end;
-      out += src.slice(i, stop);
-      i = stop;
-      continue;
-    }
-    if (ch === '/' && src[i + 1] === '*') {
-      const end = src.indexOf('*/', i);
-      const stop = end === -1 ? src.length : end + 2;
-      out += src.slice(i, stop);
-      i = stop;
-      continue;
-    }
-
-    // type-only declarations
-    if (/[\s;{}]|^$/.test(lastMeaningful() === '' ? '' : lastMeaningful()) || out === '') {
-      if (src.startsWith('interface', i) && /\s/.test(src[i + 9] ?? '')) {
-        i = skipDeclaration(i + 9);
-        continue;
-      }
-      const alias = /^type\s+[A-Za-z_$][\w$]*\s*(<[^=]*>)?\s*=/.exec(src.slice(i));
-      if (alias) {
-        let j = i + alias[0].length;
-        let depth = 0;
-        while (j < src.length) {
-          const c = src[j]!;
-          if (c === '{' || c === '(' || c === '[' || c === '<') depth += 1;
-          else if (c === '}' || c === ')' || c === ']' || c === '>') depth -= 1;
-          else if (depth <= 0 && (c === ';' || c === '\n')) break;
-          j += 1;
-        }
-        i = j + 1;
-        continue;
-      }
-    }
-
-    // bracket bookkeeping
-    if (ch === '(') {
-      stack.push('params');
-      out += ch;
-      i += 1;
-      continue;
-    }
-    if (ch === '[') {
-      stack.push('index');
-      out += ch;
-      i += 1;
-      continue;
-    }
-    if (ch === '{') {
-      const prev = lastMeaningful();
-      stack.push('=(,:[?'.includes(prev) || prev === 'n' ? 'object' : 'block');
-      out += ch;
-      i += 1;
-      continue;
-    }
-    if (ch === ')' || ch === ']' || ch === '}') {
-      stack.pop();
-      out += ch;
-      i += 1;
-      continue;
-    }
-
-    // non-null assertion
-    if (ch === '!' && src[i + 1] !== '=' && /[\w$)\]]/.test(lastMeaningful())) {
-      i += 1;
-      continue;
-    }
-
-    // `as Type`
-    if (src.startsWith('as ', i) && /[\w$)\]"'`]/.test(lastMeaningful())) {
-      let j = i + 3;
-      while (j < src.length && /[\w$<>[\]|&.\s]/.test(src[j]!) && src[j] !== '\n') j += 1;
-      i = j;
-      continue;
-    }
-
-    // optional parameter / property marker
-    if (ch === '?' && src[i + 1] === ':' && stack[stack.length - 1] === 'params') {
-      i += 1;
-      continue;
-    }
-
-    // annotations
-    if (ch === ':') {
-      const ctx = stack[stack.length - 1];
-      const inObjectLiteral = ctx === 'object' || ctx === 'index';
-      if (!inObjectLiteral) {
-        let j = i + 1;
-        let depth = 0;
-        while (j < src.length) {
-          const c = src[j]!;
-          if (c === '{' && depth === 0) {
-            // `: { a: number }` is an inline object type; a bare `{` after the
-            // annotation text is the function body and ends the annotation.
-            if (src.slice(i + 1, j).trim() !== '') break;
-            let braces = 0;
-            for (; j < src.length; j += 1) {
-              if (src[j] === '{') braces += 1;
-              else if (src[j] === '}') {
-                braces -= 1;
-                if (braces === 0) {
-                  j += 1;
-                  break;
-                }
-              }
-            }
-            continue;
-          }
-          if (c === '(' || c === '[' || c === '<' || c === '{') depth += 1;
-          else if (c === ')' && depth === 0) break;
-          else if (c === ')' || c === ']' || c === '>' || c === '}') depth -= 1;
-          else if (depth === 0 && (TERMINATORS[c] || c === '=')) break;
-          j += 1;
-        }
-        i = j;
-
-        continue;
-      }
-    }
-
-    out += ch;
-    i += 1;
-  }
-
-  return out;
+  return transform(src, {
+    transforms: ["typescript"],
+    disableESTransforms: true,
+  }).code;
 }
 
 /* ------------------------------ worker source ------------------------------ */
@@ -283,32 +108,82 @@ export interface RunRequest {
   tests: ProblemTest[];
 }
 
-/** Source of the sandbox worker that executes user code against the tests. */
-export function workerSource(): string {
+/**
+ * Source of the sandbox worker that executes user code against the tests.
+ *
+ * `io` describes how to turn a test's flat JSON into the `TreeNode`/`ListNode`
+ * arguments the starter code declares, and how to turn the return value back
+ * into something comparable with `expected`. Omit it and inputs are applied raw,
+ * which is what all but ten catalog problems want.
+ */
+export function workerSource(code: string, entry: string, io?: ProblemIo): string {
+  const argCodecs = io ? JSON.stringify(io.args) : "null";
+  const returnCodec = io ? JSON.stringify(io.returns) : '"raw"';
   return `
+delete self.fetch;
+delete self.XMLHttpRequest;
+delete self.WebSocket;
+delete self.indexedDB;
+
+var __dateNow = Date.now;
+var __now = self.performance ? function () { return self.performance.now(); } : function () { return __dateNow(); };
+Math.random = () => 0.5;
+Date.now = () => 0;
+
+var __logs = [];
+console.log = function() {
+  if (__logs.length < 50) {
+    var args = Array.prototype.slice.call(arguments);
+    var msg = args.map(function(a) { 
+      try { return typeof a === 'object' ? JSON.stringify(a) : String(a); } 
+      catch (e) { return String(a); }
+    }).join(" ");
+    __logs.push(msg);
+  } else if (__logs.length === 50) {
+    __logs.push("... [console output truncated] ...");
+  }
+};
+
+${IO_PREAMBLE_SOURCE}
+
+${code}
+
 self.onmessage = function (event) {
   var data = event.data;
   var results = [];
-  var fn;
-  try {
-    var factory = new Function(data.code + "\\nreturn typeof " + data.entry + " === 'function' ? " + data.entry + " : null;");
-    fn = factory();
-  } catch (err) {
-    self.postMessage({ kind: 'compile-error', message: String(err && err.message ? err.message : err) });
-    return;
-  }
+  var fn = typeof ${entry} === 'function' ? ${entry} : null;
+  var __argCodecs = ${argCodecs};
+  var __returnCodec = ${returnCodec};
+
   if (!fn) {
-    self.postMessage({ kind: 'compile-error', message: 'No function named ' + data.entry + ' was found.' });
+    self.postMessage({ kind: 'compile-error', message: 'No function named ' + "${entry}" + ' was found.' });
     return;
   }
+  
   for (var i = 0; i < data.tests.length; i += 1) {
     var test = data.tests[i];
-    var started = (self.performance || Date).now();
+    var started = __now();
+    __logs = [];
     try {
-      var actual = fn.apply(null, JSON.parse(JSON.stringify(test.input)));
-      results.push({ id: test.id, ok: true, actual: actual === undefined ? null : actual, undef: actual === undefined, ms: (self.performance || Date).now() - started });
+      var __inputs = __marshalArgs(JSON.parse(JSON.stringify(test.input)), __argCodecs);
+      var __raw = fn.apply(null, __inputs);
+      var actual = __raw === undefined ? null : __marshalReturn(__raw, __returnCodec);
+      results.push({
+        id: test.id,
+        ok: true,
+        actual: actual,
+        undef: __raw === undefined,
+        ms: __now() - started,
+        logs: __logs.slice()
+      });
     } catch (err) {
-      results.push({ id: test.id, ok: false, message: String(err && err.message ? err.message : err), ms: (self.performance || Date).now() - started });
+      results.push({ 
+        id: test.id, 
+        ok: false, 
+        message: String(err && err.message ? err.message : err), 
+        ms: __now() - started,
+        logs: __logs.slice()
+      });
     }
   }
   self.postMessage({ kind: 'done', results: results });
@@ -319,22 +194,38 @@ self.onmessage = function (event) {
 /** Convert raw worker output into display rows. */
 export function toResults(
   tests: ProblemTest[],
-  raw: Array<{ id: string; ok: boolean; actual?: unknown; undef?: boolean; message?: string; ms: number }>,
+  raw: Array<{
+    id: string;
+    ok: boolean;
+    actual?: unknown;
+    undef?: boolean;
+    message?: string;
+    ms: number;
+    logs?: string[];
+  }>,
 ): TestResult[] {
   return tests.map((test) => {
     const row = raw.find((r) => r.id === test.id);
     const expected = formatValue(test.expected);
-    if (!row) return { id: test.id, outcome: 'idle', actual: '—', expected, ms: null };
+    if (!row) return { id: test.id, outcome: "idle", actual: "—", expected, ms: null };
     if (!row.ok) {
-      return { id: test.id, outcome: 'error', actual: row.message ?? 'Runtime error', expected, ms: Math.round(row.ms) };
+      return {
+        id: test.id,
+        outcome: "error",
+        actual: row.message ?? "Runtime error",
+        expected,
+        ms: Math.round(row.ms),
+        logs: row.logs,
+      };
     }
     const actual = row.undef ? undefined : row.actual;
     return {
       id: test.id,
-      outcome: deepEqual(actual, test.expected) ? 'pass' : 'fail',
+      outcome: deepEqual(actual, test.expected) ? "pass" : "fail",
       actual: formatValue(actual),
       expected,
       ms: Math.round(row.ms),
+      logs: row.logs,
     };
   });
 }
@@ -342,14 +233,14 @@ export function toResults(
 /** Aggregate verdict for a finished run. */
 export function summarize(results: TestResult[]): RunSummary {
   const total = results.length;
-  const passed = results.filter((r) => r.outcome === 'pass').length;
+  const passed = results.filter((r) => r.outcome === "pass").length;
   const totalMs = results.reduce((sum, r) => sum + (r.ms ?? 0), 0);
-  const errored = results.some((r) => r.outcome === 'error');
+  const errored = results.some((r) => r.outcome === "error");
   return {
     passed,
     total,
     totalMs: Math.round(totalMs),
-    verdict: passed === total && total > 0 ? 'accepted' : errored ? 'error' : 'failed',
+    verdict: passed === total && total > 0 ? "accepted" : errored ? "error" : "failed",
   };
 }
 
@@ -357,5 +248,8 @@ export function summarize(results: TestResult[]): RunSummary {
 export function solveXp(baseXp: number, attempts: number, hintsUsed: number): number {
   const attemptPenalty = Math.min(Math.max(attempts - 1, 0) * 0.1, 0.4);
   const hintPenalty = Math.min(hintsUsed * 0.1, 0.3);
-  return Math.max(Math.round(baseXp * (1 - attemptPenalty - hintPenalty)), Math.round(baseXp * 0.3));
+  return Math.max(
+    Math.round(baseXp * (1 - attemptPenalty - hintPenalty)),
+    Math.round(baseXp * 0.3),
+  );
 }

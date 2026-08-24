@@ -1,11 +1,24 @@
 import { Link } from "@tanstack/react-router";
+import {
+  SITE_NAV,
+  SITE_FOOTER_COLS,
+  getFooterLinkTarget,
+  type SiteNavKey as NavKey,
+} from "@/content/nav";
 
 export function AlgoraGlyph({ size = 22 }: { size?: number }) {
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
+    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
       <line x1="8" y1="22" x2="24" y2="10" stroke="var(--primary)" strokeWidth="1.75" />
       <circle cx="8" cy="22" r="4" fill="var(--card)" stroke="var(--primary)" strokeWidth="1.75" />
-      <circle cx="24" cy="10" r="4" fill="var(--primary)" stroke="var(--primary)" strokeWidth="1.75" />
+      <circle
+        cx="24"
+        cy="10"
+        r="4"
+        fill="var(--primary)"
+        stroke="var(--primary)"
+        strokeWidth="1.75"
+      />
     </svg>
   );
 }
@@ -21,23 +34,17 @@ export function Wordmark() {
   );
 }
 
-type NavKey = "Learn" | "Visualizer" | "Paths" | "Compete" | "Pricing" | "For educators";
-
 export function SiteNav({ active }: { active?: NavKey }) {
-  const links: { label: NavKey; to: string }[] = [
-    { label: "Learn", to: "/" },
-    { label: "Visualizer", to: "/visualizer" },
-    { label: "Paths", to: "/paths" },
-    { label: "Compete", to: "/" },
-    { label: "Pricing", to: "/pricing" },
-    { label: "For educators", to: "/campus" },
-  ];
+  const links = SITE_NAV;
 
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-card/95 backdrop-blur">
       <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
         <Wordmark />
-        <nav className="flex items-center gap-1 font-sans text-[15px] text-foreground">
+        <nav
+          aria-label="Main"
+          className="flex items-center gap-1 font-sans text-[15px] text-foreground"
+        >
           {links.map((l, i) => {
             const isActive = active === l.label;
             return (
@@ -80,36 +87,36 @@ export function SiteNav({ active }: { active?: NavKey }) {
 }
 
 export function SiteFooter() {
-  const cols = [
-    { h: "PRODUCT", links: ["Visualizer", "Paths", "Compete", "Pricing", "Changelog"] },
-    { h: "LEARN", links: ["Data Structures", "Algorithms", "Interview Prep", "Study Plans", "Glossary"] },
-    { h: "COMPANY", links: ["About", "Blog", "Careers", "Contact"] },
-    { h: "LEGAL", links: ["Terms", "Privacy", "Security", "Cookies"] },
-  ];
+  const cols = SITE_FOOTER_COLS;
   return (
     <footer className="mt-10 border-t border-hairline">
       <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_2.5fr] gap-8 px-8 py-14">
         <div>
           <Wordmark />
-          <div className="mt-3 font-sans text-sm text-muted-foreground">See the algorithm think.</div>
+          <div className="mt-3 font-sans text-sm text-muted-foreground">
+            See the algorithm think.
+          </div>
           <div className="mt-2 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
         </div>
-        <div className="grid grid-cols-4 gap-6">
+        <nav aria-label="Footer navigation" className="grid grid-cols-4 gap-6">
           {cols.map((c) => (
             <div key={c.h}>
               <div className="mb-3 font-mono text-[11px] tracking-wider text-primary">{c.h}</div>
               <ul className="space-y-2">
                 {c.links.map((l) => (
                   <li key={l}>
-                    <a href="#" className="font-sans text-sm text-foreground/80 hover:text-primary">
+                    <Link
+                      to={getFooterLinkTarget(l)}
+                      className="font-sans text-sm text-foreground/80 hover:text-primary transition-colors"
+                    >
                       {l}
-                    </a>
+                    </Link>
                   </li>
                 ))}
               </ul>
             </div>
           ))}
-        </div>
+        </nav>
       </div>
     </footer>
   );

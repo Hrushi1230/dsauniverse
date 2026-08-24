@@ -2,9 +2,9 @@
  * Spaced-repetition queue helpers. Card content is generated from the algorithm
  * catalog so every algorithm a student has touched becomes reviewable.
  */
-import { CATEGORY_META, algorithms, getAlgorithm } from '@/data/algorithms';
-import type { Algorithm } from '@/data/types';
-import type { ProgressData, ReviewCard } from '@/stores/progressStore';
+import { CATEGORY_META, getAlgorithm, getAlgorithms } from "@/content/algorithms";
+import type { Algorithm } from "@/content/types";
+import type { ProgressData, ReviewCard } from "@/stores/progressStore";
 
 export interface ReviewQuestion {
   slug: string;
@@ -17,40 +17,40 @@ export interface ReviewQuestion {
 /** Hand-written prompts for the algorithms students meet first. */
 const OVERRIDES: Record<string, { question: string; answer: string; explanation: string }> = {
   bfs: {
-    question: 'What data structure does BFS use to track the frontier?',
-    answer: 'A queue (FIFO)',
+    question: "What data structure does BFS use to track the frontier?",
+    answer: "A queue (FIFO)",
     explanation:
-      'BFS explores nodes level by level using a queue to track the frontier (next nodes to visit) in first-in, first-out order.',
+      "BFS explores nodes level by level using a queue to track the frontier (next nodes to visit) in first-in, first-out order.",
   },
   dfs: {
-    question: 'What data structure does DFS use to track the path?',
-    answer: 'A stack (LIFO)',
+    question: "What data structure does DFS use to track the path?",
+    answer: "A stack (LIFO)",
     explanation:
-      'DFS follows one branch as deep as possible, using an explicit stack — or the call stack during recursion — to remember where to backtrack to.',
+      "DFS follows one branch as deep as possible, using an explicit stack — or the call stack during recursion — to remember where to backtrack to.",
   },
-  'binary-search': {
-    question: 'What must be true of the input before binary search is valid?',
-    answer: 'The array must be sorted',
+  "binary-search": {
+    question: "What must be true of the input before binary search is valid?",
+    answer: "The array must be sorted",
     explanation:
-      'Each comparison discards half of the range, which is only sound when the data is ordered. Sorting first costs O(n log n).',
+      "Each comparison discards half of the range, which is only sound when the data is ordered. Sorting first costs O(n log n).",
   },
   quicksort: {
-    question: 'What makes quicksort degrade to O(n²)?',
-    answer: 'Consistently bad pivots',
+    question: "What makes quicksort degrade to O(n²)?",
+    answer: "Consistently bad pivots",
     explanation:
-      'When every pivot splits off a single element — for example the first element of already-sorted data — the recursion depth becomes n instead of log n.',
+      "When every pivot splits off a single element — for example the first element of already-sorted data — the recursion depth becomes n instead of log n.",
   },
-  'merge-sort': {
-    question: 'Why is merge sort stable while quicksort is not?',
-    answer: 'Merging keeps equal elements in order',
+  "merge-sort": {
+    question: "Why is merge sort stable while quicksort is not?",
+    answer: "Merging keeps equal elements in order",
     explanation:
-      'The merge step always takes from the left run on a tie, so equal keys never cross. Quicksort swaps across the array and loses that guarantee.',
+      "The merge step always takes from the left run on a tie, so equal keys never cross. Quicksort swaps across the array and loses that guarantee.",
   },
   dijkstra: {
     question: "Which structure gives Dijkstra its log factor?",
-    answer: 'A min-priority queue (heap)',
+    answer: "A min-priority queue (heap)",
     explanation:
-      'Dijkstra repeatedly extracts the closest unsettled node. A binary heap makes that extraction O(log n) instead of O(n).',
+      "Dijkstra repeatedly extracts the closest unsettled node. A binary heap makes that extraction O(log n) instead of O(n).",
   },
 };
 
@@ -98,7 +98,7 @@ export function buildQueue(state: ProgressData, now: Date = new Date()): ReviewQ
     scored.push({ slug, due });
   }
 
-  for (const algorithm of algorithms) {
+  for (const algorithm of getAlgorithms()) {
     if (seen.has(algorithm.slug)) continue;
     const entry = state.algorithms[algorithm.slug];
     if (!entry || entry.masteryPct <= 0) continue;
@@ -124,8 +124,8 @@ export function nextInterval(card: ReviewCard, grade: number): number {
 
 /** Compact human label for an interval in days. */
 export function intervalLabel(days: number): string {
-  if (days < 1) return '<1d';
-  if (days === 1) return '1d';
+  if (days < 1) return "<1d";
+  if (days === 1) return "1d";
   if (days < 30) return `${days}d`;
   const months = Math.round(days / 30);
   return `${months}mo`;

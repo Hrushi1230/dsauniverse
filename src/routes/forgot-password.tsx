@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { useState } from "react";
 import { KeyRound, Mail } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
 import { Input } from "@/components/ui/input";
@@ -27,6 +28,16 @@ export const Route = createFileRoute("/forgot-password")({
 });
 
 function ForgotPasswordPage() {
+  const navigate = useNavigate();
+  const [email, setEmail] = useState("");
+  const [sent, setSent] = useState(false);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email) return;
+    setSent(true);
+  };
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
       <header className="shrink-0 border-b border-hairline bg-card">
@@ -67,47 +78,65 @@ function ForgotPasswordPage() {
             </h1>
 
             <p className="mx-auto mt-3 max-w-[320px] text-center font-mono text-[13px] leading-relaxed text-muted-foreground">
-              Enter your account email and we'll send a secure reset link.
+              {sent
+                ? `We've sent a password reset link to ${email}.`
+                : "Enter your account email and we'll send a secure reset link."}
             </p>
 
-            <form
-              className="mt-6 space-y-4"
-              onSubmit={(e) => {
-                e.preventDefault();
-              }}
-            >
-              <div className="space-y-1.5">
-                <Label
-                  htmlFor="reset-email"
-                  className="font-mono text-[11px] uppercase tracking-wider text-foreground"
-                >
-                  Email
-                </Label>
-                <div className="relative">
-                  <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                  <Input
-                    id="reset-email"
-                    type="email"
-                    placeholder="Enter your email address"
-                    className="h-12 rounded-xl border-hairline bg-card pl-11 font-mono text-[14px] placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
-                  />
+            {!sent ? (
+              <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+                <div className="space-y-1.5">
+                  <Label
+                    htmlFor="reset-email"
+                    className="font-mono text-[11px] uppercase tracking-wider text-foreground"
+                  >
+                    Email
+                  </Label>
+                  <div className="relative">
+                    <Mail className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <Input
+                      id="reset-email"
+                      type="email"
+                      required
+                      placeholder="Enter your email address"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      className="h-12 rounded-xl border-hairline bg-card pl-11 font-mono text-[14px] placeholder:text-muted-foreground/70 focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
+                    />
+                  </div>
                 </div>
+
+                <button
+                  type="submit"
+                  className="h-12 w-full rounded-xl bg-primary font-mono text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+                >
+                  Send reset link
+                </button>
+
+                <Link
+                  to="/login"
+                  className="flex h-12 w-full items-center justify-center rounded-xl border border-hairline bg-card font-mono text-[15px] font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  Back to log in
+                </Link>
+              </form>
+            ) : (
+              <div className="mt-6 space-y-4">
+                <button
+                  type="button"
+                  onClick={() => navigate({ to: "/reset-password" })}
+                  className="h-12 w-full rounded-xl bg-primary font-mono text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+                >
+                  Open reset link (Demo)
+                </button>
+                <Link
+                  to="/login"
+                  className="flex h-12 w-full items-center justify-center rounded-xl border border-hairline bg-card font-mono text-[15px] font-medium text-foreground transition-colors hover:bg-secondary"
+                >
+                  Back to log in
+                </Link>
               </div>
-
-              <button
-                type="submit"
-                className="h-12 w-full rounded-xl bg-primary font-mono text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
-              >
-                Send reset link
-              </button>
-
-              <Link
-                to="/login"
-                className="flex h-12 w-full items-center justify-center rounded-xl border border-hairline bg-card font-mono text-[15px] font-medium text-foreground transition-colors hover:bg-secondary"
-              >
-                Back to log in
-              </Link>
-            </form>
+            )}
 
             <p className="mt-4 text-center font-mono text-[12px] text-muted-foreground">
               The link expires in 30 minutes.
@@ -116,7 +145,11 @@ function ForgotPasswordPage() {
 
           <p className="mt-6 text-center font-mono text-[13px] text-muted-foreground">
             Didn't get it? Check spam or{" "}
-            <button type="button" className="text-primary hover:underline">
+            <button
+              type="button"
+              onClick={() => setSent(false)}
+              className="text-primary hover:underline"
+            >
               resend
             </button>
           </p>

@@ -2,14 +2,14 @@
  * Achievement evaluation. Every badge is a pure function of `progressStore` data, so
  * unlocking is idempotent and can be re-derived at any time.
  */
-import { getAlgorithm } from '@/data/algorithms';
-import { achievements } from '@/data/achievements';
-import { lessons } from '@/data/lessons';
-import { paths } from '@/data/paths';
-import { quests } from '@/data/quests';
-import type { Achievement } from '@/data/types';
-import type { ProgressData } from '@/stores/progressStore';
-import { levelFromXp } from './xp';
+import { getAlgorithm } from "@/content/algorithms";
+import { getAchievements } from "@/content/achievements";
+import { getLessons } from "@/content/lessons";
+import { getPaths } from "@/content/paths";
+import { getQuests } from "@/content/quests";
+import type { Achievement } from "@/content/types";
+import type { ProgressData } from "@/stores/progressStore";
+import { levelFromXp } from "./xp";
 
 export interface AchievementState {
   achievement: Achievement;
@@ -27,7 +27,7 @@ function lessonsDone(state: ProgressData): string[] {
 }
 
 function categoryLessonProgress(state: ProgressData, category: string): [number, number] {
-  const inCategory = lessons.filter(
+  const inCategory = getLessons().filter(
     (l) => getAlgorithm(l.algorithmSlug)?.category === category,
   );
   const done = inCategory.filter((l) => state.lessons[l.slug]?.completedAt).length;
@@ -35,11 +35,9 @@ function categoryLessonProgress(state: ProgressData, category: string): [number,
 }
 
 function pathsComplete(state: ProgressData): number {
-  return paths.filter((p) => {
+  return getPaths().filter((p) => {
     const slugs = p.modules.flatMap((m) => m.itemSlugs);
-    return (
-      slugs.length > 0 && slugs.every((s) => (state.algorithms[s]?.masteryPct ?? 0) >= 60)
-    );
+    return slugs.length > 0 && slugs.every((s) => (state.algorithms[s]?.masteryPct ?? 0) >= 60);
   }).length;
 }
 
@@ -57,82 +55,79 @@ export function achievementCounter(
   const done = lessonsDone(state);
   const solved = solvedProblems(state);
   const claimed = Object.entries(state.quests).filter(([, q]) => Boolean(q.claimedAt));
-  const claimedOf = (kind: 'daily' | 'weekly') =>
-    claimed.filter(([id]) => quests.find((q) => q.id === id)?.kind === kind).length;
+  const claimedOf = (kind: "daily" | "weekly") =>
+    claimed.filter(([id]) => getQuests().find((q) => q.id === id)?.kind === kind).length;
 
   switch (achievement.id) {
-    case 'first-steps':
+    case "first-steps":
       return [done.length, 1];
-    case 'quick-learner':
+    case "quick-learner":
       return [done.length, 5];
-    case 'scholar':
+    case "scholar":
       return [done.length, 25];
-    case 'master-of-lessons':
-      return [done.length, Math.max(1, lessons.length)];
-    case 'first-blood':
+    case "master-of-lessons":
+      return [done.length, Math.max(1, getLessons().length)];
+    case "first-blood":
       return [solved.length, 1];
-    case 'problem-solver':
+    case "problem-solver":
       return [solved.length, 10];
-    case 'grinder':
+    case "grinder":
       return [solved.length, 50];
-    case 'perfectionist':
-      return [
-        Object.values(state.problems).filter((p) => p.solvedAt && p.attempts <= 1).length,
-        1,
-      ];
-    case 'speed-demon':
+    case "perfectionist":
+      return [Object.values(state.problems).filter((p) => p.solvedAt && p.attempts <= 1).length, 1];
+    case "speed-demon":
       return [
         Object.values(state.problems).filter(
           (p) => p.solvedAt && (p.bestRuntimeMs ?? Infinity) <= 300_000,
         ).length,
         1,
       ];
-    case 'streak-3':
+    case "streak-3":
       return [state.streak.longest, 3];
-    case 'streak-7':
+    case "streak-7":
       return [state.streak.longest, 7];
-    case 'streak-30':
+    case "streak-30":
       return [state.streak.longest, 30];
-    case 'graph-explorer':
-      return categoryLessonProgress(state, 'graphs');
-    case 'sorting-savant':
-      return categoryLessonProgress(state, 'sorting');
-    case 'tree-hugger':
-      return categoryLessonProgress(state, 'trees');
-    case 'hash-master':
-      return categoryLessonProgress(state, 'hashing');
-    case 'path-finisher':
+    case "graph-explorer":
+      return categoryLessonProgress(state, "graphs");
+    case "sorting-savant":
+      return categoryLessonProgress(state, "sorting");
+    case "tree-hugger":
+      return categoryLessonProgress(state, "trees");
+    case "hash-master":
+      return categoryLessonProgress(state, "hashing");
+    case "path-finisher":
       return [pathsComplete(state), 1];
-    case 'path-collector':
-      return [pathsComplete(state), Math.max(1, paths.length)];
-    case 'quiz-whiz':
+    case "path-collector":
+      return [pathsComplete(state), Math.max(1, getPaths().length)];
+    case "quiz-whiz":
       return [Object.values(state.lessons).filter((l) => (l.quizScore ?? 0) >= 100).length, 10];
-    case 'night-owl':
-      return [nightOrEarly(state, 'night'), 1];
-    case 'early-bird':
-      return [nightOrEarly(state, 'early'), 1];
-    case 'quest-champion':
-      return [claimedOf('daily'), 20];
-    case 'weekly-warrior':
-      return [claimedOf('weekly'), 10];
-    case 'level-10':
+    case "night-owl":
+      return [nightOrEarly(state, "night"), 1];
+    case "early-bird":
+      return [nightOrEarly(state, "early"), 1];
+    case "quest-champion":
+      return [claimedOf("daily"), 20];
+    case "weekly-warrior":
+      return [claimedOf("weekly"), 10];
+    case "level-10":
       return [levelFromXp(state.xp), 10];
     default:
       return [0, 1];
   }
 }
 
-function nightOrEarly(state: ProgressData, when: 'night' | 'early'): number {
+function nightOrEarly(state: ProgressData, when: "night" | "early"): number {
   return Object.values(state.lessons).filter((l) => {
     if (!l.completedAt) return false;
     const h = new Date(l.completedAt).getHours();
-    return when === 'night' ? h >= 0 && h < 4 : h < 7;
+    return when === "night" ? h >= 0 && h < 4 : h < 7;
   }).length;
 }
 
 /** Derived state for every achievement in the catalog. */
 export function evaluateAchievements(state: ProgressData): AchievementState[] {
-  return achievements.map((achievement) => {
+  return getAchievements().map((achievement) => {
     const [current, target] = achievementCounter(achievement, state);
     const stored = state.achievements[achievement.id];
     const reached = current >= target;

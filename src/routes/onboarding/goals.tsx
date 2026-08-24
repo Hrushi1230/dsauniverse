@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, BookOpen, Check, Lightbulb, Target, Trophy } from "lucide-react";
 import {
   OnboardingFooter,
@@ -29,49 +30,75 @@ export const Route = createFileRoute("/onboarding/goals")({
   }),
 });
 
-const GOALS = [
+type GoalKey = "interview" | "coursework" | "competitive" | "curiosity";
+type Commitment = "casual" | "steady" | "focused" | "intense";
+type ExpLevel = "beginner" | "intermediate" | "advanced";
+
+const GOALS: { key: GoalKey; icon: typeof Target; title: string; body: string }[] = [
   {
+    key: "interview",
     icon: Target,
     title: "Interview prep",
     body: "Crack FAANG-style DS&A questions.",
-    selected: true,
   },
   {
+    key: "coursework",
     icon: BookOpen,
     title: "Ace my coursework",
     body: "Keep up with CS classes and exams.",
-    selected: true,
   },
   {
+    key: "competitive",
     icon: Trophy,
     title: "Competitive programming",
     body: "Train speed and pattern recognition.",
-    selected: false,
   },
   {
+    key: "curiosity",
     icon: Lightbulb,
     title: "Curiosity & fundamentals",
     body: "Truly understand how algorithms work.",
-    selected: false,
   },
 ];
 
-function Segmented({ options, active }: { options: string[]; active: string }) {
+const COMMITMENTS: { key: Commitment; label: string }[] = [
+  { key: "casual", label: "Casual · 1–2h" },
+  { key: "steady", label: "Steady · 3–5h" },
+  { key: "focused", label: "Focused · 6–9h" },
+  { key: "intense", label: "Intense · 10h+" },
+];
+
+const LEVELS: { key: ExpLevel; label: string }[] = [
+  { key: "beginner", label: "Beginner" },
+  { key: "intermediate", label: "Intermediate" },
+  { key: "advanced", label: "Advanced" },
+];
+
+function Segmented<T extends string>({
+  options,
+  active,
+  onSelect,
+}: {
+  options: { key: T; label: string }[];
+  active: T;
+  onSelect: (key: T) => void;
+}) {
   return (
     <div className="inline-flex overflow-hidden rounded-xl border border-hairline bg-card">
       {options.map((option, i) => (
         <button
-          key={option}
+          key={option.key}
           type="button"
+          onClick={() => onSelect(option.key)}
           className={[
             "h-10 px-6 font-mono text-[13px] transition-colors",
             i > 0 ? "border-l border-hairline" : "",
-            option === active
+            option.key === active
               ? "bg-primary text-primary-foreground"
               : "text-foreground hover:bg-secondary",
           ].join(" ")}
         >
-          {option}
+          {option.label}
         </button>
       ))}
     </div>
@@ -79,6 +106,35 @@ function Segmented({ options, active }: { options: string[]; active: string }) {
 }
 
 function GoalsPage() {
+  const navigate = useNavigate();
+  const [selectedGoals, setSelectedGoals] = useState<Set<GoalKey>>(
+    new Set(["interview", "coursework"]),
+  );
+  const [commitment, setCommitment] = useState<Commitment>("steady");
+  const [level, setLevel] = useState<ExpLevel>("intermediate");
+
+  const toggleGoal = useCallback((key: GoalKey) => {
+    setSelectedGoals((prev) => {
+      const next = new Set(prev);
+      if (next.has(key)) next.delete(key);
+      else next.add(key);
+      return next;
+    });
+  }, []);
+
+  const handleContinue = useCallback(() => {
+    /* Store goals in sessionStorage for the assessment/path pages to read */
+    sessionStorage.setItem(
+      "algora-onboarding",
+      JSON.stringify({
+        goals: Array.from(selectedGoals),
+        commitment,
+        level,
+      }),
+    );
+    navigate({ to: "/onboarding/assessment" });
+  }, [selectedGoals, commitment, level, navigate]);
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
       <OnboardingTopBar current={1} right={<Link to="/paths">Skip for now</Link>} />
@@ -96,50 +152,48 @@ function GoalsPage() {
           </p>
 
           <div className="mt-5 grid grid-cols-2 gap-4">
-            {GOALS.map(({ icon: Icon, title, body, selected }) => (
-              <button
-                key={title}
-                type="button"
-                className={[
-                  "flex items-center gap-4 rounded-xl border px-5 py-4 text-left transition-colors",
-                  selected
-                    ? "border-primary bg-primary-tint/50"
-                    : "border-hairline bg-card hover:bg-secondary/60",
-                ].join(" ")}
-              >
-                <Icon className="h-7 w-7 shrink-0 text-primary" strokeWidth={1.6} />
-                <div className="min-w-0 flex-1">
-                  <div className="text-[15px] font-semibold text-foreground">{title}</div>
-                  <div className="mt-0.5 text-[13px] text-muted-foreground">{body}</div>
-                </div>
-                {selected ? (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
-                    <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />
-                  </span>
-                ) : (
-                  <span className="h-5 w-5 rounded-full border border-hairline" />
-                )}
-              </button>
-            ))}
+            {GOALS.map(({ key, icon: Icon, title, body }) => {
+              const selected = selectedGoals.has(key);
+              return (
+                <button
+                  key={key}
+                  type="button"
+                  onClick={() => toggleGoal(key)}
+                  className={[
+                    "flex items-center gap-4 rounded-xl border px-5 py-4 text-left transition-colors",
+                    selected
+                      ? "border-primary bg-primary-tint/50"
+                      : "border-hairline bg-card hover:bg-secondary/60",
+                  ].join(" ")}
+                >
+                  <Icon className="h-7 w-7 shrink-0 text-primary" strokeWidth={1.6} />
+                  <div className="min-w-0 flex-1">
+                    <div className="text-[15px] font-semibold text-foreground">{title}</div>
+                    <div className="mt-0.5 text-[13px] text-muted-foreground">{body}</div>
+                  </div>
+                  {selected ? (
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                      <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3} />
+                    </span>
+                  ) : (
+                    <span className="h-5 w-5 rounded-full border border-hairline" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <div className="mt-6">
             <div className="font-mono text-[13px] text-foreground">Weekly time commitment</div>
             <div className="mt-2">
-              <Segmented
-                options={["Casual · 1–2h", "Steady · 3–5h", "Focused · 6–9h", "Intense · 10h+"]}
-                active="Steady · 3–5h"
-              />
+              <Segmented options={COMMITMENTS} active={commitment} onSelect={setCommitment} />
             </div>
           </div>
 
           <div className="mt-5">
             <div className="font-mono text-[13px] text-foreground">Experience level</div>
             <div className="mt-2">
-              <Segmented
-                options={["Beginner", "Intermediate", "Advanced"]}
-                active="Intermediate"
-              />
+              <Segmented options={LEVELS} active={level} onSelect={setLevel} />
             </div>
           </div>
 
@@ -151,12 +205,14 @@ function GoalsPage() {
             >
               Back
             </button>
-            <Link
-              to="/onboarding/assessment"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-8 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+            <button
+              type="button"
+              onClick={handleContinue}
+              disabled={selectedGoals.size === 0}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-8 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow disabled:opacity-50"
             >
               Continue <ArrowRight className="h-4 w-4" />
-            </Link>
+            </button>
           </div>
         </div>
       </main>

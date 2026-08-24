@@ -1,4 +1,25 @@
-import type { AlgorithmRun, AuxPanel, Frame, Step } from "@/engine/types";
+import type { AlgorithmRun, AuxPanel, CodeLineMap, Frame, Step } from "@/engine/types";
+
+export const MAX_FRAMES = 2000;
+
+/**
+ * Which line of a real-language listing corresponds to `codeLine`.
+ *
+ * `codeLine` indexes the pseudocode, which has no closing braces, so it drifts
+ * from the JS/TS listings — see `CodeLineMap`. Returns a 1-based line, or null
+ * when the pseudocode line has no counterpart in that language.
+ */
+export function resolveCodeLine(
+  run: Pick<AlgorithmRun, "codeMap" | "codeByLang">,
+  lang: "js" | "ts" | "py",
+  codeLine: number | null,
+): number | null {
+  if (codeLine === null || codeLine < 1) return null;
+  const map = run.codeMap?.[lang];
+  const mapped = map ? map[codeLine - 1] : codeLine;
+  if (mapped === undefined || mapped < 1) return null;
+  return mapped > run.codeByLang[lang].length ? null : mapped;
+}
 
 export interface EmitArgs {
   frame: Frame;
@@ -23,13 +44,20 @@ function deepClone<T>(value: T): T {
 export class StepBuilder {
   private readonly steps: Step[] = [];
   private readonly counters: Record<string, number> = {};
+  private truncated = false;
 
   constructor(
     private readonly pseudocode: string[],
     private readonly codeByLang: AlgorithmRun["codeByLang"],
+    private readonly codeMap?: CodeLineMap,
   ) {}
 
   emit(args: EmitArgs): this {
+    if (this.steps.length >= MAX_FRAMES) {
+      this.truncated = true;
+      return this;
+    }
+
     const { frame, aux, codeLine, narration, detail, phase, isMilestone } = args;
 
     if (!Number.isInteger(codeLine) || codeLine < 1 || codeLine > this.pseudocode.length) {
@@ -78,9 +106,11 @@ export class StepBuilder {
       steps: this.steps,
       pseudocode: this.pseudocode,
       codeByLang: this.codeByLang,
+      ...(this.codeMap ? { codeMap: this.codeMap } : {}),
       inputSummary,
       result,
       totalCounters,
+      truncated: this.truncated,
     }) as AlgorithmRun;
   }
 }

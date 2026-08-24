@@ -1,8 +1,21 @@
 import { StepBuilder } from "@/engine/builder";
 import { parseNumberList } from "@/engine/algorithms/binarySearch";
-import type { AlgorithmModule, AlgorithmRun, ArrayFrame, CellState, ValidationResult } from "@/engine/types";
+import type {
+  AlgorithmModule,
+  AlgorithmRun,
+  ArrayFrame,
+  CellState,
+  CodeLineMap,
+  ValidationResult,
+} from "@/engine/types";
 
-const MAX_ITEMS = 40;
+const MAX_ITEMS = 25;
+
+/** Pseudocode -> listing line. The braced listings close the while before line 8. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 5, 6, 7, 9, 11],
+  ts: [1, 2, 3, 4, 5, 6, 7, 9, 11],
+};
 
 const PSEUDOCODE: string[] = [
   "function insertionSort(a)",
@@ -72,9 +85,11 @@ function frameFor(
   if (highlight?.key !== undefined) states[highlight.key] = "active";
 
   const pointers: ArrayFrame["pointers"] = [];
-  if (highlight?.key !== undefined) pointers.push({ name: "i", index: highlight.key, color: "accent" });
+  if (highlight?.key !== undefined)
+    pointers.push({ name: "i", index: highlight.key, color: "accent" });
   if (highlight?.compare !== undefined) pointers.push({ name: "j", index: highlight.compare });
-  if (opts?.holeAt !== undefined) pointers.push({ name: "hole", index: opts.holeAt, color: "warning" });
+  if (opts?.holeAt !== undefined)
+    pointers.push({ name: "hole", index: opts.holeAt, color: "warning" });
 
   return {
     kind: "array",
@@ -92,13 +107,14 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const original = parsed["values"] as number[];
   const values = [...original];
   const n = values.length;
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   b.emit({
     frame: frameFor(values, 0, null),
     codeLine: 1,
     narration: "We treat the first value as an already sorted hand of one card.",
-    detail: "Insertion sort grows a sorted prefix on the left, inserting each new value into its place.",
+    detail:
+      "Insertion sort grows a sorted prefix on the left, inserting each new value into its place.",
     phase: "setup",
     isMilestone: true,
   });

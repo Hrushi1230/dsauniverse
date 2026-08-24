@@ -5,12 +5,23 @@ import type {
   AlgorithmRun,
   AuxPanel,
   CellState,
+  CodeLineMap,
   EdgeState,
   GraphFrame,
   ValidationResult,
 } from "@/engine/types";
 
-const MAX_NODES = 30;
+const MAX_NODES = 15;
+
+/**
+ * Pseudocode -> listing line. Both listings count in-degrees with a nested
+ * loop the pseudocode states as one line, so everything after shifts.
+ */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 16, 16, 17],
+  ts: [1, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 13, 16, 16, 17],
+  py: [1, 3, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17],
+};
 
 const PSEUDOCODE: string[] = [
   "function topologicalSort(graph)",
@@ -103,7 +114,10 @@ export function parseDirectedEdges(
 ): { ok: true; graph: DirectedGraph } | { ok: false; error: string } {
   const text = raw.trim();
   if (text.length === 0) {
-    return { ok: false, error: 'Describe the dependencies as arrows, for example "A>B, A>C, B>D".' };
+    return {
+      ok: false,
+      error: 'Describe the dependencies as arrows, for example "A>B, A>C, B>D".',
+    };
   }
   const tokens = text
     .split(/[,\n;]+/)
@@ -123,16 +137,25 @@ export function parseDirectedEdges(
   for (const token of tokens) {
     const parts = token.split(/->|>/).map((p) => p.trim());
     if (parts.length !== 2 || !parts[0] || !parts[1]) {
-      return { ok: false, error: `"${token}" is not a valid arrow. Write it as "A>B" (A must come before B).` };
+      return {
+        ok: false,
+        error: `"${token}" is not a valid arrow. Write it as "A>B" (A must come before B).`,
+      };
     }
     const [from, to] = parts as [string, string];
     if (from === to) {
-      return { ok: false, error: `"${token}" points ${from} at itself, which can never be ordered.` };
+      return {
+        ok: false,
+        error: `"${token}" points ${from} at itself, which can never be ordered.`,
+      };
     }
     addNode(from);
     addNode(to);
     if (nodes.length > MAX_NODES) {
-      return { ok: false, error: `That graph has more than ${MAX_NODES} nodes — please use a smaller one.` };
+      return {
+        ok: false,
+        error: `That graph has more than ${MAX_NODES} nodes — please use a smaller one.`,
+      };
     }
     if (!out.get(from)!.includes(to)) {
       out.get(from)!.push(to);
@@ -227,7 +250,7 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const edgeStates = new Map<string, EdgeState>();
   const queue: string[] = graph.nodes.filter((id) => (deg.get(id) ?? 0) === 0);
   const order: string[] = [];
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   for (const id of queue) states.set(id, "frontier");
 
@@ -236,7 +259,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     aux: auxFor(queue, order),
     codeLine: 4,
     narration: `We count the arrows pointing into each node, and ${queue.join(", ")} start with none.`,
-    detail: "A topological order lists every task after everything it depends on, peeling off free tasks first.",
+    detail:
+      "A topological order lists every task after everything it depends on, peeling off free tasks first.",
     phase: "setup",
     isMilestone: true,
   });
@@ -328,7 +352,8 @@ export const topologicalSortModule: AlgorithmModule = {
     if (hasCycle(parsedGraph.graph)) {
       return {
         ok: false,
-        error: "These arrows loop back on themselves, so no valid order exists. Remove one arrow from the cycle.",
+        error:
+          "These arrows loop back on themselves, so no valid order exists. Remove one arrow from the cycle.",
       };
     }
     return { ok: true, parsed: { graph: parsedGraph.graph } };

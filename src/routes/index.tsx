@@ -12,6 +12,7 @@ import {
   ChevronDown,
 } from "lucide-react";
 import { AlgoraGlyph, SiteNav, SiteFooter } from "@/components/site-chrome";
+import { heroProofStats, universitySocialProofClaim } from "@/content/marketing-claims";
 
 export const Route = createFileRoute("/")({
   component: AlgoraLanding,
@@ -36,11 +37,13 @@ export const Route = createFileRoute("/")({
 
 /* --------------------------------- Nav ---------------------------------- */
 
-
 /* --------------------------- Visualizer card ----------------------------- */
 function TreeSvg() {
   // 1 root, children 2 & 3; 2's children: 4,5; 3's children: 6,7; 4's child: 8
-  const nodes: Record<number, { x: number; y: number; state: "current" | "visited" | "unvisited" }> = {
+  const nodes: Record<
+    number,
+    { x: number; y: number; state: "current" | "visited" | "unvisited" }
+  > = {
     1: { x: 300, y: 40, state: "current" },
     2: { x: 180, y: 110, state: "visited" },
     3: { x: 420, y: 110, state: "unvisited" },
@@ -60,11 +63,20 @@ function TreeSvg() {
     [4, 8],
   ];
   const fill = (s: string) =>
-    s === "current" ? "var(--primary)" : s === "visited" ? "var(--primary-tint-strong)" : "var(--card)";
+    s === "current"
+      ? "var(--primary)"
+      : s === "visited"
+        ? "var(--primary-tint-strong)"
+        : "var(--card)";
   const stroke = (s: string) => (s === "unvisited" ? "var(--viz-edge)" : "var(--primary)");
   const textColor = (s: string) => (s === "current" ? "var(--card)" : "var(--ink)");
   return (
-    <svg viewBox="0 0 560 290" className="w-full">
+    <svg
+      viewBox="0 0 560 290"
+      className="w-full"
+      role="img"
+      aria-label="Interactive algorithm tree visualization"
+    >
       {edges.map(([a, b]) => (
         <line
           key={`${a}-${b}`}
@@ -121,25 +133,81 @@ function VisualizerCard() {
         {/* LEFT: Code editor */}
         <div className="overflow-hidden rounded-xl border border-hairline">
           <div className="flex items-center justify-between border-b border-hairline bg-paper px-3 py-1.5">
-            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">bfs.py</span>
+            <span className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+              bfs.py
+            </span>
             <button className="flex items-center gap-1 font-mono text-xs text-muted-foreground">
               Python <ChevronDown size={12} />
             </button>
           </div>
           <div className="bg-card font-mono text-[12px] leading-[1.7]">
             {[
-              { n: 1, t: <><Kw>from</Kw> collections <Kw>import</Kw> deque</> },
+              {
+                n: 1,
+                t: (
+                  <>
+                    <Kw>from</Kw> collections <Kw>import</Kw> deque
+                  </>
+                ),
+              },
               { n: 2, t: <>&nbsp;</> },
-              { n: 3, t: <><Kw>def</Kw> <Fn>bfs</Fn>(root):</> },
-              { n: 4, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>if</Kw> <Kw>not</Kw> root: <Kw>return</Kw> []</> },
+              {
+                n: 3,
+                t: (
+                  <>
+                    <Kw>def</Kw> <Fn>bfs</Fn>(root):
+                  </>
+                ),
+              },
+              {
+                n: 4,
+                t: (
+                  <>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<Kw>if</Kw> <Kw>not</Kw> root: <Kw>return</Kw> []
+                  </>
+                ),
+              },
               { n: 5, t: <>&nbsp;&nbsp;&nbsp;&nbsp;q, order = deque([root]), []</> },
-              { n: 6, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>while</Kw> q:</> },
-              { n: 7, hl: true, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = q.popleft()</> },
-              { n: 8, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;order.append(node.val)</> },
-              { n: 9, t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;q.extend([node.left, node.right])</> },
-              { n: 10, t: <>&nbsp;&nbsp;&nbsp;&nbsp;<Kw>return</Kw> order</> },
+              {
+                n: 6,
+                t: (
+                  <>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<Kw>while</Kw> q:
+                  </>
+                ),
+              },
+              {
+                n: 7,
+                hl: true,
+                t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;node = q.popleft()</>,
+              },
+              {
+                n: 8,
+                t: <>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;order.append(node.val)</>,
+              },
+              {
+                n: 9,
+                t: (
+                  <>
+                    &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;q.extend([node.left,
+                    node.right])
+                  </>
+                ),
+              },
+              {
+                n: 10,
+                t: (
+                  <>
+                    &nbsp;&nbsp;&nbsp;&nbsp;<Kw>return</Kw> order
+                  </>
+                ),
+              },
             ].map((row) => (
-              <div key={row.n} className={`flex ${row.hl ? "bg-primary-tint" : ""}`}>
+              <div
+                key={row.n}
+                aria-current={row.hl ? "step" : undefined}
+                className={`flex ${row.hl ? "bg-primary-tint" : ""}`}
+              >
                 <div className="w-9 shrink-0 select-none border-r border-hairline px-2 text-right text-muted-foreground/70">
                   {row.n}
                 </div>
@@ -156,9 +224,15 @@ function VisualizerCard() {
           </div>
           <div className="mt-3 flex items-center gap-3">
             <div className="flex items-center gap-1">
-              <IconBtn><Pause size={13} strokeWidth={2} /></IconBtn>
-              <IconBtn><Play size={13} strokeWidth={2} /></IconBtn>
-              <IconBtn><SkipForward size={13} strokeWidth={2} /></IconBtn>
+              <IconBtn aria-label="Pause (Space)">
+                <Pause size={13} strokeWidth={2} />
+              </IconBtn>
+              <IconBtn aria-label="Play (Space)">
+                <Play size={13} strokeWidth={2} />
+              </IconBtn>
+              <IconBtn aria-label="Next step (→)">
+                <SkipForward size={13} strokeWidth={2} />
+              </IconBtn>
             </div>
             <div className="flex flex-1 items-center gap-2">
               <span className="font-mono text-[11px] text-muted-foreground">Speed</span>
@@ -177,15 +251,13 @@ function VisualizerCard() {
       <div className="mt-4 rounded-xl border border-primary-tint-strong bg-primary-tint/50 p-4">
         <div className="mb-1 font-sans text-sm font-semibold text-primary">Explanation</div>
         <p className="font-sans text-[13.5px] leading-relaxed text-foreground/80">
-          We dequeue the front node (1) from the queue and visit it.
-          Then we enqueue its children (2, 3) to explore them next.
-          This is Breadth-First Search (BFS).
+          We dequeue the front node (1) from the queue and visit it. Then we enqueue its children
+          (2, 3) to explore them next. This is Breadth-First Search (BFS).
         </p>
       </div>
     </div>
   );
 }
-
 
 function Kw({ children }: { children: React.ReactNode }) {
   return <span className="text-code-keyword">{children}</span>;
@@ -199,14 +271,30 @@ function LegendDot({ color, label, ring }: { color: string; label: string; ring?
       <span className="font-mono">{label}</span>
       <span
         className="h-2.5 w-2.5 rounded-full"
-        style={{ background: color, boxShadow: ring ? "inset 0 0 0 1px var(--viz-edge)" : undefined }}
+        style={{
+          background: color,
+          boxShadow: ring ? "inset 0 0 0 1px var(--viz-edge)" : undefined,
+        }}
       />
     </div>
   );
 }
-function IconBtn({ children }: { children: React.ReactNode }) {
+function IconBtn({
+  children,
+  "aria-label": ariaLabel,
+  onClick,
+}: {
+  children: React.ReactNode;
+  "aria-label"?: string;
+  onClick?: () => void;
+}) {
   return (
-    <button className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-card text-foreground hover:bg-secondary">
+    <button
+      type="button"
+      aria-label={ariaLabel}
+      onClick={onClick}
+      className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-card text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+    >
       {children}
     </button>
   );
@@ -227,11 +315,12 @@ function Hero() {
             <br />
             algorithm
             <br />
-            think<span className="ml-1 inline-block h-3 w-3 bg-primary align-baseline" />
+            think
+            <span className="ml-1 inline-block h-3 w-3 bg-primary align-baseline" />
           </h1>
           <p className="mt-7 max-w-[380px] font-sans text-[16px] leading-relaxed text-muted-foreground">
-            Master data structures and interview prep through synchronized
-            visualization, code, and plain-English explanation.
+            Master data structures and interview prep through synchronized visualization, code, and
+            plain-English explanation.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <button className="rounded-lg bg-primary px-5 py-3 text-[14px] font-medium text-primary-foreground hover:bg-primary-glow transition-colors">
@@ -242,11 +331,11 @@ function Hero() {
             </button>
           </div>
           <div className="mt-8 flex items-center gap-x-4 font-mono text-[12px] text-muted-foreground">
-            <span>120k+ students</span>
+            <span>{heroProofStats[0].rawText}</span>
             <span className="size-1 rounded-full bg-primary/70" />
-            <span>480 lessons</span>
+            <span>{heroProofStats[1].rawText}</span>
             <span className="size-1 rounded-full bg-primary/70" />
-            <span>4.9★</span>
+            <span>{heroProofStats[2].rawText}</span>
           </div>
         </div>
         {/* Right */}
@@ -256,13 +345,12 @@ function Hero() {
   );
 }
 
-
 /* ------------------------------ Social proof ---------------------------- */
 function SocialProof() {
   return (
     <section className="mx-auto max-w-[1280px] px-8 py-10">
       <div className="mb-8 text-center font-sans text-sm text-muted-foreground">
-        Trusted by students at
+        {universitySocialProofClaim.label}
       </div>
       <div className="flex items-center justify-center gap-16 text-muted-foreground/80">
         <MitLockup />
@@ -279,7 +367,7 @@ function MitLockup() {
   return (
     <div className="flex items-center gap-2.5 h-10" aria-label="MIT">
       {/* Three-bar seal */}
-      <svg viewBox="0 0 44 28" className="h-7" fill="currentColor" aria-hidden>
+      <svg viewBox="0 0 44 28" className="h-7" fill="currentColor" aria-hidden="true">
         <rect x="0" y="4" width="6" height="20" />
         <rect x="9" y="4" width="6" height="14" />
         <rect x="18" y="4" width="6" height="20" />
@@ -288,9 +376,15 @@ function MitLockup() {
         <rect x="36" y="4" width="8" height="14" />
       </svg>
       <div className="leading-tight">
-        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">Massachusetts</div>
-        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">Institute of</div>
-        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">Technology</div>
+        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">
+          Massachusetts
+        </div>
+        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">
+          Institute of
+        </div>
+        <div className="font-serif text-[13px] font-semibold tracking-tight text-current">
+          Technology
+        </div>
       </div>
     </div>
   );
@@ -299,7 +393,9 @@ function MitLockup() {
 function StanfordLockup() {
   return (
     <div className="flex flex-col items-center leading-none" aria-label="Stanford University">
-      <div className="font-serif text-[26px] font-semibold tracking-tight text-current">Stanford</div>
+      <div className="font-serif text-[26px] font-semibold tracking-tight text-current">
+        Stanford
+      </div>
       <div className="font-serif text-[15px] mt-1 tracking-wide text-current">University</div>
     </div>
   );
@@ -308,8 +404,12 @@ function StanfordLockup() {
 function BerkeleyLockup() {
   return (
     <div className="flex flex-col items-center leading-none" aria-label="Berkeley">
-      <div className="font-serif italic text-[30px] font-semibold tracking-tight text-current">Berkeley</div>
-      <div className="font-sans text-[9px] mt-1.5 tracking-[0.2em] text-current">UNIVERSITY OF CALIFORNIA</div>
+      <div className="font-serif italic text-[30px] font-semibold tracking-tight text-current">
+        Berkeley
+      </div>
+      <div className="font-sans text-[9px] mt-1.5 tracking-[0.2em] text-current">
+        UNIVERSITY OF CALIFORNIA
+      </div>
     </div>
   );
 }
@@ -318,8 +418,19 @@ function CmuLockup() {
   return (
     <div className="flex items-center gap-2 h-10" aria-label="Carnegie Mellon University">
       {/* Simple shield */}
-      <svg viewBox="0 0 24 32" className="h-9" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
-        <path d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z" fill="currentColor" fillOpacity="0.15" />
+      <svg
+        viewBox="0 0 24 32"
+        className="h-9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
+        <path
+          d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z"
+          fill="currentColor"
+          fillOpacity="0.15"
+        />
         <line x1="12" y1="6" x2="12" y2="24" />
         <line x1="4" y1="14" x2="20" y2="14" />
       </svg>
@@ -335,7 +446,14 @@ function CmuLockup() {
 function WaterlooLockup() {
   return (
     <div className="flex items-center gap-2 h-10" aria-label="University of Waterloo">
-      <svg viewBox="0 0 24 32" className="h-9" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden>
+      <svg
+        viewBox="0 0 24 32"
+        className="h-9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.5"
+        aria-hidden="true"
+      >
         <path d="M2 3 L22 3 L22 18 Q22 26 12 30 Q2 26 2 18 Z" />
         <path d="M7 10 L9 20 L12 12 L15 20 L17 10" />
       </svg>
@@ -346,7 +464,6 @@ function WaterlooLockup() {
     </div>
   );
 }
-
 
 /* ------------------------------- Gamification --------------------------- */
 function GamificationSection() {
@@ -420,7 +537,12 @@ function MasteryMap() {
     [2, 6],
   ];
   return (
-    <svg viewBox="0 0 200 170" className="mx-auto w-full max-w-[220px]">
+    <svg
+      viewBox="0 0 200 170"
+      className="mx-auto w-full max-w-[220px]"
+      role="img"
+      aria-label="Skill tree milestone map"
+    >
       {edges.map(([a, b], i) => (
         <line
           key={i}
@@ -453,7 +575,12 @@ function MasteryMap() {
               strokeLinejoin="round"
             />
           ) : (
-            <g transform={`translate(${n.x - 4}, ${n.y - 4})`} stroke="var(--slate-soft)" strokeWidth="1" fill="none">
+            <g
+              transform={`translate(${n.x - 4}, ${n.y - 4})`}
+              stroke="var(--slate-soft)"
+              strokeWidth="1"
+              fill="none"
+            >
               <rect x="0" y="3" width="8" height="6" rx="1" fill="var(--slate-soft)" />
               <path d="M1.5 3 V1.5 A2.5 2.5 0 0 1 6.5 1.5 V3" />
             </g>
@@ -471,7 +598,7 @@ function XpRing() {
   return (
     <div className="flex flex-col items-center">
       <div className="relative">
-        <svg width="140" height="140" viewBox="0 0 140 140">
+        <svg width="140" height="140" viewBox="0 0 140 140" aria-hidden="true">
           <circle cx="70" cy="70" r={r} fill="none" stroke="var(--viz-idle)" strokeWidth="8" />
           <circle
             cx="70"
@@ -576,9 +703,7 @@ function Features() {
             <div className="mt-4 font-display text-[17px] font-semibold text-foreground">
               {f.title}
             </div>
-            <p className="mt-2 font-sans text-sm leading-relaxed text-muted-foreground">
-              {f.body}
-            </p>
+            <p className="mt-2 font-sans text-sm leading-relaxed text-muted-foreground">{f.body}</p>
             <a
               href="#"
               className="mt-4 inline-flex items-center gap-1 font-mono text-[13px] text-primary hover:text-primary-glow"
@@ -624,7 +749,7 @@ function CtaBand() {
         </div>
 
         {/* Right flag */}
-        <svg width="80" height="80" viewBox="0 0 80 80" className="text-primary">
+        <svg width="80" height="80" viewBox="0 0 80 80" className="text-primary" aria-hidden="true">
           <circle
             cx="40"
             cy="40"
@@ -647,11 +772,13 @@ function AlgoraLanding() {
   return (
     <div className="min-h-screen bg-paper">
       <SiteNav active="Learn" />
-      <Hero />
-      <SocialProof />
-      <GamificationSection />
-      <Features />
-      <CtaBand />
+      <main id="main-content">
+        <Hero />
+        <SocialProof />
+        <GamificationSection />
+        <Features />
+        <CtaBand />
+      </main>
       <SiteFooter />
     </div>
   );

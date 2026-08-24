@@ -1,20 +1,14 @@
-import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
-import { algorithms, getAlgorithm } from '@/data/algorithms';
-import { lessons } from '@/data/lessons';
-import { problems } from '@/data/problems';
-import { mockUser } from '@/data/user';
-import { levelFromXp } from '@/lib/xp';
+import { create } from "zustand";
+import { persist } from "zustand/middleware";
+import { algorithms, getAlgorithm } from "@/content/algorithms";
+import { getLesson } from "@/content/lessons";
+import { getProblem } from "@/content/problems";
+import { demoLearner as mockUser } from "@/content/demo-learner";
+import { levelFromXp } from "@/lib/xp";
 
-export type AlgorithmStatus =
-  | 'locked'
-  | 'new'
-  | 'watched'
-  | 'learning'
-  | 'practiced'
-  | 'mastered';
+export type AlgorithmStatus = "locked" | "new" | "watched" | "learning" | "practiced" | "mastered";
 
-export type CodeLang = 'js' | 'ts' | 'py';
+export type CodeLang = "js" | "ts" | "py";
 
 export interface AlgorithmProgress {
   status: AlgorithmStatus;
@@ -113,20 +107,36 @@ export type ProgressState = ProgressData & ProgressActions;
 
 /* ---------------- calendar helpers (LOCAL timezone, calendar days) ---------------- */
 
-/** Local 'YYYY-MM-DD' key for a date. */
-export function dayKey(d: Date = new Date()): string {
+/** Local or explicit timezone 'YYYY-MM-DD' key for a date. */
+export function dayKey(d: Date = new Date(), timeZone?: string): string {
+  if (timeZone) {
+    const parts = new Intl.DateTimeFormat("en-US", {
+      timeZone,
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit",
+    }).formatToParts(d);
+    const y = parts.find((p) => p.type === "year")?.value;
+    const m = parts.find((p) => p.type === "month")?.value;
+    const day = parts.find((p) => p.type === "day")?.value;
+    return `${y}-${m}-${day}`;
+  }
   const y = d.getFullYear();
-  const m = `${d.getMonth() + 1}`.padStart(2, '0');
-  const day = `${d.getDate()}`.padStart(2, '0');
+  const m = `${d.getMonth() + 1}`.padStart(2, "0");
+  const day = `${d.getDate()}`.padStart(2, "0");
   return `${y}-${m}-${day}`;
 }
 
-/** Whole calendar days between two instants, using local midnight boundaries. */
-export function calendarDaysBetween(fromISO: string, toDate: Date): number {
+/** Whole calendar days between two instants, using local or explicit timezone civil boundaries. */
+export function calendarDaysBetween(fromISO: string, toDate: Date, timeZone?: string): number {
   const from = new Date(fromISO);
   if (Number.isNaN(from.getTime())) return Number.POSITIVE_INFINITY;
-  const a = Date.UTC(from.getFullYear(), from.getMonth(), from.getDate());
-  const b = Date.UTC(toDate.getFullYear(), toDate.getMonth(), toDate.getDate());
+  const fromKey = dayKey(from, timeZone);
+  const toKey = dayKey(toDate, timeZone);
+  const [y1, m1, d1] = fromKey.split("-").map(Number);
+  const [y2, m2, d2] = toKey.split("-").map(Number);
+  const a = Date.UTC(y1!, m1! - 1, d1!);
+  const b = Date.UTC(y2!, m2! - 1, d2!);
   return Math.round((b - a) / 86_400_000);
 }
 
@@ -146,16 +156,16 @@ export function computeMasteryPct(entry: {
 }
 
 function statusFor(entry: AlgorithmProgress): AlgorithmStatus {
-  if (entry.masteryPct >= 100) return 'mastered';
-  if (entry.problemsSolved.length > 0) return 'practiced';
-  if (entry.lessonDone) return 'learning';
-  if (entry.stepsWatched > 0) return 'watched';
-  return 'new';
+  if (entry.masteryPct >= 100) return "mastered";
+  if (entry.problemsSolved.length > 0) return "practiced";
+  if (entry.lessonDone) return "learning";
+  if (entry.stepsWatched > 0) return "watched";
+  return "new";
 }
 
 function blankAlgorithm(nowISO: string): AlgorithmProgress {
   return {
-    status: 'new',
+    status: "new",
     stepsWatched: 0,
     lessonDone: false,
     quizScore: null,
@@ -170,13 +180,13 @@ function blankProblem(): ProblemProgress {
     attempts: 0,
     solvedAt: null,
     bestRuntimeMs: null,
-    lastCode: { js: '', ts: '', py: '' },
+    lastCode: { js: "", ts: "", py: "" },
   };
 }
 
 const knownAlgorithm = (slug: string): boolean => Boolean(getAlgorithm(slug));
-const knownLesson = (slug: string): boolean => lessons.some((l) => l.slug === slug);
-const knownProblem = (slug: string): boolean => problems.some((p) => p.slug === slug);
+const knownLesson = (slug: string): boolean => Boolean(getLesson(slug));
+const knownProblem = (slug: string): boolean => Boolean(getProblem(slug));
 
 /* ---------------- default + seed ---------------- */
 
@@ -240,6 +250,37 @@ function seededState(): ProgressData {
  */
 export const baselineProgress: ProgressData = seededState();
 
+/* ---------------- store migration (v1 -> v2) ---------------- */
+
+export function migrateProgressState(persisted: unknown, version: number): ProgressData {
+  const base = emptyState();
+  if (!persisted || typeof persisted !== "object") {
+    return base;
+  }
+
+  const data = persisted as Record<string, unknown>;
+
+  if (version < 2) {
+    const xp = typeof data.xp === "number" && !Number.isNaN(data.xp) ? data.xp : base.xp;
+    const level =
+      typeof data.level === "number" && !Number.isNaN(data.level) ? data.level : levelFromXp(xp);
+    const streak =
+      data.streak && typeof data.streak === "object"
+        ? { ...base.streak, ...(data.streak as Record<string, unknown>) }
+        : base.streak;
+
+    return {
+      ...base,
+      ...data,
+      xp,
+      level,
+      streak: streak as StreakState,
+    } as ProgressData;
+  }
+
+  return { ...base, ...data } as ProgressData;
+}
+
 /* ---------------- store ---------------- */
 
 export const useProgressStore = create<ProgressState>()(
@@ -302,11 +343,7 @@ export const useProgressStore = create<ProgressState>()(
         recordStepsWatched: (slug, n) => {
           const steps = Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
           if (steps === 0) return;
-          updateAlgorithm(
-            slug,
-            (e) => ({ ...e, stepsWatched: e.stepsWatched + steps }),
-            { steps },
-          );
+          updateAlgorithm(slug, (e) => ({ ...e, stepsWatched: e.stepsWatched + steps }), { steps });
         },
 
         recordMinutes: (slug, minutes) => {
@@ -318,8 +355,6 @@ export const useProgressStore = create<ProgressState>()(
           }
           set((s) => ({ activity: touchActivity(s, { minutes: m }) }));
         },
-
-
 
         markLessonSection: (slug, i) => {
           if (!knownLesson(slug)) return;
@@ -343,7 +378,7 @@ export const useProgressStore = create<ProgressState>()(
         completeLesson: (slug, quizScore) => {
           if (!knownLesson(slug)) return;
           const score = Math.min(100, Math.max(0, Math.round(quizScore || 0)));
-          const lesson = lessons.find((l) => l.slug === slug);
+          const lesson = getLesson(slug);
           set((s) => {
             const prev = s.lessons[slug] ?? {
               completedAt: null,
@@ -391,7 +426,7 @@ export const useProgressStore = create<ProgressState>()(
 
         markSolved: (problemSlug, runtimeMs) => {
           if (!knownProblem(problemSlug)) return;
-          const problem = problems.find((p) => p.slug === problemSlug);
+          const problem = getProblem(problemSlug);
           const ms = Number.isFinite(runtimeMs) ? Math.max(0, Math.round(runtimeMs)) : null;
           set((s) => {
             const prev = s.problems[problemSlug] ?? blankProblem();
@@ -452,7 +487,6 @@ export const useProgressStore = create<ProgressState>()(
               },
               activity: touchActivity(s),
             };
-
           });
         },
 
@@ -480,7 +514,13 @@ export const useProgressStore = create<ProgressState>()(
           set((s) => {
             const prev =
               s.reviewCards[cardId] ??
-              ({ ease: 2.5, intervalDays: 1, dueISO: new Date().toISOString(), reps: 0, lapses: 0 } as ReviewCard);
+              ({
+                ease: 2.5,
+                intervalDays: 1,
+                dueISO: new Date().toISOString(),
+                reps: 0,
+                lapses: 0,
+              } as ReviewCard);
             const lapsed = g === 0;
             const ease = Math.min(
               3,
@@ -577,12 +617,9 @@ export const useProgressStore = create<ProgressState>()(
       };
     },
     {
-      name: 'algora-progress',
-      version: 1,
-      migrate: (persisted, version) => {
-        if (version === 1) return persisted as ProgressData;
-        return emptyState() as unknown as ProgressData;
-      },
+      name: "algora-progress",
+      version: 2,
+      migrate: migrateProgressState,
     },
   ),
 );

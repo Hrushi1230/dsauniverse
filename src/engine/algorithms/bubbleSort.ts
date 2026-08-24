@@ -1,8 +1,21 @@
 import { StepBuilder } from "@/engine/builder";
 import { parseNumberList } from "@/engine/algorithms/binarySearch";
-import type { AlgorithmModule, AlgorithmRun, ArrayFrame, CellState, ValidationResult } from "@/engine/types";
+import type {
+  AlgorithmModule,
+  AlgorithmRun,
+  ArrayFrame,
+  CellState,
+  CodeLineMap,
+  ValidationResult,
+} from "@/engine/types";
 
-const MAX_ITEMS = 40;
+const MAX_ITEMS = 25;
+
+/** Pseudocode -> listing line. JS merges the `if swapped` guard onto one line. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 5, 6, 7, 8, 11, 11, 13],
+  ts: [1, 2, 3, 4, 5, 6, 7, 8, 11, 11, 13],
+};
 
 const PSEUDOCODE: string[] = [
   "function bubbleSort(a)",
@@ -105,14 +118,15 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const values = [...original];
   const n = values.length;
 
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
   let sortedFrom = n;
 
   b.emit({
     frame: frameFor(values, sortedFrom, null),
     codeLine: 2,
     narration: "We begin with the list exactly as it came in, nothing sorted yet.",
-    detail: "Bubble sort repeatedly walks the list, nudging the biggest value it meets to the right.",
+    detail:
+      "Bubble sort repeatedly walks the list, nudging the biggest value it meets to the right.",
     phase: "setup",
     isMilestone: true,
   });
@@ -174,7 +188,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
       b.emit({
         frame: frameFor(values, sortedFrom, null, { allSorted: true }),
         codeLine: 10,
-        narration: "Nothing needed swapping in that pass, which means the list is already sorted and we can stop early.",
+        narration:
+          "Nothing needed swapping in that pass, which means the list is already sorted and we can stop early.",
         phase: "early-exit",
         isMilestone: true,
       });

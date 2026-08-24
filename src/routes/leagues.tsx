@@ -12,8 +12,8 @@ import {
   Zap,
 } from "lucide-react";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
-import { lessons } from "@/data/lessons";
-import { mockUser } from "@/data/user";
+import { getLesson } from "@/content/lessons";
+import { demoLearner as mockUser } from "@/content/demo-learner";
 import useHydrated from "@/hooks/useHydrated";
 import { buildLeague, isoWeek, weekDayKeys, weekEnd } from "@/lib/league";
 import { baselineProgress, useProgressStore } from "@/stores/progressStore";
@@ -39,15 +39,7 @@ export const Route = createFileRoute("/leagues")({
   }),
 });
 
-function Medallion({
-  fill,
-  stroke,
-  active,
-}: {
-  fill: string;
-  stroke: string;
-  active?: boolean;
-}) {
+function Medallion({ fill, stroke, active }: { fill: string; stroke: string; active?: boolean }) {
   return (
     <svg viewBox="0 0 32 34" className="h-[30px] w-[28px]" aria-hidden="true">
       <path
@@ -70,18 +62,18 @@ function Medallion({
 }
 
 const TIERS = [
-  { name: "Bronze", fill: "#f3e2d3", stroke: "#b07d4e" },
-  { name: "Silver", fill: "#eef1f2", stroke: "#93a1a6" },
-  { name: "Gold", fill: "#fbeec4", stroke: "#c9a23c" },
+  { name: "Bronze", fill: "var(--tier-bronze-bg)", stroke: "var(--tier-bronze-border)" },
+  { name: "Silver", fill: "var(--tier-silver-bg)", stroke: "var(--tier-silver-border)" },
+  { name: "Gold", fill: "var(--tier-gold-bg)", stroke: "var(--tier-gold-border)" },
   { name: "Teal", fill: "var(--primary)", stroke: "var(--primary)", current: true },
-  { name: "Diamond", fill: "#eaf0f4", stroke: "#7d97a8" },
+  { name: "Diamond", fill: "var(--tier-diamond-bg)", stroke: "var(--tier-diamond-border)" },
 ];
 
 function MedalChip({ rank }: { rank: number }) {
   const map: Record<number, [string, string]> = {
-    1: ["#fbeec4", "#c9a23c"],
-    2: ["#eef1f2", "#93a1a6"],
-    3: ["#f3e2d3", "#b07d4e"],
+    1: ["var(--tier-gold-bg)", "var(--tier-gold-border)"],
+    2: ["var(--tier-silver-bg)", "var(--tier-silver-border)"],
+    3: ["var(--tier-bronze-bg)", "var(--tier-bronze-border)"],
   };
   const [fill, stroke] = map[rank]!;
   return (
@@ -144,7 +136,7 @@ function Leagues() {
   const lessonsThisWeek = useMemo(
     () =>
       Object.entries(state.lessons).filter(([slug, l]) => {
-        if (!l.completedAt || !lessons.some((x) => x.slug === slug)) return false;
+        if (!l.completedAt || !getLesson(slug)) return false;
         const d = new Date(l.completedAt);
         const key = `${d.getFullYear()}-${`${d.getMonth() + 1}`.padStart(2, "0")}-${`${d.getDate()}`.padStart(2, "0")}`;
         return weekKeys.includes(key);
@@ -165,7 +157,9 @@ function Leagues() {
   const [daysLeft, setDaysLeft] = useState<number | null>(null);
   useEffect(() => {
     const update = () =>
-      setDaysLeft(Math.max(0, Math.ceil((weekEnd(new Date()).getTime() - Date.now()) / 86_400_000)));
+      setDaysLeft(
+        Math.max(0, Math.ceil((weekEnd(new Date()).getTime() - Date.now()) / 86_400_000)),
+      );
     update();
     const id = setInterval(update, 60_000);
     return () => clearInterval(id);

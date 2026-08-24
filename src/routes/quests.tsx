@@ -22,8 +22,8 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
-import { quests } from "@/data/quests";
-import type { Quest } from "@/data/types";
+import { getQuests } from "@/content/quests";
+import type { Quest } from "@/content/types";
 import useHydrated from "@/hooks/useHydrated";
 import { formatCountdown, periodEnd, questState, type QuestState } from "@/lib/quests";
 import { baselineProgress, useProgressStore } from "@/stores/progressStore";
@@ -111,8 +111,22 @@ function GraphMasterGlyph() {
       <g stroke="var(--primary)" strokeWidth={1.8} fill="none" strokeLinecap="round">
         <path d="M44 14 L18 60 M44 14 L70 60 M18 60 L70 60" />
       </g>
-      <circle cx={44} cy={14} r={7.5} fill="var(--card)" stroke="var(--primary)" strokeWidth={1.8} />
-      <circle cx={18} cy={60} r={7.5} fill="var(--card)" stroke="var(--primary)" strokeWidth={1.8} />
+      <circle
+        cx={44}
+        cy={14}
+        r={7.5}
+        fill="var(--card)"
+        stroke="var(--primary)"
+        strokeWidth={1.8}
+      />
+      <circle
+        cx={18}
+        cy={60}
+        r={7.5}
+        fill="var(--card)"
+        stroke="var(--primary)"
+        strokeWidth={1.8}
+      />
       <circle cx={70} cy={60} r={7.5} fill="var(--primary)" />
     </svg>
   );
@@ -142,10 +156,7 @@ function Quests() {
   const kind: Quest["kind"] = tab === "Weekly" ? "weekly" : "daily";
   const countdown = useCountdown(kind);
 
-  const states = useMemo(
-    () => quests.map((q) => questState(q, state)),
-    [state],
-  );
+  const states = useMemo(() => getQuests().map((q) => questState(q, state)), [state]);
   const daily = states.filter((s) => s.quest.kind === "daily").slice(0, 4);
   const weeklyAll = states.filter((s) => s.quest.kind === "weekly");
   const weekly = weeklyAll.slice(0, 4);

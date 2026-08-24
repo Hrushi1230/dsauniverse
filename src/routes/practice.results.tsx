@@ -2,8 +2,8 @@ import { useMemo } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowLeft, ArrowRight, Check, LineChart, Network, Star, StickyNote } from "lucide-react";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
-import { getAlgorithm } from "@/data/algorithms";
-import { problems } from "@/data/problems";
+import { getAlgorithm } from "@/content/algorithms";
+import { getProblem, getProblems } from "@/content/problems";
 import useHydrated from "@/hooks/useHydrated";
 import { useDueCardCount } from "@/hooks/useProgress";
 import { xpAtLevelStart, xpForLevel } from "@/lib/xp";
@@ -43,12 +43,18 @@ const FLECKS = [
   { x: 812, y: 100, r: 40, w: 4 },
 ];
 
+function ordinal(n: number): string {
+  const s = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return n + (s[(v - 20) % 10] || s[v] || s[0]);
+}
+
 function Flecks() {
   return (
     <svg
       viewBox="0 0 860 130"
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-[130px] w-full"
+      className="pointer-events-none absolute inset-x-0 -top-6 h-32 w-full"
     >
       {FLECKS.map((f, i) => (
         <rect
@@ -56,11 +62,10 @@ function Flecks() {
           x={f.x}
           y={f.y}
           width={f.w}
-          height={2.4}
-          rx={1.2}
-          fill="var(--primary)"
-          opacity={0.45}
-          transform={`rotate(${f.r} ${f.x} ${f.y})`}
+          height={f.w}
+          transform={`rotate(${f.r} ${f.x + f.w / 2} ${f.y + f.w / 2})`}
+          className="fill-highlight/35"
+          rx={1}
         />
       ))}
     </svg>
@@ -85,7 +90,7 @@ function ComplexityCurve() {
   );
 }
 
-const ordinal = (n: number): string => {
+const formatOrdinal = (n: number): string => {
   const rest = n % 100;
   if (rest >= 11 && rest <= 13) return `${n}th`;
   return `${n}${["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
@@ -100,12 +105,12 @@ function ChallengeResults() {
 
   /** The problem we are reporting on: the fresh submission, else the latest solve. */
   const problem = useMemo(() => {
-    if (last) return problems.find((p) => p.slug === last.problemSlug) ?? null;
+    if (last) return getProblem(last.problemSlug) ?? null;
     const solved = Object.entries(state.problems)
       .filter(([, p]) => Boolean(p.solvedAt))
       .sort((a, b) => (b[1].solvedAt ?? "").localeCompare(a[1].solvedAt ?? ""));
     const slug = solved[0]?.[0];
-    return slug ? (problems.find((p) => p.slug === slug) ?? null) : null;
+    return slug ? (getProblem(slug) ?? null) : null;
   }, [last, state.problems]);
 
   const record = problem ? state.problems[problem.slug] : undefined;
@@ -113,7 +118,7 @@ function ChallengeResults() {
   const solvedToday = last?.solvedToday ?? state.activity[dayKey()]?.solved ?? 0;
 
   const nextProblem = useMemo(
-    () => problems.find((p) => p.slug !== problem?.slug && !state.problems[p.slug]?.solvedAt),
+    () => getProblems().find((p) => p.slug !== problem?.slug && !state.problems[p.slug]?.solvedAt),
     [problem?.slug, state.problems],
   );
 
@@ -137,7 +142,7 @@ function ChallengeResults() {
               </p>
               <Link
                 to="/practice/$slug"
-                params={{ slug: problems[0]!.slug }}
+                params={{ slug: getProblems()[0]!.slug }}
                 className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-6 font-sans text-[14px] font-medium text-primary-foreground hover:bg-primary-glow"
               >
                 Start a challenge <ArrowRight className="h-4 w-4" strokeWidth={2} />
@@ -234,8 +239,8 @@ function ChallengeResults() {
                   {algorithm?.space ?? "O(1)"}
                 </div>
                 <p className="mt-1.5 font-mono text-[12.5px] leading-[1.55] text-muted-foreground">
-                  The reference solution for {problem.title} runs in{" "}
-                  {algorithm?.timeAvg ?? "O(n)"} time and {algorithm?.space ?? "O(1)"} space.
+                  The reference solution for {problem.title} runs in {algorithm?.timeAvg ?? "O(n)"}{" "}
+                  time and {algorithm?.space ?? "O(1)"} space.
                   <br />
                   {algorithm?.oneLiner ?? "Compare your approach against the visualiser."}
                 </p>

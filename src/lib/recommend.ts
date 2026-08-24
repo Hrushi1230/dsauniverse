@@ -1,12 +1,12 @@
 /**
  * Recommendation scoring. Pure functions — no React, no JSX, no store import.
  */
-import { algorithms as allAlgorithms, getAlgorithm } from '@/data/algorithms';
-import { lessons as allLessons } from '@/data/lessons';
-import { paths as allPaths } from '@/data/paths';
-import type { Algorithm, Difficulty, Path, Lesson } from '@/data/types';
-import { hasModule } from '@/engine/registry';
-import type { ProgressData } from '@/stores/progressStore';
+import { getAlgorithm, getAlgorithms } from "@/content/algorithms";
+import { getLesson, getLessons } from "@/content/lessons";
+import { getPaths } from "@/content/paths";
+import type { Algorithm, Difficulty, Path, Lesson } from "@/content/types";
+import { hasModule } from "@/engine/registry";
+import type { ProgressData } from "@/stores/progressStore";
 
 const DIFFICULTY_RANK: Record<Difficulty, number> = { easy: 0, medium: 1, hard: 2 };
 
@@ -26,7 +26,11 @@ export interface AlgorithmScore {
   name: string;
 }
 
-function categoryMastery(progress: ProgressData, algorithms: Algorithm[], category: string): number {
+function categoryMastery(
+  progress: ProgressData,
+  algorithms: Algorithm[],
+  category: string,
+): number {
   const inCategory = algorithms.filter((a) => a.category === category);
   if (inCategory.length === 0) return 0;
   const total = inCategory.reduce(
@@ -40,7 +44,7 @@ function categoryMastery(progress: ProgressData, algorithms: Algorithm[], catego
 export function scoreAlgorithm(
   slug: string,
   progress: ProgressData,
-  algorithms: Algorithm[] = allAlgorithms,
+  algorithms: Algorithm[] = getAlgorithms(),
 ): AlgorithmScore {
   const algo = algorithms.find((a) => a.slug === slug) ?? getAlgorithm(slug);
   if (!algo) {
@@ -76,7 +80,7 @@ export function scoreAlgorithm(
 export function sortRecommended(
   slugs: string[],
   progress: ProgressData,
-  algorithms: Algorithm[] = allAlgorithms,
+  algorithms: Algorithm[] = getAlgorithms(),
 ): string[] {
   const scored = slugs.map((slug) => scoreAlgorithm(slug, progress, algorithms));
   scored.sort(
@@ -91,8 +95,57 @@ export function sortRecommended(
   return scored.map((s) => s.slug);
 }
 
+/**
+ * Mixed algorithm/question ordering for the Explore grid.
+ *
+ * A question inherits its algorithm's score, then sorts immediately after that
+ * algorithm. The emergent order is learn-then-practice — Binary Search, its
+ * binary-search questions, then the next weakest concept — which falls out of
+ * the existing scorer rather than a second ranking system.
+ */
+export interface MixedSortItem {
+  kind: "algorithm" | "question";
+  slug: string;
+  /** For a question, the algorithm it belongs to. For an algorithm, its own slug. */
+  scoreSlug: string;
+  title: string;
+}
+
+export function sortRecommendedMixed<T extends MixedSortItem>(
+  items: T[],
+  progress: ProgressData,
+  algorithms: Algorithm[] = getAlgorithms(),
+): T[] {
+  const scoreCache = new Map<string, AlgorithmScore>();
+  const scoreFor = (slug: string): AlgorithmScore => {
+    let cached = scoreCache.get(slug);
+    if (!cached) {
+      cached = scoreAlgorithm(slug, progress, algorithms);
+      scoreCache.set(slug, cached);
+    }
+    return cached;
+  };
+
+  return [...items].sort((a, b) => {
+    const sa = scoreFor(a.scoreSlug);
+    const sb = scoreFor(b.scoreSlug);
+    return (
+      sa.prereqUnmet - sb.prereqUnmet ||
+      sa.categoryMastery - sb.categoryMastery ||
+      sa.difficulty - sb.difficulty ||
+      sa.estMinutes - sb.estMinutes ||
+      sa.hasViz - sb.hasViz ||
+      sa.slug.localeCompare(sb.slug) ||
+      // Within one algorithm group: the algorithm card, then its questions.
+      (a.kind === b.kind ? 0 : a.kind === "algorithm" ? -1 : 1) ||
+      a.title.localeCompare(b.title) ||
+      a.slug.localeCompare(b.slug)
+    );
+  });
+}
+
 export interface NextBestAction {
-  kind: 'lesson' | 'review' | 'path' | 'algorithm';
+  kind: "lesson" | "review" | "path" | "algorithm";
   slug: string;
   reason: string;
   href: string;
@@ -102,9 +155,9 @@ export function nextBestAction(
   progress: ProgressData,
   data: RecommendData = {},
 ): NextBestAction | null {
-  const algorithms = data.algorithms ?? allAlgorithms;
-  const lessons = data.lessons ?? allLessons;
-  const paths = data.paths ?? allPaths;
+  const algorithms = data.algorithms ?? getAlgorithms();
+  const lessons = data.lessons ?? getLessons();
+  const paths = data.paths ?? getPaths();
 
   // 1. unfinished lesson
   const unfinished = Object.entries(progress.lessons ?? {})
@@ -114,12 +167,12 @@ export function nextBestAction(
     const [slug, state] = unfinished;
     const total = lessons.find((l) => l.slug === slug)?.sections.length ?? 0;
     return {
-      kind: 'lesson',
+      kind: "lesson",
       slug,
       reason:
         total > 0
           ? `you left off at section ${Math.min(state.sectionIndex + 1, total)} of ${total}`
-          : 'you started this lesson but have not finished it',
+          : "you started this lesson but have not finished it",
       href: `/lessons/${slug}`,
     };
   }
@@ -131,13 +184,13 @@ export function nextBestAction(
     .sort((a, b) => a[0].localeCompare(b[0]));
   if (due.length > 0) {
     return {
-      kind: 'review',
+      kind: "review",
       slug: due[0]![0],
       reason:
         due.length === 1
-          ? 'one review card is due today'
+          ? "one review card is due today"
           : `${due.length} review cards are due today`,
-      href: '/review',
+      href: "/review",
     };
   }
 
@@ -150,7 +203,7 @@ export function nextBestAction(
           if ((progress.algorithms?.[slug]?.masteryPct ?? 0) >= 100) continue;
           if (!algorithms.some((a) => a.slug === slug)) continue;
           return {
-            kind: 'path',
+            kind: "path",
             slug,
             reason: `next up in ${path.title}: ${mod.title}`,
             href: `/algorithms/${slug}`,
@@ -175,9 +228,9 @@ export function nextBestAction(
     (progress.xp ?? 0) > 0;
   if (!hasAnyData) return null;
   return {
-    kind: 'algorithm',
+    kind: "algorithm",
     slug: best,
-    reason: `${algo.name} is the weakest spot in your ${algo.category.replace('-', ' ')} skills`,
+    reason: `${algo.name} is the weakest spot in your ${algo.category.replace("-", " ")} skills`,
     href: `/algorithms/${best}`,
   };
 }

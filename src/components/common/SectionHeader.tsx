@@ -11,11 +11,7 @@ export interface SectionHeaderProps extends React.HTMLAttributes<HTMLDivElement>
 export const SectionHeader = React.forwardRef<HTMLDivElement, SectionHeaderProps>(
   ({ className, eyebrow, title, description, action, ...props }, ref) => {
     return (
-      <div
-        ref={ref}
-        className={cn("flex items-start justify-between gap-4", className)}
-        {...props}
-      >
+      <div ref={ref} className={cn("flex items-start justify-between gap-4", className)} {...props}>
         <div>
           {eyebrow && <p className="t-mono-label text-primary">{eyebrow}</p>}
           <h2 className="t-h2 text-ink">{title}</h2>

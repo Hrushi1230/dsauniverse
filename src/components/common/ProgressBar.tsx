@@ -27,9 +27,7 @@ export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
             className="h-full rounded-full bg-primary"
             initial={{ width: 0 }}
             animate={{ width: `${percent}%` }}
-            transition={
-              prefersReducedMotion ? { duration: 0 } : { duration: 0.5, ease: "easeOut" }
-            }
+            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.5, ease: "easeOut" }}
           />
         </div>
         {showLabel && (

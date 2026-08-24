@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { listModules, getModule } from "@/engine/registry";
 import { useAutoplay } from "@/hooks/useAutoplay";
+import { usePlayerKeys } from "@/hooks/usePlayerKeys";
 import { usePlayerStore, useCurrentStep } from "@/stores/playerStore";
 import { PlaybackBar, StepScrubber, CounterStrip } from "@/components/player";
 import { FrameView, AuxPanels } from "@/components/viz";
@@ -34,6 +35,7 @@ function DevEngine(): React.ReactElement {
   const step = useCurrentStep();
 
   useAutoplay();
+  usePlayerKeys();
 
   useEffect(() => {
     load(slug, raw);
@@ -73,7 +75,7 @@ function DevEngine(): React.ReactElement {
               id={`dev-${field.name}`}
               value={raw[field.name] ?? ""}
               onChange={(e) => setRaw((p) => ({ ...p, [field.name]: e.target.value }))}
-              style={{ width: 360, border: "1px solid #999", padding: "2px 4px" }}
+              style={{ width: 360, border: "1px solid var(--border)", padding: "2px 4px" }}
             />
           </div>
         ))}
@@ -136,8 +138,8 @@ function DevEngine(): React.ReactElement {
 
       <pre
         style={{
-          background: "#f2f2f2",
-          border: "1px solid #ccc",
+          background: "var(--muted)",
+          border: "1px solid var(--border)",
           padding: 8,
           maxHeight: 460,
           overflow: "auto",

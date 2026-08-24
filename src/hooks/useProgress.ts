@@ -1,12 +1,12 @@
-import * as React from 'react';
-import { algorithms, getAlgorithm } from '@/data/algorithms';
-import type { Category } from '@/data/types';
+import * as React from "react";
+import { getAlgorithm, getAlgorithms } from "@/content/algorithms";
+import type { Category } from "@/content/types";
 import {
   dayKey,
   useProgressStore,
   type ActivityRow,
   type AlgorithmProgress,
-} from '@/stores/progressStore';
+} from "@/stores/progressStore";
 
 /** Progress for a single algorithm, or null when nothing has been recorded. */
 export function useAlgorithmProgress(slug: string): AlgorithmProgress | null {
@@ -16,12 +16,10 @@ export function useAlgorithmProgress(slug: string): AlgorithmProgress | null {
 /** Average mastery across every algorithm in the catalog, 0–100. */
 export function useOverallMastery(): number {
   return useProgressStore((s) => {
-    if (algorithms.length === 0) return 0;
-    const total = algorithms.reduce(
-      (sum, a) => sum + (s.algorithms[a.slug]?.masteryPct ?? 0),
-      0,
-    );
-    return Math.round(total / algorithms.length);
+    const algos = getAlgorithms();
+    if (algos.length === 0) return 0;
+    const total = algos.reduce((sum, a) => sum + (s.algorithms[a.slug]?.masteryPct ?? 0), 0);
+    return Math.round(total / algos.length);
   });
 }
 
@@ -30,7 +28,7 @@ export function useCategoryMastery(): Record<Category, number> {
   const entries = useProgressStore((s) => s.algorithms);
   return React.useMemo(() => {
     const sums = new Map<Category, { total: number; count: number }>();
-    for (const a of algorithms) {
+    for (const a of getAlgorithms()) {
       const bucket = sums.get(a.category) ?? { total: 0, count: 0 };
       bucket.total += entries[a.slug]?.masteryPct ?? 0;
       bucket.count += 1;
@@ -56,10 +54,7 @@ export function useDueCardCount(): number {
 export function useTodayActivity(): ActivityRow {
   const key = dayKey();
   const row = useProgressStore((s) => s.activity[key]);
-  return React.useMemo(
-    () => row ?? { xp: 0, minutes: 0, steps: 0, solved: 0 },
-    [row],
-  );
+  return React.useMemo(() => row ?? { xp: 0, minutes: 0, steps: 0, solved: 0 }, [row]);
 }
 
 /** Convenience: is this algorithm bookmarked. */

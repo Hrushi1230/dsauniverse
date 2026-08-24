@@ -3,8 +3,7 @@ import { Chip, type ChipProps } from "@/components/common/Chip";
 
 export type Difficulty = "easy" | "medium" | "hard";
 
-export interface DifficultyBadgeProps
-  extends Omit<ChipProps, "tone" | "children"> {
+export interface DifficultyBadgeProps extends Omit<ChipProps, "tone" | "children"> {
   difficulty: Difficulty;
 }
 

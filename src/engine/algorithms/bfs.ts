@@ -5,12 +5,19 @@ import type {
   AlgorithmRun,
   AuxPanel,
   CellState,
+  CodeLineMap,
   EdgeState,
   GraphFrame,
   ValidationResult,
 } from "@/engine/types";
 
-const MAX_NODES = 40;
+const MAX_NODES = 15;
+
+/** Pseudocode -> listing line. `return order` sits past three closers in JS/TS. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18],
+  ts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 18],
+};
 
 const PSEUDOCODE: string[] = [
   "function bfs(graph, start)",
@@ -152,7 +159,10 @@ export function parseEdgeList(
       const trimmed = weightPart.trim();
       const value = Number(trimmed);
       if (trimmed.length === 0 || !Number.isFinite(value)) {
-        return { ok: false, error: `"${trimmed}" is not a valid weight in "${token}". Use a number like 4.` };
+        return {
+          ok: false,
+          error: `"${trimmed}" is not a valid weight in "${token}". Use a number like 4.`,
+        };
       }
       weight = value;
       weighted = true;
@@ -161,7 +171,10 @@ export function parseEdgeList(
     addNode(from);
     addNode(to);
     if (nodes.length > MAX_NODES) {
-      return { ok: false, error: `That graph has more than ${MAX_NODES} nodes — please use a smaller one.` };
+      return {
+        ok: false,
+        error: `That graph has more than ${MAX_NODES} nodes — please use a smaller one.`,
+      };
     }
 
     const already = adjacency.get(from)!.includes(to);
@@ -249,7 +262,7 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
 
   const positions = layeredLayout(graph.nodes, (id) => graph.adjacency.get(id) ?? [], [start]);
   const state: RenderState = { nodeStates: new Map(), dist: new Map(), edgeStates: new Map() };
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   const queue: string[] = [start];
   const order: string[] = [];
@@ -263,7 +276,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     aux: buildAux(queue, order),
     codeLine: 5,
     narration: `We drop the starting node ${start} into the queue, because that is where the search begins.`,
-    detail: "Breadth-first search fans out one ring of neighbours at a time, so the queue keeps everything in order.",
+    detail:
+      "Breadth-first search fans out one ring of neighbours at a time, so the queue keeps everything in order.",
     phase: "setup",
     isMilestone: true,
   });
@@ -361,7 +375,8 @@ export const bfsModule: AlgorithmModule = {
     const parsedGraph = parseEdgeList(raw["graph"] ?? "");
     if (!parsedGraph.ok) return { ok: false, error: parsedGraph.error };
     const start = (raw["start"] ?? "").trim();
-    if (start.length === 0) return { ok: false, error: "Enter the node the search should start from." };
+    if (start.length === 0)
+      return { ok: false, error: "Enter the node the search should start from." };
     if (!parsedGraph.graph.adjacency.has(start)) {
       return {
         ok: false,
@@ -373,7 +388,10 @@ export const bfsModule: AlgorithmModule = {
   run,
   presets: [
     { label: "Balanced tree", values: { graph: "A-B, A-C, B-D, B-E, C-F, E-G", start: "A" } },
-    { label: "Cycles & shortcuts", values: { graph: "A-B, A-C, B-C, B-D, C-D, D-E, E-A", start: "A" } },
+    {
+      label: "Cycles & shortcuts",
+      values: { graph: "A-B, A-C, B-C, B-D, C-D, D-E, E-A", start: "A" },
+    },
     {
       label: "Worst case: long chain + island",
       values: { graph: "A-B, B-C, C-D, D-E, E-F, F-G, G-H, X-Y", start: "A" },

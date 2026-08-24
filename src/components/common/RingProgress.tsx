@@ -23,7 +23,7 @@ export const RingProgress = React.forwardRef<HTMLDivElement, RingProgressProps>(
         aria-label={`${clamped}% complete`}
         {...props}
       >
-        <svg width={size} height={size} className="-rotate-90">
+        <svg width={size} height={size} className="-rotate-90" aria-hidden="true">
           <circle
             cx={size / 2}
             cy={size / 2}

@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { getModule, listModules } from "@/engine/registry";
+import { getModule, listAllModules, listModules, resolveModule } from "@/engine/registry";
 import { algorithms } from "@/data/algorithms";
 import type { AlgorithmRun, ArrayFrame, GraphFrame, TreeFrame } from "@/engine/types";
 
+// `resolveModule`, not `getModule`: the sweeps below cover `listAllModules()`,
+// which includes problem-keyed modules that `getModule` is deliberately blind to.
 function runWith(slug: string, raw: Record<string, string>): AlgorithmRun {
-  const mod = getModule(slug);
+  const mod = resolveModule(slug);
   expect(mod, `module ${slug} is registered`).toBeTruthy();
   const validation = mod!.validate(raw);
   if (!validation.ok) throw new Error(`validate failed for ${slug}: ${validation.error}`);
@@ -12,7 +14,7 @@ function runWith(slug: string, raw: Record<string, string>): AlgorithmRun {
 }
 
 function runPreset(slug: string, index = 0): AlgorithmRun {
-  const mod = getModule(slug)!;
+  const mod = resolveModule(slug)!;
   return runWith(slug, mod.presets[index]!.values);
 }
 
@@ -22,15 +24,15 @@ function lastArray(run: AlgorithmRun): (number | string)[] {
 }
 
 describe("registry", () => {
-  it("registers twelve modules whose slugs all exist in the content layer", () => {
+  it("registers thirteen modules whose slugs all exist in the content layer", () => {
     const slugs = listModules().map((m) => m.slug);
-    expect(slugs).toHaveLength(12);
+    expect(slugs).toHaveLength(13);
     const known = new Set(algorithms.map((a) => a.slug));
     for (const slug of slugs) expect(known.has(slug), `${slug} exists in data`).toBe(true);
   });
 
   it("keeps every step within pseudocode range with non-empty narration", () => {
-    for (const mod of listModules()) {
+    for (const mod of listAllModules()) {
       for (const preset of mod.presets) {
         const run = runWith(mod.slug, preset.values);
         expect(run.steps.length).toBeGreaterThan(0);

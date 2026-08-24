@@ -16,13 +16,12 @@ export function SpeedControl({ className }: SpeedControlProps): React.ReactEleme
     <div
       role="radiogroup"
       aria-label="Playback speed"
-      className={cn(
-        "inline-flex items-center gap-0.5 rounded-lg border border-hairline bg-paper p-0.5",
-        className,
-      )}
+      className={cn("relative flex items-center h-6 w-32", className)}
     >
-      {SPEEDS.map((value) => {
+      <div className="absolute inset-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-hairline" />
+      {SPEEDS.map((value, i) => {
         const active = Math.abs(value - speed) < 0.001;
+        const left = (i / (SPEEDS.length - 1)) * 100;
         return (
           <button
             key={value}
@@ -32,13 +31,13 @@ export function SpeedControl({ className }: SpeedControlProps): React.ReactEleme
             aria-label={`Speed ${value}x`}
             onClick={() => setPlaybackSpeed(value)}
             className={cn(
-              "t-mono-label rounded-md px-2 py-1 transition-colors",
-              "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-              active ? "bg-primary text-primary-foreground" : "text-slate hover:bg-tint",
+              "absolute top-1/2 flex size-3 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+              active
+                ? "bg-primary ring-2 ring-card z-10"
+                : "bg-slate-soft/30 hover:bg-slate-soft/50 z-0",
             )}
-          >
-            {value}x
-          </button>
+            style={{ left: `${left}%` }}
+          />
         );
       })}
     </div>

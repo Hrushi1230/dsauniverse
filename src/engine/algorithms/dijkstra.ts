@@ -6,10 +6,23 @@ import type {
   AlgorithmRun,
   AuxPanel,
   CellState,
+  CodeLineMap,
   EdgeState,
   GraphFrame,
   ValidationResult,
 } from "@/engine/types";
+
+/**
+ * Pseudocode -> listing line. The braced listings build `dist` before the loop
+ * and pick the minimum across two lines, so the tail shifts by four. They also
+ * omit `prev`, so pseudo 13 maps to 0 (no counterpart) rather than to a line
+ * that says something else.
+ */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 3, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 0, 17],
+  ts: [1, 3, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 0, 17],
+  py: [1, 3, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+};
 
 const PSEUDOCODE: string[] = [
   "function dijkstra(graph, start)",
@@ -184,7 +197,7 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const nodeStates = new Map<string, CellState>();
   const edgeStates = new Map<string, EdgeState>();
   const queue: string[] = [...graph.nodes];
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
   nodeStates.set(start, "frontier");
 
   b.emit({
@@ -192,7 +205,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     aux: auxFor(graph, dist, queue, null),
     codeLine: 4,
     narration: `We say ${start} costs nothing to reach and every other node is unreachably far for now.`,
-    detail: "Dijkstra always settles the closest unfinished node next, then relaxes the edges leaving it.",
+    detail:
+      "Dijkstra always settles the closest unfinished node next, then relaxes the edges leaving it.",
     phase: "setup",
     isMilestone: true,
   });
@@ -201,7 +215,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     let bestIndex = 0;
     for (let i = 1; i < queue.length; i += 1) {
       b.bump("comparisons");
-      if ((dist.get(queue[i]!) ?? Infinity) < (dist.get(queue[bestIndex]!) ?? Infinity)) bestIndex = i;
+      if ((dist.get(queue[i]!) ?? Infinity) < (dist.get(queue[bestIndex]!) ?? Infinity))
+        bestIndex = i;
     }
     const u = queue[bestIndex]!;
     if (!Number.isFinite(dist.get(u) ?? Infinity)) {
@@ -318,7 +333,8 @@ export const dijkstraModule: AlgorithmModule = {
       };
     }
     const start = (raw["start"] ?? "").trim();
-    if (start.length === 0) return { ok: false, error: "Enter the node the search should start from." };
+    if (start.length === 0)
+      return { ok: false, error: "Enter the node the search should start from." };
     if (!graph.adjacency.has(start)) {
       return {
         ok: false,

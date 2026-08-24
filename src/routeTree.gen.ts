@@ -11,9 +11,11 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as VisualizerRouteImport } from './routes/visualizer'
 import { Route as VerifyEmailRouteImport } from './routes/verify-email'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as QuestsRouteImport } from './routes/quests'
+import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as PricingRouteImport } from './routes/pricing'
 import { Route as PathsRouteImport } from './routes/paths'
 import { Route as NotificationsRouteImport } from './routes/notifications'
@@ -30,6 +32,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AchievementsRouteImport } from './routes/achievements'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as SettingsIndexRouteImport } from './routes/settings.index'
+import { Route as PracticeIndexRouteImport } from './routes/practice.index'
 import { Route as SettingsBillingRouteImport } from './routes/settings.billing'
 import { Route as PracticeResultsRouteImport } from './routes/practice.results'
 import { Route as PracticeSlugRouteImport } from './routes/practice.$slug'
@@ -49,6 +52,11 @@ const VerifyEmailRoute = VerifyEmailRouteImport.update({
   path: '/verify-email',
   getParentRoute: () => rootRouteImport,
 } as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ReviewRoute = ReviewRouteImport.update({
   id: '/review',
   path: '/review',
@@ -62,6 +70,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
 const QuestsRoute = QuestsRouteImport.update({
   id: '/quests',
   path: '/quests',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PricingRoute = PricingRouteImport.update({
@@ -144,6 +157,11 @@ const SettingsIndexRoute = SettingsIndexRouteImport.update({
   path: '/settings/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PracticeIndexRoute = PracticeIndexRouteImport.update({
+  id: '/practice/',
+  path: '/practice/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SettingsBillingRoute = SettingsBillingRouteImport.update({
   id: '/settings/billing',
   path: '/settings/billing',
@@ -201,9 +219,11 @@ export interface FileRoutesByFullPath {
   '/notifications': typeof NotificationsRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/quests': typeof QuestsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
+  '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/$slug': typeof AlgorithmsSlugRoute
@@ -214,6 +234,7 @@ export interface FileRoutesByFullPath {
   '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
   '/settings/billing': typeof SettingsBillingRoute
+  '/practice/': typeof PracticeIndexRoute
   '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRoutesByTo {
@@ -232,9 +253,11 @@ export interface FileRoutesByTo {
   '/notifications': typeof NotificationsRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/quests': typeof QuestsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
+  '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/$slug': typeof AlgorithmsSlugRoute
@@ -245,6 +268,7 @@ export interface FileRoutesByTo {
   '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
   '/settings/billing': typeof SettingsBillingRoute
+  '/practice': typeof PracticeIndexRoute
   '/settings': typeof SettingsIndexRoute
 }
 export interface FileRoutesById {
@@ -264,9 +288,11 @@ export interface FileRoutesById {
   '/notifications': typeof NotificationsRoute
   '/paths': typeof PathsRoute
   '/pricing': typeof PricingRoute
+  '/privacy': typeof PrivacyRoute
   '/quests': typeof QuestsRoute
   '/reset-password': typeof ResetPasswordRoute
   '/review': typeof ReviewRoute
+  '/terms': typeof TermsRoute
   '/verify-email': typeof VerifyEmailRoute
   '/visualizer': typeof VisualizerRoute
   '/algorithms/$slug': typeof AlgorithmsSlugRoute
@@ -277,6 +303,7 @@ export interface FileRoutesById {
   '/practice/$slug': typeof PracticeSlugRoute
   '/practice/results': typeof PracticeResultsRoute
   '/settings/billing': typeof SettingsBillingRoute
+  '/practice/': typeof PracticeIndexRoute
   '/settings/': typeof SettingsIndexRoute
 }
 export interface FileRouteTypes {
@@ -297,9 +324,11 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paths'
     | '/pricing'
+    | '/privacy'
     | '/quests'
     | '/reset-password'
     | '/review'
+    | '/terms'
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/$slug'
@@ -310,6 +339,7 @@ export interface FileRouteTypes {
     | '/practice/$slug'
     | '/practice/results'
     | '/settings/billing'
+    | '/practice/'
     | '/settings/'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -328,9 +358,11 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paths'
     | '/pricing'
+    | '/privacy'
     | '/quests'
     | '/reset-password'
     | '/review'
+    | '/terms'
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/$slug'
@@ -341,6 +373,7 @@ export interface FileRouteTypes {
     | '/practice/$slug'
     | '/practice/results'
     | '/settings/billing'
+    | '/practice'
     | '/settings'
   id:
     | '__root__'
@@ -359,9 +392,11 @@ export interface FileRouteTypes {
     | '/notifications'
     | '/paths'
     | '/pricing'
+    | '/privacy'
     | '/quests'
     | '/reset-password'
     | '/review'
+    | '/terms'
     | '/verify-email'
     | '/visualizer'
     | '/algorithms/$slug'
@@ -372,6 +407,7 @@ export interface FileRouteTypes {
     | '/practice/$slug'
     | '/practice/results'
     | '/settings/billing'
+    | '/practice/'
     | '/settings/'
   fileRoutesById: FileRoutesById
 }
@@ -391,9 +427,11 @@ export interface RootRouteChildren {
   NotificationsRoute: typeof NotificationsRoute
   PathsRoute: typeof PathsRoute
   PricingRoute: typeof PricingRoute
+  PrivacyRoute: typeof PrivacyRoute
   QuestsRoute: typeof QuestsRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ReviewRoute: typeof ReviewRoute
+  TermsRoute: typeof TermsRoute
   VerifyEmailRoute: typeof VerifyEmailRoute
   VisualizerRoute: typeof VisualizerRoute
   AlgorithmsSlugRoute: typeof AlgorithmsSlugRoute
@@ -404,6 +442,7 @@ export interface RootRouteChildren {
   PracticeSlugRoute: typeof PracticeSlugRoute
   PracticeResultsRoute: typeof PracticeResultsRoute
   SettingsBillingRoute: typeof SettingsBillingRoute
+  PracticeIndexRoute: typeof PracticeIndexRoute
   SettingsIndexRoute: typeof SettingsIndexRoute
 }
 
@@ -421,6 +460,13 @@ declare module '@tanstack/react-router' {
       path: '/verify-email'
       fullPath: '/verify-email'
       preLoaderRoute: typeof VerifyEmailRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/review': {
@@ -442,6 +488,13 @@ declare module '@tanstack/react-router' {
       path: '/quests'
       fullPath: '/quests'
       preLoaderRoute: typeof QuestsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/pricing': {
@@ -556,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SettingsIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/practice/': {
+      id: '/practice/'
+      path: '/practice'
+      fullPath: '/practice/'
+      preLoaderRoute: typeof PracticeIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/settings/billing': {
       id: '/settings/billing'
       path: '/settings/billing'
@@ -631,9 +691,11 @@ const rootRouteChildren: RootRouteChildren = {
   NotificationsRoute: NotificationsRoute,
   PathsRoute: PathsRoute,
   PricingRoute: PricingRoute,
+  PrivacyRoute: PrivacyRoute,
   QuestsRoute: QuestsRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ReviewRoute: ReviewRoute,
+  TermsRoute: TermsRoute,
   VerifyEmailRoute: VerifyEmailRoute,
   VisualizerRoute: VisualizerRoute,
   AlgorithmsSlugRoute: AlgorithmsSlugRoute,
@@ -644,6 +706,7 @@ const rootRouteChildren: RootRouteChildren = {
   PracticeSlugRoute: PracticeSlugRoute,
   PracticeResultsRoute: PracticeResultsRoute,
   SettingsBillingRoute: SettingsBillingRoute,
+  PracticeIndexRoute: PracticeIndexRoute,
   SettingsIndexRoute: SettingsIndexRoute,
 }
 export const routeTree = rootRouteImport

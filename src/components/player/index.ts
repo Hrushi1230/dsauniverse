@@ -3,3 +3,4 @@ export * from "@/components/player/StepScrubber";
 export * from "@/components/player/SpeedControl";
 export * from "@/components/player/StepCounter";
 export * from "@/components/player/CounterStrip";
+export * from "@/components/player/CandidateTrail";

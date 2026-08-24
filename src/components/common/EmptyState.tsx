@@ -20,10 +20,7 @@ export const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
     return (
       <div
         ref={ref}
-        className={cn(
-          "flex flex-col items-center justify-center text-center gap-3 p-8",
-          className,
-        )}
+        className={cn("flex flex-col items-center justify-center text-center gap-3 p-8", className)}
         {...props}
       >
         <div className="flex h-12 w-12 items-center justify-center rounded-full bg-tint">

@@ -12,11 +12,11 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { AppSidebar, AppTopBar } from "@/components/app-shell";
-import { algorithms, getAlgorithm } from "@/data/algorithms";
-import { lessons } from "@/data/lessons";
-import { paths } from "@/data/paths";
-import { getQuest } from "@/data/quests";
-import { mockUser } from "@/data/user";
+import { getAlgorithm, getAlgorithms } from "@/content/algorithms";
+import { getLesson } from "@/content/lessons";
+import { getPath, getPaths } from "@/content/paths";
+import { getQuest } from "@/content/quests";
+import { demoLearner as mockUser } from "@/content/demo-learner";
 import { useHydrated } from "@/hooks/useHydrated";
 import { nextBestAction, sortRecommended } from "@/lib/recommend";
 import { xpToNextLevel } from "@/lib/xp";
@@ -68,13 +68,7 @@ function currentWeekKeys(now: Date): string[] {
   });
 }
 
-function StreakCard({
-  streak,
-  active,
-}: {
-  streak: number;
-  active: boolean[];
-}) {
+function StreakCard({ streak, active }: { streak: number; active: boolean[] }) {
   return (
     <div className="flex items-center gap-4 rounded-2xl border border-hairline bg-card px-5 py-4">
       <Flame className="h-8 w-8 shrink-0 text-primary" strokeWidth={1.6} />
@@ -93,7 +87,7 @@ function StreakCard({
                 ].join(" ")}
               >
                 {active[i] && (
-                  <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden>
+                  <svg viewBox="0 0 10 10" className="h-2.5 w-2.5" aria-hidden="true">
                     <path
                       d="M2 5.2 L4 7.2 L8 3"
                       fill="none"
@@ -117,7 +111,12 @@ function Ring({ pct }: { pct: number }) {
   const r = 22;
   const c = 2 * Math.PI * r;
   return (
-    <svg viewBox="0 0 56 56" className="h-14 w-14 shrink-0">
+    <svg
+      viewBox="0 0 56 56"
+      className="h-14 w-14 shrink-0"
+      role="img"
+      aria-label={`${pct}% complete`}
+    >
       <circle cx="28" cy="28" r={r} fill="none" stroke="var(--secondary)" strokeWidth="5" />
       <circle
         cx="28"
@@ -182,15 +181,12 @@ function twoLine(raw: string): string {
 
 function buildPathNodes(progress: ProgressData): PathNode[] {
   const path =
-    paths.find((p) => p.slug === progress.activePathSlug) ?? paths[0]!;
+    (progress.activePathSlug ? getPath(progress.activePathSlug) : undefined) ?? getPaths()[0]!;
   const modules = path.modules.slice(0, 5);
   const completion = modules.map((m) => {
     const known = m.itemSlugs.filter((s) => getAlgorithm(s));
     if (known.length === 0) return 0;
-    const total = known.reduce(
-      (sum, s) => sum + (progress.algorithms[s]?.masteryPct ?? 0),
-      0,
-    );
+    const total = known.reduce((sum, s) => sum + (progress.algorithms[s]?.masteryPct ?? 0), 0);
     return total / known.length;
   });
   const currentIndex = completion.findIndex((c) => c < 100);
@@ -222,10 +218,7 @@ function DashboardPage() {
   const p: ProgressData = hydrated ? live : baselineProgress;
 
   const todayKey = hydrated ? dayKey() : null;
-  const weekKeys = React.useMemo(
-    () => (hydrated ? currentWeekKeys(new Date()) : []),
-    [hydrated],
-  );
+  const weekKeys = React.useMemo(() => (hydrated ? currentWeekKeys(new Date()) : []), [hydrated]);
 
   const weekActive = React.useMemo(
     () =>
@@ -251,20 +244,19 @@ function DashboardPage() {
   const dueCount = React.useMemo(() => {
     if (!hydrated) return 0;
     const now = Date.now();
-    return Object.values(p.reviewCards).filter(
-      (c) => new Date(c.dueISO).getTime() <= now,
-    ).length;
+    return Object.values(p.reviewCards).filter((c) => new Date(c.dueISO).getTime() <= now).length;
   }, [hydrated, p.reviewCards]);
 
   const action = React.useMemo(() => nextBestAction(p), [p]);
 
   const continueCard = React.useMemo(() => {
-    const slug = action?.kind === "lesson"
-      ? lessons.find((l) => l.slug === action.slug)?.algorithmSlug ?? action.slug
-      : action?.slug ?? null;
+    const slug =
+      action?.kind === "lesson"
+        ? (getLesson(action.slug)?.algorithmSlug ?? action.slug)
+        : (action?.slug ?? null);
     const algo = slug ? getAlgorithm(slug) : undefined;
     if (!algo) return null;
-    const path = paths.find((pa) => pa.slug === p.activePathSlug) ?? paths[0]!;
+    const path = (p.activePathSlug ? getPath(p.activePathSlug) : undefined) ?? getPaths()[0]!;
     const index = path.modules.findIndex((m) => m.itemSlugs.includes(algo.slug));
     const totalItems = path.modules.reduce((n, m) => n + m.itemSlugs.length, 0);
     const position =
@@ -281,7 +273,7 @@ function DashboardPage() {
   }, [action, p.activePathSlug, p.algorithms]);
 
   const recommended = React.useMemo(() => {
-    const candidates = algorithms
+    const candidates = getAlgorithms()
       .filter((a) => (p.algorithms[a.slug]?.masteryPct ?? 0) < 100)
       .map((a) => a.slug);
     return sortRecommended(candidates, p).filter((s) => s !== continueCard?.slug);
@@ -324,9 +316,7 @@ function DashboardPage() {
   const questProgress = Math.min(quest.target, solvedToday);
   const questDone = questProgress >= quest.target;
   const questState = hydrated ? p.quests[quest.id] : undefined;
-  const questClaimed = Boolean(
-    questState?.claimedAt && questState.periodKey === todayKey,
-  );
+  const questClaimed = Boolean(questState?.claimedAt && questState.periodKey === todayKey);
 
   const claim = React.useCallback(() => {
     setQuestProgress(quest.id, quest.target);
@@ -369,9 +359,7 @@ function DashboardPage() {
                     {continueCard.meta}
                   </div>
                   <div className="mt-2.5 flex items-center gap-3">
-                    <span className="font-mono text-[12px] text-primary">
-                      {continueCard.pct}%
-                    </span>
+                    <span className="font-mono text-[12px] text-primary">{continueCard.pct}%</span>
                     <div className="h-2 w-[420px] max-w-full overflow-hidden rounded-full bg-secondary">
                       <div
                         className="h-full rounded-full bg-primary transition-[width] duration-500"
@@ -422,10 +410,16 @@ function DashboardPage() {
                 <Ring pct={goalPct} />
                 <div>
                   <div className="text-[14px] text-foreground">
-                    {goalPct >= 100 ? "Goal reached!" : goalPct >= 60 ? "Almost there!" : "Good start."}
+                    {goalPct >= 100
+                      ? "Goal reached!"
+                      : goalPct >= 60
+                        ? "Almost there!"
+                        : "Good start."}
                   </div>
                   <div className="mt-0.5 font-mono text-[12.5px] text-muted-foreground">
-                    {minutesLeft === 0 ? "Weekly goal complete." : `${minutesLeft}m to hit your goal.`}
+                    {minutesLeft === 0
+                      ? "Weekly goal complete."
+                      : `${minutesLeft}m to hit your goal.`}
                   </div>
                 </div>
               </div>

@@ -1,13 +1,8 @@
-import * as React from 'react';
-import { toast } from 'sonner';
-import { getAlgorithm } from '@/data/algorithms';
-import {
-  SECONDS_PER_MINUTE,
-  isRunComplete,
-  minutesFromSeconds,
-  sessionXp,
-} from '@/lib/session';
-import { useProgressStore } from '@/stores/progressStore';
+import * as React from "react";
+import { toast } from "sonner";
+import { getAlgorithm } from "@/content/algorithms";
+import { SECONDS_PER_MINUTE, isRunComplete, minutesFromSeconds, sessionXp } from "@/lib/session";
+import { useProgressStore } from "@/stores/progressStore";
 
 export interface UseSessionOptions {
   /** Algorithm slug being watched. */
@@ -29,12 +24,7 @@ const TICK_MS = 5_000;
  *
  * All work happens in effects, so it is SSR-safe and never runs during render.
  */
-export function useSession({
-  slug,
-  index,
-  totalSteps,
-  enabled = true,
-}: UseSessionOptions): void {
+export function useSession({ slug, index, totalSteps, enabled = true }: UseSessionOptions): void {
   const recordStepsWatched = useProgressStore((s) => s.recordStepsWatched);
   const recordMinutes = useProgressStore((s) => s.recordMinutes);
   const touchStreak = useProgressStore((s) => s.touchStreak);
@@ -60,7 +50,7 @@ export function useSession({
     if (!enabled || !slug) return;
     let streakTouched = false;
     const id = window.setInterval(() => {
-      if (document.visibilityState !== 'visible') return;
+      if (document.visibilityState !== "visible") return;
       secondsRef.current += TICK_MS / 1000;
       if (!streakTouched) {
         streakTouched = true;
@@ -111,8 +101,8 @@ export function useSession({
     touchStreak();
     toast.success(`+${amount} XP — run complete`, {
       description: leveledUp
-        ? `Level ${newLevel} unlocked. ${algo?.name ?? 'This algorithm'} played end to end.`
-        : `${algo?.name ?? 'This algorithm'} played end to end.`,
+        ? `Level ${newLevel} unlocked. ${algo?.name ?? "This algorithm"} played end to end.`
+        : `${algo?.name ?? "This algorithm"} played end to end.`,
     });
   }, [enabled, slug, index, totalSteps, awardXp, recordStepsWatched, touchStreak]);
 

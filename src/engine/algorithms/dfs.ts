@@ -6,10 +6,17 @@ import type {
   AlgorithmRun,
   AuxPanel,
   CellState,
+  CodeLineMap,
   EdgeState,
   GraphFrame,
   ValidationResult,
 } from "@/engine/types";
+
+/** Pseudocode -> listing line. The braced listings close the seen-guard before `next`. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 19],
+  ts: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 12, 13, 14, 15, 16, 19],
+};
 
 const PSEUDOCODE: string[] = [
   "function dfs(graph, start)",
@@ -169,7 +176,7 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const order: string[] = [];
   const stack: string[] = [start];
 
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
   nodeStates.set(start, "frontier");
   b.bump("pushes");
 
@@ -178,7 +185,8 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     aux: auxFor(stack, order),
     codeLine: 5,
     narration: `We push the starting node ${start} onto the stack, because that is where we dive in.`,
-    detail: "Depth-first search follows one path as deep as it can go, then backtracks and tries the next branch.",
+    detail:
+      "Depth-first search follows one path as deep as it can go, then backtracks and tries the next branch.",
     phase: "setup",
     isMilestone: true,
   });
@@ -286,7 +294,8 @@ export const dfsModule: AlgorithmModule = {
     const parsedGraph = parseEdgeList(raw["graph"] ?? "");
     if (!parsedGraph.ok) return { ok: false, error: parsedGraph.error };
     const start = (raw["start"] ?? "").trim();
-    if (start.length === 0) return { ok: false, error: "Enter the node the search should start from." };
+    if (start.length === 0)
+      return { ok: false, error: "Enter the node the search should start from." };
     if (!parsedGraph.graph.adjacency.has(start)) {
       return {
         ok: false,
@@ -298,7 +307,10 @@ export const dfsModule: AlgorithmModule = {
   run,
   presets: [
     { label: "Balanced tree", values: { graph: "A-B, A-C, B-D, B-E, C-F, E-G", start: "A" } },
-    { label: "Cycle to backtrack out of", values: { graph: "A-B, B-C, C-A, C-D, D-E", start: "A" } },
+    {
+      label: "Cycle to backtrack out of",
+      values: { graph: "A-B, B-C, C-A, C-D, D-E", start: "A" },
+    },
     {
       label: "Worst case: long chain + island",
       values: { graph: "A-B, B-C, C-D, D-E, E-F, F-G, G-H, X-Y", start: "A" },

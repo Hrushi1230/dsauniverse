@@ -1,5 +1,5 @@
-import { create } from 'zustand';
-import type { RunnerLang } from '@/lib/runner';
+import { create } from "zustand";
+import type { RunnerLang } from "@/lib/runner";
 
 /**
  * In-memory hand-off between the practice screen and the results screen.

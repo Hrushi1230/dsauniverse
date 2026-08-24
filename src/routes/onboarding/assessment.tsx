@@ -1,4 +1,5 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { useCallback, useState } from "react";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, ChevronDown } from "lucide-react";
 import {
   OnboardingFooter,
@@ -51,7 +52,12 @@ function TreeCard() {
   const byId = (id: number) => NODES.find((n) => n.id === id)!;
   return (
     <div className="rounded-xl border border-hairline bg-card p-4">
-      <svg viewBox="0 0 320 210" className="h-[196px] w-full">
+      <svg
+        viewBox="0 0 320 210"
+        className="h-[196px] w-full"
+        role="img"
+        aria-label="Binary tree for traversal assessment"
+      >
         <g>
           <text
             x="18"
@@ -189,14 +195,63 @@ function CodeCard() {
   );
 }
 
-const ANSWERS = [
-  { letter: "A", text: "The left subtree entirely", selected: false },
-  { letter: "B", text: "Level by level, breadth-first", selected: true },
-  { letter: "C", text: "The deepest node first", selected: false },
-  { letter: "D", text: "A random node", selected: false },
+const QUESTIONS = [
+  {
+    question: "What does this traversal visit first?",
+    answers: [
+      { letter: "A", text: "The left subtree entirely", correct: false },
+      { letter: "B", text: "Level by level, breadth-first", correct: true },
+      { letter: "C", text: "The deepest node first", correct: false },
+      { letter: "D", text: "A random node", correct: false },
+    ],
+  },
 ];
 
 function AssessmentPage() {
+  const navigate = useNavigate();
+  const [questionIndex] = useState(0);
+  const [selectedAnswer, setSelectedAnswer] = useState<string | null>(null);
+  const [score, setScore] = useState(0);
+
+  const q = QUESTIONS[questionIndex];
+  const totalQuestions = 8;
+  const displayIndex = 4; /* Show as Q4 of 8 to match the original design */
+  const pct = Math.round((displayIndex / totalQuestions) * 100);
+
+  const handleNext = useCallback(() => {
+    /* Score this answer */
+    const answer = q.answers.find((a) => a.letter === selectedAnswer);
+    const newScore = score + (answer?.correct ? 1 : 0);
+    setScore(newScore);
+
+    /* Store assessment results for the path page to read */
+    const onboarding = JSON.parse(sessionStorage.getItem("algora-onboarding") || "{}");
+    sessionStorage.setItem(
+      "algora-onboarding",
+      JSON.stringify({
+        ...onboarding,
+        assessmentScore: newScore,
+        assessmentTotal: totalQuestions,
+      }),
+    );
+
+    navigate({ to: "/onboarding/path" });
+  }, [q.answers, selectedAnswer, score, navigate]);
+
+  const handleSkip = useCallback(() => {
+    const onboarding = JSON.parse(sessionStorage.getItem("algora-onboarding") || "{}");
+    sessionStorage.setItem(
+      "algora-onboarding",
+      JSON.stringify({
+        ...onboarding,
+        assessmentScore: 0,
+        assessmentTotal: totalQuestions,
+        skipped: true,
+      }),
+    );
+    navigate({ to: "/onboarding/path" });
+  }, [navigate]);
+
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
       <OnboardingTopBar current={2} right={<Link to="/onboarding/path">Skip assessment</Link>} />
@@ -204,17 +259,19 @@ function AssessmentPage() {
       <main className="flex flex-1 min-h-0 items-center justify-center overflow-hidden px-6">
         <div className="w-full max-w-[940px] rounded-2xl border border-hairline bg-card px-9 py-6 shadow-sm">
           <div className="flex items-center justify-between">
-            <StepBadge>QUESTION 4 OF 8</StepBadge>
+            <StepBadge>
+              QUESTION {displayIndex} OF {totalQuestions}
+            </StepBadge>
             <div className="flex items-center gap-3">
               <div className="h-1.5 w-[300px] overflow-hidden rounded-full bg-secondary">
-                <div className="h-full w-1/2 rounded-full bg-primary" />
+                <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
               </div>
-              <span className="font-mono text-[12px] text-muted-foreground">50%</span>
+              <span className="font-mono text-[12px] text-muted-foreground">{pct}%</span>
             </div>
           </div>
 
           <h1 className="mt-3 font-sans text-[32px] font-semibold leading-[1.1] tracking-[-0.025em] text-foreground">
-            What does this traversal visit first?
+            {q.question}
             <TealPeriod />
           </h1>
           <p className="mt-2 font-mono text-[13.5px] text-muted-foreground">
@@ -227,37 +284,41 @@ function AssessmentPage() {
           </div>
 
           <div className="mt-4 space-y-2.5">
-            {ANSWERS.map(({ letter, text, selected }) => (
-              <button
-                key={letter}
-                type="button"
-                className={[
-                  "flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors",
-                  selected
-                    ? "border-primary bg-primary-tint/50"
-                    : "border-hairline bg-card hover:bg-secondary/60",
-                ].join(" ")}
-              >
-                <span className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-card font-mono text-[12px] text-foreground">
-                  {letter}
-                </span>
-                <span
+            {q.answers.map(({ letter, text }) => {
+              const selected = selectedAnswer === letter;
+              return (
+                <button
+                  key={letter}
+                  type="button"
+                  onClick={() => setSelectedAnswer(letter)}
                   className={[
-                    "flex-1 font-mono text-[14px]",
-                    selected ? "text-primary" : "text-foreground",
+                    "flex w-full items-center gap-4 rounded-xl border px-4 py-3 text-left transition-colors",
+                    selected
+                      ? "border-primary bg-primary-tint/50"
+                      : "border-hairline bg-card hover:bg-secondary/60",
                   ].join(" ")}
                 >
-                  {text}
-                </span>
-                {selected ? (
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-primary">
-                    <span className="h-2 w-2 rounded-full bg-primary" />
+                  <span className="flex h-7 w-7 items-center justify-center rounded-md border border-hairline bg-card font-mono text-[12px] text-foreground">
+                    {letter}
                   </span>
-                ) : (
-                  <span className="h-5 w-5 rounded-full border border-hairline" />
-                )}
-              </button>
-            ))}
+                  <span
+                    className={[
+                      "flex-1 font-mono text-[14px]",
+                      selected ? "text-primary" : "text-foreground",
+                    ].join(" ")}
+                  >
+                    {text}
+                  </span>
+                  {selected ? (
+                    <span className="flex h-5 w-5 items-center justify-center rounded-full border-2 border-primary">
+                      <span className="h-2 w-2 rounded-full bg-primary" />
+                    </span>
+                  ) : (
+                    <span className="h-5 w-5 rounded-full border border-hairline" />
+                  )}
+                </button>
+              );
+            })}
           </div>
 
           <div className="mt-5 flex items-center justify-between">
@@ -269,16 +330,19 @@ function AssessmentPage() {
             </Link>
             <button
               type="button"
+              onClick={handleSkip}
               className="font-mono text-[13px] text-muted-foreground underline underline-offset-4"
             >
               I'm not sure — skip
             </button>
-            <Link
-              to="/onboarding/path"
-              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-8 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+            <button
+              type="button"
+              onClick={handleNext}
+              disabled={selectedAnswer === null}
+              className="inline-flex h-11 items-center gap-2 rounded-xl bg-primary px-8 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow disabled:opacity-50"
             >
               Next question <ArrowRight className="h-4 w-4" />
-            </Link>
+            </button>
           </div>
         </div>
       </main>

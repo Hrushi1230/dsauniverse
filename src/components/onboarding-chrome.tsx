@@ -23,13 +23,17 @@ export function OnboardingTopBar({
           </span>
         </Link>
 
-        <div className="flex items-center gap-3">
+        <nav aria-label="Onboarding progress" className="flex items-center gap-3">
           {STEPS.map((label, i) => {
             const index = (i + 1) as 1 | 2 | 3;
             const state: StepState =
               index < current ? "complete" : index === current ? "active" : "upcoming";
             return (
-              <div key={label} className="flex items-center gap-3">
+              <div
+                key={label}
+                aria-current={state === "active" ? "step" : undefined}
+                className="flex items-center gap-3"
+              >
                 {i > 0 && <span className="h-px w-14 bg-hairline" />}
                 <div className="flex items-center gap-2">
                   <span
@@ -40,7 +44,11 @@ export function OnboardingTopBar({
                         : "bg-primary text-primary-foreground",
                     ].join(" ")}
                   >
-                    {state === "complete" ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : index}
+                    {state === "complete" ? (
+                      <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                    ) : (
+                      index
+                    )}
                   </span>
                   <span
                     className={[
@@ -54,7 +62,7 @@ export function OnboardingTopBar({
               </div>
             );
           })}
-        </div>
+        </nav>
 
         <div className="font-mono text-[13px] text-muted-foreground">{right}</div>
       </div>

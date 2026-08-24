@@ -1,9 +1,11 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import useHydrated from "@/hooks/useHydrated";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 export const Route = createFileRoute("/reset-password")({
   component: ResetPasswordPage,
@@ -28,8 +30,31 @@ export const Route = createFileRoute("/reset-password")({
 });
 
 function ResetPasswordPage() {
+  const navigate = useNavigate();
+  const hydrated = useHydrated();
+  const userEmail = usePrefsStore((s) => s.profile.email);
+
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [password, setPassword] = useState("Algora2026");
+  const [confirmPassword, setConfirmPassword] = useState("Algora2026");
+  const [error, setError] = useState<string | null>(null);
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (password.length < 8) {
+      setError("Password must be at least 8 characters long.");
+      return;
+    }
+    if (password !== confirmPassword) {
+      setError("Passwords do not match.");
+      return;
+    }
+    setError(null);
+    navigate({ to: "/login" });
+  };
+
+  const matches = password && confirmPassword && password === confirmPassword;
 
   return (
     <div className="flex h-screen flex-col overflow-hidden bg-paper text-foreground">
@@ -42,7 +67,7 @@ function ResetPasswordPage() {
             </span>
           </Link>
           <span className="font-mono text-[13px] text-muted-foreground">
-            arjun@stanford.edu
+            {hydrated && userEmail ? userEmail : "arjun@stanford.edu"}
           </span>
         </div>
       </header>
@@ -70,12 +95,13 @@ function ResetPasswordPage() {
             Make it strong — you won't need it often.
           </p>
 
-          <form
-            className="mt-6 space-y-4"
-            onSubmit={(e) => {
-              e.preventDefault();
-            }}
-          >
+          <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
+            {error && (
+              <div className="rounded-xl border border-red-200 bg-red-50/50 p-3 font-mono text-[12px] text-red-600">
+                {error}
+              </div>
+            )}
+
             <div className="space-y-1.5">
               <Label
                 htmlFor="new-password"
@@ -87,7 +113,8 @@ function ResetPasswordPage() {
                 <Input
                   id="new-password"
                   type={showNew ? "text" : "password"}
-                  defaultValue="Algora2026"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
                   className="h-12 rounded-xl border-hairline bg-card pr-11 font-mono text-[15px] tracking-[0.15em] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
                 />
                 <button
@@ -96,7 +123,11 @@ function ResetPasswordPage() {
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   aria-label={showNew ? "Hide password" : "Show password"}
                 >
-                  {showNew ? <EyeOff className="h-4.5 w-4.5" /> : <Eye className="h-[18px] w-[18px]" />}
+                  {showNew ? (
+                    <EyeOff className="h-4.5 w-4.5" />
+                  ) : (
+                    <Eye className="h-[18px] w-[18px]" />
+                  )}
                 </button>
               </div>
 
@@ -105,18 +136,31 @@ function ResetPasswordPage() {
                   {[0, 1, 2, 3, 4].map((i) => (
                     <span
                       key={i}
-                      className={`h-1.5 flex-1 rounded-full ${i < 4 ? "bg-primary" : "bg-hairline"}`}
+                      className={`h-1.5 flex-1 rounded-full ${
+                        password.length >= (i + 1) * 2 ? "bg-primary" : "bg-hairline"
+                      }`}
                     />
                   ))}
                 </div>
-                <span className="font-mono text-[12px] text-primary">Strong</span>
+                <span className="font-mono text-[12px] text-primary">
+                  {password.length >= 8 ? "Strong" : "Weak"}
+                </span>
               </div>
 
               <div className="flex flex-wrap items-center gap-x-8 gap-y-1.5 pt-1.5">
-                {["8+ characters", "One number", "One uppercase letter"].map((r) => (
-                  <span key={r} className="flex items-center gap-1.5 font-mono text-[12px] text-muted-foreground">
-                    <Check className="h-3.5 w-3.5 text-primary" />
-                    {r}
+                {[
+                  { label: "8+ characters", valid: password.length >= 8 },
+                  { label: "One number", valid: /\d/.test(password) },
+                  { label: "One uppercase letter", valid: /[A-Z]/.test(password) },
+                ].map((r) => (
+                  <span
+                    key={r.label}
+                    className="flex items-center gap-1.5 font-mono text-[12px] text-muted-foreground"
+                  >
+                    <Check
+                      className={`h-3.5 w-3.5 ${r.valid ? "text-primary" : "text-muted-foreground/40"}`}
+                    />
+                    {r.label}
                   </span>
                 ))}
               </div>
@@ -133,7 +177,8 @@ function ResetPasswordPage() {
                 <Input
                   id="confirm-password"
                   type={showConfirm ? "text" : "password"}
-                  defaultValue="Algora2026"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
                   className="h-12 rounded-xl border-hairline bg-card pr-11 font-mono text-[15px] tracking-[0.15em] focus-visible:border-primary focus-visible:ring-4 focus-visible:ring-primary/15"
                 />
                 <button
@@ -142,13 +187,23 @@ function ResetPasswordPage() {
                   className="absolute right-3.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                   aria-label={showConfirm ? "Hide password" : "Show password"}
                 >
-                  {showConfirm ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+                  {showConfirm ? (
+                    <EyeOff className="h-[18px] w-[18px]" />
+                  ) : (
+                    <Eye className="h-[18px] w-[18px]" />
+                  )}
                 </button>
               </div>
               <div className="flex justify-end pt-1">
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-tint px-3 py-1.5 font-mono text-[12px] text-primary">
-                  <Check className="h-3.5 w-3.5" /> Passwords match
-                </span>
+                {matches ? (
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-primary-tint px-3 py-1.5 font-mono text-[12px] text-primary">
+                    <Check className="h-3.5 w-3.5" /> Passwords match
+                  </span>
+                ) : (
+                  <span className="font-mono text-[12px] text-muted-foreground">
+                    Passwords must match
+                  </span>
+                )}
               </div>
             </div>
 

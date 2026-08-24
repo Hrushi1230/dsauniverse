@@ -1,10 +1,12 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Eye, EyeOff, Mail, Lock, Check, Flame } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { usePrefsStore } from "@/stores/prefsStore";
+import { authHeroStats, pricingCatalogClaim } from "@/content/marketing-claims";
 
 export const Route = createFileRoute("/login")({
   component: LoginPage,
@@ -13,14 +15,12 @@ export const Route = createFileRoute("/login")({
       { title: "Log in — Algora" },
       {
         name: "description",
-        content:
-          "Log in to Algora and keep your learning streak. 480 lessons, 60+ visualized algorithms.",
+        content: `Log in to Algora and keep your learning streak. ${authHeroStats[1].rawText}, ${pricingCatalogClaim.rawText.toLowerCase()}.`,
       },
       { property: "og:title", content: "Log in — Algora" },
       {
         property: "og:description",
-        content:
-          "Log in to Algora and keep your learning streak. 480 lessons, 60+ visualized algorithms.",
+        content: `Log in to Algora and keep your learning streak. ${authHeroStats[1].rawText}, ${pricingCatalogClaim.rawText.toLowerCase()}.`,
       },
       { property: "og:type", content: "website" },
     ],
@@ -66,6 +66,37 @@ function LoginTopBar() {
 function LeftPanel() {
   const [showPassword, setShowPassword] = useState(false);
   const [keepSignedIn, setKeepSignedIn] = useState(false);
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
+
+  const updateProfile = usePrefsStore((s) => s.updateProfile);
+  const navigate = useNavigate();
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email || !email.includes("@")) {
+      setError("Please enter a valid email address.");
+      return;
+    }
+    if (!password) {
+      setError("Please enter your password.");
+      return;
+    }
+
+    setError(null);
+    setLoading(true);
+
+    if (email) {
+      updateProfile({ email });
+    }
+
+    setTimeout(() => {
+      setLoading(false);
+      navigate({ to: "/dashboard" });
+    }, 400);
+  };
 
   return (
     <section className="flex flex-1 items-center justify-center px-6 py-6">
@@ -96,14 +127,18 @@ function LeftPanel() {
           <div className="flex-1 border-t border-hairline" />
         </div>
 
-        <form
-          className="space-y-3"
-          onSubmit={(e) => {
-            e.preventDefault();
-          }}
-        >
+        <form className="space-y-3" onSubmit={handleSubmit}>
+          {error && (
+            <div className="rounded-xl border border-red-200 bg-red-50/50 p-3 font-mono text-[12px] text-red-600">
+              {error}
+            </div>
+          )}
+
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
+            <Label
+              htmlFor="email"
+              className="font-mono text-[11px] uppercase tracking-wider text-foreground"
+            >
               Email
             </Label>
             <div className="relative">
@@ -112,6 +147,8 @@ function LeftPanel() {
                 id="email"
                 type="email"
                 placeholder="Enter your email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
                 className="h-10 rounded-xl border-hairline bg-card pl-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
               />
             </div>
@@ -119,10 +156,16 @@ function LeftPanel() {
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <Label htmlFor="password" className="font-mono text-[11px] uppercase tracking-wider text-foreground">
+              <Label
+                htmlFor="password"
+                className="font-mono text-[11px] uppercase tracking-wider text-foreground"
+              >
                 Password
               </Label>
-              <Link to="/forgot-password" className="font-mono text-[11px] text-primary hover:underline">
+              <Link
+                to="/forgot-password"
+                className="font-mono text-[11px] text-primary hover:underline"
+              >
                 Forgot password?
               </Link>
             </div>
@@ -132,6 +175,8 @@ function LeftPanel() {
                 id="password"
                 type={showPassword ? "text" : "password"}
                 placeholder="Enter your password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 className="h-10 rounded-xl border-hairline bg-card pl-10 pr-10 font-sans text-[15px] placeholder:text-muted-foreground/70"
               />
               <button
@@ -151,16 +196,20 @@ function LeftPanel() {
               onCheckedChange={(c) => setKeepSignedIn(c === true)}
               className="mt-0.5 rounded-[4px] border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
             />
-            <Label htmlFor="keep" className="cursor-pointer font-sans text-[13px] leading-snug text-muted-foreground">
+            <Label
+              htmlFor="keep"
+              className="cursor-pointer font-sans text-[13px] leading-snug text-muted-foreground"
+            >
               Keep me signed in
             </Label>
           </div>
 
           <button
             type="submit"
-            className="h-10 w-full rounded-xl bg-primary font-sans text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+            disabled={loading}
+            className="h-10 w-full rounded-xl bg-primary font-sans text-[15px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow disabled:opacity-50"
           >
-            Log in
+            {loading ? "Logging in..." : "Log in"}
           </button>
         </form>
 
@@ -179,9 +228,11 @@ function SocialButton({
   provider: "google" | "github";
   children: React.ReactNode;
 }) {
+  const navigate = useNavigate();
   return (
     <button
       type="button"
+      onClick={() => navigate({ to: "/dashboard" })}
       className="flex h-10 w-full items-center justify-center gap-3 rounded-xl border border-hairline bg-card font-sans text-[14px] font-medium text-foreground transition-colors hover:bg-secondary"
     >
       {provider === "google" ? <GoogleIcon /> : <GitHubIcon />}
@@ -192,22 +243,29 @@ function SocialButton({
 
 function GoogleIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
       <path
         d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.21 1.125-.845 2.078-1.797 2.716v2.259h2.908c1.702-1.567 2.685-3.874 2.685-6.616z"
-        fill="#4285F4"
+        fill="var(--color-google-blue)"
       />
       <path
         d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.26c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.96v2.332C2.44 15.983 5.48 18 9 18z"
-        fill="#34A853"
+        fill="var(--color-google-green)"
       />
       <path
         d="M3.964 10.71A5.41 5.41 0 0 1 3.682 9c0-.593.102-1.165.282-1.71V4.958H.96A8.996 8.996 0 0 0 0 9c0 1.452.348 2.827.96 4.042l3.004-2.332z"
-        fill="#FBBC05"
+        fill="var(--color-google-yellow)"
       />
       <path
         d="M9 3.58c1.321 0 2.508.454 3.436 1.344l2.58-2.58C13.463.891 11.426 0 9 0 5.48 0 2.44 2.017.96 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"
-        fill="#EA4335"
+        fill="var(--color-google-red)"
       />
     </svg>
   );
@@ -215,7 +273,14 @@ function GoogleIcon() {
 
 function GitHubIcon() {
   return (
-    <svg width="18" height="18" viewBox="0 0 18 18" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 18 18"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
+    >
       <path
         d="M9 0C4.027 0 0 4.027 0 9c0 3.98 2.58 7.35 6.154 8.54.45.083.615-.195.615-.433 0-.213-.008-.777-.012-1.525-2.504.544-3.03-1.207-3.03-1.207-.41-1.04-1-1.317-1-1.317-.817-.558.062-.547.062-.547.903.064 1.378.927 1.378.927.802 1.374 2.104.978 2.617.747.082-.58.314-.978.572-1.203-1.998-.227-4.096-.999-4.096-4.442 0-.981.35-1.783.925-2.41-.093-.227-.402-1.14.088-2.377 0 0 .754-.241 2.474.92A8.64 8.64 0 0 1 9 4.35a8.64 8.64 0 0 1 2.256.3c1.718-1.162 2.47-.92 2.47-.92.492 1.238.183 2.15.09 2.377.576.627.923 1.43.923 2.41 0 3.453-2.1 4.212-4.105 4.435.323.277.61.825.61 1.663 0 1.2-.01 2.168-.01 2.463 0 .24.162.52.62.432C15.424 16.347 18 12.983 18 9c0-4.973-4.027-9-9-9z"
         fill="var(--ink)"
@@ -237,7 +302,9 @@ function RightPanel() {
               <div className="font-sans text-[22px] font-semibold tracking-tight text-foreground">
                 23-day streak
               </div>
-              <div className="font-mono text-[12px] text-muted-foreground">Keep the flame alive</div>
+              <div className="font-mono text-[12px] text-muted-foreground">
+                Keep the flame alive
+              </div>
             </div>
           </div>
 
@@ -254,7 +321,11 @@ function RightPanel() {
                         : "border-hairline bg-card text-muted-foreground"
                     }`}
                   >
-                    {done ? <Check className="h-3.5 w-3.5" /> : <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />}
+                    {done ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <span className="h-2.5 w-2.5 rounded-full bg-muted-foreground/30" />
+                    )}
                   </div>
                 </div>
               );
@@ -270,7 +341,9 @@ function RightPanel() {
           <ProgressRing progress={2150 / 2400} />
           <div className="flex-1">
             <div className="font-mono text-[13px] text-foreground">2,150 / 2,400 XP</div>
-            <div className="mt-1 font-mono text-[12px] text-muted-foreground">250 XP to next level</div>
+            <div className="mt-1 font-mono text-[12px] text-muted-foreground">
+              250 XP to next level
+            </div>
             <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-hairline">
               <div
                 className="h-full rounded-full bg-primary"
@@ -300,7 +373,7 @@ function ProgressRing({ progress }: { progress: number }) {
 
   return (
     <div className="relative flex h-[90px] w-[90px] items-center justify-center">
-      <svg width="90" height="90" viewBox="0 0 90 90" className="-rotate-90">
+      <svg width="90" height="90" viewBox="0 0 90 90" className="-rotate-90" aria-hidden="true">
         <circle
           cx="45"
           cy="45"

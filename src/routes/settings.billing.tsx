@@ -1,19 +1,25 @@
+import { useCallback, useMemo } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { ArrowRight, Download } from "lucide-react";
+import { toast } from "sonner";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
 import { SettingsNav } from "@/components/settings-nav";
+import useHydrated from "@/hooks/useHydrated";
+import type { BillingPlan } from "@/stores/prefsStore";
+import { usePrefsStore } from "@/stores/prefsStore";
+import { baselineProgress, useProgressStore } from "@/stores/progressStore";
 
 export const Route = createFileRoute("/settings/billing")({
   component: Billing,
   head: () => ({
     meta: [
-      { title: "Subscription & billing — Pro Annual — Algora" },
+      { title: "Subscription & billing — Algora" },
       {
         name: "description",
         content:
-          "Manage your Algora plan and payment details: Pro Annual at $96/year, saved card, invoice history and usage this cycle.",
+          "Manage your Algora plan and payment details: view your current subscription, payment method, invoice history and usage this cycle.",
       },
-      { property: "og:title", content: "Subscription & billing — Pro Annual — Algora" },
+      { property: "og:title", content: "Subscription & billing — Algora" },
       {
         property: "og:description",
         content: "Change your plan, update payment details and download past invoices.",
@@ -31,10 +37,28 @@ const INVOICES = [
   { id: "INV-1732", date: "Mar 3 2022", amount: "$96.00" },
 ];
 
+const PLAN_LABELS: Record<
+  BillingPlan,
+  { label: string; badge: string; price: string; cycle: string }
+> = {
+  free: { label: "Free", badge: "Free", price: "$0", cycle: "forever" },
+  "pro-monthly": { label: "Pro — Monthly", badge: "Pro", price: "$12", cycle: "/ month" },
+  "pro-annual": { label: "Pro — Annual", badge: "Pro", price: "$96", cycle: "/ year" },
+};
+
 function CardGlyph() {
   return (
     <svg viewBox="0 0 52 34" className="h-[34px] w-[52px]" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="50.5" height="32.5" rx="5.25" fill="var(--card)" stroke="var(--viz-edge)" strokeWidth="1.5" />
+      <rect
+        x="0.75"
+        y="0.75"
+        width="50.5"
+        height="32.5"
+        rx="5.25"
+        fill="var(--card)"
+        stroke="var(--viz-edge)"
+        strokeWidth="1.5"
+      />
       <rect x="0.75" y="8" width="50.5" height="6" fill="var(--tint)" />
       <rect x="6" y="21" width="18" height="3" rx="1.5" fill="var(--viz-edge)" />
       <rect x="28" y="21" width="8" height="3" rx="1.5" fill="var(--hairline)" />
@@ -57,6 +81,36 @@ function UsageRow({ label, value, pct }: { label: string; value: string; pct: nu
 }
 
 function Billing() {
+  const hydrated = useHydrated();
+  const billingPlan = usePrefsStore((s) => s.billingPlan);
+  const setBillingPlan = usePrefsStore((s) => s.setBillingPlan);
+  const progress = useProgressStore((s) => (hydrated ? s : baselineProgress));
+
+  /* Derive usage from real store data */
+  const activePaths = useMemo(() => {
+    if (!hydrated) return 0;
+    return progress.activePathSlug ? 1 : 0;
+  }, [hydrated, progress.activePathSlug]);
+
+  const totalSteps = useMemo(() => {
+    if (!hydrated) return 0;
+    return Object.values(progress.algorithms).reduce((sum, a) => sum + a.stepsWatched, 0);
+  }, [hydrated, progress.algorithms]);
+
+  const planInfo = PLAN_LABELS[hydrated ? billingPlan : "pro-annual"];
+  const isPro = hydrated ? billingPlan !== "free" : true;
+
+  const handleChangePlan = useCallback(() => {
+    const next: BillingPlan = billingPlan === "free" ? "pro-annual" : "free";
+    setBillingPlan(next);
+    toast.success(next === "free" ? "Downgraded to Free" : "Upgraded to Pro Annual");
+  }, [billingPlan, setBillingPlan]);
+
+  const handleCancel = useCallback(() => {
+    setBillingPlan("free");
+    toast.success("Subscription cancelled — downgraded to Free");
+  }, [setBillingPlan]);
+
   return (
     <div className="flex h-screen w-full overflow-hidden bg-background">
       <AppSidebar active="Settings" collapsible />
@@ -82,33 +136,51 @@ function Billing() {
                 <div className="min-w-0">
                   <div className="flex items-center gap-3">
                     <span className="rounded-lg bg-primary px-2.5 py-1 font-mono text-[13px] text-primary-foreground">
-                      Pro
+                      {planInfo.badge}
                     </span>
-                    <span className="text-[19px] font-semibold text-foreground">Pro — Annual</span>
+                    <span className="text-[19px] font-semibold text-foreground">
+                      {planInfo.label}
+                    </span>
                   </div>
                   <div className="mt-3 flex items-baseline gap-3">
                     <span className="font-mono text-[30px] font-medium leading-none text-foreground">
-                      $96
+                      {planInfo.price}
                     </span>
-                    <span className="font-mono text-[14px] text-muted-foreground">/ year</span>
-                    <span className="mx-3 h-5 w-px bg-hairline" />
-                    <span className="font-mono text-[13px] text-muted-foreground">
-                      renews Mar 3, 2026
+                    <span className="font-mono text-[14px] text-muted-foreground">
+                      {planInfo.cycle}
                     </span>
+                    {isPro && (
+                      <>
+                        <span className="mx-3 h-5 w-px bg-hairline" />
+                        <span className="font-mono text-[13px] text-muted-foreground">
+                          renews Mar 3, 2026
+                        </span>
+                      </>
+                    )}
                   </div>
                   <p className="mt-3 font-mono text-[12.5px] text-muted-foreground">
-                    Unlimited paths · All visualizers · Priority review
+                    {isPro
+                      ? "Unlimited paths · All visualizers · Priority review"
+                      : "3 algorithms · 1 path · Community support"}
                   </p>
                 </div>
                 <div className="shrink-0 text-right">
-                  <button className="h-11 rounded-xl border border-hairline bg-card px-5 font-sans text-[14px] text-foreground hover:bg-secondary">
-                    Change plan
+                  <button
+                    onClick={handleChangePlan}
+                    className="h-11 rounded-xl border border-hairline bg-card px-5 font-sans text-[14px] text-foreground hover:bg-secondary"
+                  >
+                    {isPro ? "Change plan" : "Upgrade to Pro"}
                   </button>
-                  <div className="mt-3">
-                    <button className="font-sans text-[13.5px] text-primary hover:underline">
-                      Cancel subscription
-                    </button>
-                  </div>
+                  {isPro && (
+                    <div className="mt-3">
+                      <button
+                        onClick={handleCancel}
+                        className="font-sans text-[13.5px] text-primary hover:underline"
+                      >
+                        Cancel subscription
+                      </button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -183,20 +255,28 @@ function Billing() {
                 </div>
               </div>
 
-              {/* Usage rail */}
+              {/* Usage rail — driven from real store data */}
               <aside className="w-[320px] shrink-0 rounded-2xl border border-hairline bg-card px-6 py-5">
                 <h2 className="text-[17px] font-semibold text-foreground">Usage this cycle</h2>
                 <div className="mt-5 space-y-5">
-                  <UsageRow label="Paths in progress" value="4" pct={62} />
-                  <UsageRow label="Visualizer runs" value="320" pct={78} />
+                  <UsageRow
+                    label="Paths in progress"
+                    value={String(hydrated ? Math.max(activePaths, 1) : 4)}
+                    pct={hydrated ? Math.min(activePaths * 25, 100) : 62}
+                  />
+                  <UsageRow
+                    label="Visualizer runs"
+                    value={String(hydrated ? totalSteps : 320)}
+                    pct={hydrated ? Math.min((totalSteps / 500) * 100, 100) : 78}
+                  />
                 </div>
                 <div className="mt-8 border-t border-hairline pt-5">
                   <div className="font-mono text-[12.5px] text-muted-foreground">Next invoice:</div>
                   <div className="mt-2 font-mono text-[26px] font-medium leading-none text-foreground">
-                    $96
+                    {planInfo.price}
                   </div>
                   <div className="mt-2 font-mono text-[12.5px] text-muted-foreground">
-                    on Mar 3, 2026
+                    {isPro ? "on Mar 3, 2026" : "—"}
                   </div>
                 </div>
               </aside>

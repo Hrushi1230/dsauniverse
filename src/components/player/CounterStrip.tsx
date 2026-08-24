@@ -2,7 +2,7 @@ import * as React from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
 import { useCounters } from "@/stores/playerStore";
-import { usePrefsStore } from "@/stores/prefsStore";
+import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
 
 interface CounterValueProps {
   value: number;
@@ -19,7 +19,11 @@ function CounterValue({ value, instant }: CounterValueProps): React.ReactElement
     else source.set(value);
   }, [value, instant, source]);
 
-  return <motion.span className="font-mono text-base font-semibold tabular-nums text-ink">{text}</motion.span>;
+  return (
+    <motion.span className="font-mono text-base font-semibold tabular-nums text-ink">
+      {text}
+    </motion.span>
+  );
 }
 
 export interface CounterStripProps {
@@ -28,7 +32,7 @@ export interface CounterStripProps {
 
 export function CounterStrip({ className }: CounterStripProps): React.ReactElement | null {
   const counters = useCounters();
-  const reducedMotion = usePrefsStore((s) => s.reducedMotion);
+  const reducedMotion = useIsReducedMotion();
   const entries = Object.entries(counters);
 
   if (entries.length === 0) return null;

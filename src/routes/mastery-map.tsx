@@ -2,8 +2,8 @@ import * as React from "react";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { ArrowRight, Check, Lock, Minus, Plus } from "lucide-react";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
-import { algorithms, getAlgorithm } from "@/data/algorithms";
-import type { Category } from "@/data/types";
+import { getAlgorithm, getAlgorithms } from "@/content/algorithms";
+import type { Category } from "@/content/types";
 import { useHydrated } from "@/hooks/useHydrated";
 import { sortRecommended } from "@/lib/recommend";
 import { baselineProgress, useProgressStore, type ProgressData } from "@/stores/progressStore";
@@ -21,7 +21,8 @@ export const Route = createFileRoute("/mastery-map")({
       { property: "og:title", content: "Mastery map — your algorithm skill tree — Algora" },
       {
         property: "og:description",
-        content: "Your algorithm knowledge, mapped as a tiered skill tree with recommended next skills.",
+        content:
+          "Your algorithm knowledge, mapped as a tiered skill tree with recommended next skills.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -70,7 +71,7 @@ function buildGraph(progress: ProgressData) {
   const nodes: SkillNode[] = [];
 
   TIERS.forEach((tier, tierIndex) => {
-    const inTier = algorithms
+    const inTier = getAlgorithms()
       .filter((a) => tier.categories.includes(a.category))
       .sort((a, b) => a.name.localeCompare(b.name));
     inTier.forEach((a, rowIndex) => {
@@ -89,7 +90,7 @@ function buildGraph(progress: ProgressData) {
 
   const byId = new Map(nodes.map((n) => [n.slug, n]));
   const links: { from: SkillNode; to: SkillNode; dashed: boolean }[] = [];
-  for (const a of algorithms) {
+  for (const a of getAlgorithms()) {
     const to = byId.get(a.slug);
     if (!to) continue;
     for (const p of a.prerequisites) {
@@ -99,7 +100,9 @@ function buildGraph(progress: ProgressData) {
     }
   }
 
-  const rows = Math.max(...TIERS.map((t) => algorithms.filter((a) => t.categories.includes(a.category)).length));
+  const rows = Math.max(
+    ...TIERS.map((t) => getAlgorithms().filter((a) => t.categories.includes(a.category)).length),
+  );
   const height = TOP_Y + (rows - 1) * ROW_H + 70;
   return { nodes, links, height, byId };
 }
@@ -208,7 +211,14 @@ function SkillTree({
 
               {s.state === "progress" && (
                 <>
-                  <circle cx={s.x} cy={s.y} r={R} fill="var(--card)" stroke={EDGE} strokeWidth={3} />
+                  <circle
+                    cx={s.x}
+                    cy={s.y}
+                    r={R}
+                    fill="var(--card)"
+                    stroke={EDGE}
+                    strokeWidth={3}
+                  />
                   <circle
                     cx={s.x}
                     cy={s.y}
@@ -235,7 +245,14 @@ function SkillTree({
 
               {s.state === "locked" && (
                 <>
-                  <circle cx={s.x} cy={s.y} r={R} fill="var(--secondary)" stroke={EDGE} strokeWidth={1.5} />
+                  <circle
+                    cx={s.x}
+                    cy={s.y}
+                    r={R}
+                    fill="var(--secondary)"
+                    stroke={EDGE}
+                    strokeWidth={1.5}
+                  />
                   <g
                     transform={`translate(${s.x - 6} ${s.y - 7})`}
                     fill="none"
@@ -294,7 +311,11 @@ function MasteryMap() {
       <AppSidebar active="My Path" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <AppWorkspaceBar crumbs={["Mastery map"]} xp={`${progress.xp.toLocaleString()} XP`} search />
+        <AppWorkspaceBar
+          crumbs={["Mastery map"]}
+          xp={`${progress.xp.toLocaleString()} XP`}
+          search
+        />
 
         <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-7 py-4">
           <h1 className="shrink-0 text-[28px] font-semibold leading-none tracking-tight text-foreground">
@@ -325,7 +346,9 @@ function MasteryMap() {
                   </span>
                   {s.teal && <span className="h-1.5 w-1.5 rounded-[2px] bg-primary" />}
                   {s.dot && <span className="h-2 w-2 rounded-full bg-primary" />}
-                  {s.lock && <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />}
+                  {s.lock && (
+                    <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />
+                  )}
                 </div>
               </div>
             ))}
@@ -410,7 +433,9 @@ function MasteryMap() {
                         <div className="text-[14.5px] font-semibold leading-tight text-foreground">
                           {algo.name}
                         </div>
-                        <p className="mt-1 font-mono text-[12px] text-muted-foreground">{algo.oneLiner}</p>
+                        <p className="mt-1 font-mono text-[12px] text-muted-foreground">
+                          {algo.oneLiner}
+                        </p>
                       </div>
                     </div>
                     <div className="mt-3 font-mono text-[12px] text-primary">

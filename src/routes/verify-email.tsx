@@ -1,7 +1,9 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Mail, Check } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
+import useHydrated from "@/hooks/useHydrated";
+import { usePrefsStore } from "@/stores/prefsStore";
 
 export const Route = createFileRoute("/verify-email")({
   component: VerifyEmailPage,
@@ -10,14 +12,12 @@ export const Route = createFileRoute("/verify-email")({
       { title: "Verify your email — Algora" },
       {
         name: "description",
-        content:
-          "Verify your Algora account email. Enter the 6-digit code we sent to your inbox.",
+        content: "Verify your Algora account email. Enter the 6-digit code we sent to your inbox.",
       },
       { property: "og:title", content: "Verify your email — Algora" },
       {
         property: "og:description",
-        content:
-          "Verify your Algora account email. Enter the 6-digit code we sent to your inbox.",
+        content: "Verify your Algora account email. Enter the 6-digit code we sent to your inbox.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -60,6 +60,10 @@ function VerifyTopBar() {
 }
 
 function VerifyCard() {
+  const navigate = useNavigate();
+  const hydrated = useHydrated();
+  const userEmail = usePrefsStore((s) => s.profile.email);
+
   const [code, setCode] = useState<string[]>(["4", "8", "1", "", "", ""]);
   const [focusedIndex, setFocusedIndex] = useState(2);
   const [resendSeconds, setResendSeconds] = useState(42);
@@ -89,6 +93,15 @@ function VerifyCard() {
       setFocusedIndex(index - 1);
       inputRefs.current[index - 1]?.focus();
     }
+  };
+
+  const handleResend = () => {
+    setResendSeconds(60);
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    navigate({ to: "/onboarding/goals" });
   };
 
   const formatTime = (s: number) => {
@@ -122,16 +135,13 @@ function VerifyCard() {
 
       <p className="mx-auto mt-3 max-w-[340px] text-center font-mono text-[13px] leading-relaxed text-muted-foreground">
         We sent a 6-digit code to{" "}
-        <span className="text-foreground">arjun@stanford.edu</span>. Enter it
-        below to confirm your account.
+        <span className="text-foreground">
+          {hydrated && userEmail ? userEmail : "arjun@stanford.edu"}
+        </span>
+        . Enter it below to confirm your account.
       </p>
 
-      <form
-        className="mt-6"
-        onSubmit={(e) => {
-          e.preventDefault();
-        }}
-      >
+      <form className="mt-6" onSubmit={handleSubmit}>
         <div className="flex justify-center gap-2.5">
           {code.map((digit, i) => (
             <input
@@ -147,9 +157,7 @@ function VerifyCard() {
               onKeyDown={(e) => handleKeyDown(i, e)}
               onFocus={() => setFocusedIndex(i)}
               className={`flex h-[58px] w-[52px] appearance-none items-center justify-center rounded-xl border bg-card text-center font-mono text-[22px] font-medium text-foreground outline-none transition-all ${
-                focusedIndex === i
-                  ? "border-primary ring-4 ring-primary/15"
-                  : "border-hairline"
+                focusedIndex === i ? "border-primary ring-4 ring-primary/15" : "border-hairline"
               } placeholder:text-muted-foreground/40`}
               aria-label={`Digit ${i + 1}`}
             />
@@ -167,11 +175,10 @@ function VerifyCard() {
       <div className="mt-4 text-center font-mono text-[13px] text-muted-foreground">
         {resendSeconds > 0 ? (
           <>
-            Resend code in{" "}
-            <span className="text-foreground">{formatTime(resendSeconds)}</span>
+            Resend code in <span className="text-foreground">{formatTime(resendSeconds)}</span>
           </>
         ) : (
-          <button type="button" className="text-primary hover:underline">
+          <button type="button" onClick={handleResend} className="text-primary hover:underline">
             Resend code
           </button>
         )}
@@ -218,9 +225,7 @@ function StepProgress() {
               {step.label}
             </span>
           </div>
-          {i < steps.length - 1 && (
-            <div className="mb-5 h-px w-16 bg-hairline" />
-          )}
+          {i < steps.length - 1 && <div className="mb-5 h-px w-16 bg-hairline" />}
         </div>
       ))}
     </div>

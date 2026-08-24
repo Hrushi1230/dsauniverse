@@ -174,8 +174,7 @@ function Achievements() {
   const earned = all.filter((a) => a.unlocked).length;
   const pct = all.length === 0 ? 0 : Math.round((earned / all.length) * 100);
 
-  const rank = (a: AchievementState): number =>
-    a.unlocked ? 0 : a.pct > 0 ? 1 : 2;
+  const rank = (a: AchievementState): number => (a.unlocked ? 0 : a.pct > 0 ? 1 : 2);
 
   const visible = all
     .filter((a) => (tier === "All tiers" ? true : a.achievement.tier === tier))
@@ -381,8 +380,7 @@ function Achievements() {
 
             <div className="w-[160px] shrink-0 text-right">
               <div className="font-mono text-[13px] text-foreground">
-                Balance:{" "}
-                <span className="text-primary">{state.xp.toLocaleString("en-US")} XP</span>
+                Balance: <span className="text-primary">{state.xp.toLocaleString("en-US")} XP</span>
               </div>
               <span className="mt-2 inline-flex items-center gap-2 font-mono text-[12.5px] text-primary">
                 Freezes: {state.streak.freezesLeft}

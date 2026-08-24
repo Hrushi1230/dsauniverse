@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Plus, GraduationCap, Play, Flag } from "lucide-react";
 import { SiteNav, SiteFooter, AlgoraGlyph } from "@/components/site-chrome";
+import { pricingCatalogClaim } from "@/content/marketing-claims";
 
 export const Route = createFileRoute("/pricing")({
   component: PricingPage,
@@ -15,8 +16,7 @@ export const Route = createFileRoute("/pricing")({
       { property: "og:title", content: "Pricing — Algora" },
       {
         property: "og:description",
-        content:
-          "Learn the fundamentals for free. Upgrade when you're ready to go deeper.",
+        content: "Learn the fundamentals for free. Upgrade when you're ready to go deeper.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -27,12 +27,14 @@ function PricingPage() {
   return (
     <div className="min-h-screen bg-paper text-foreground">
       <SiteNav active="Pricing" />
-      <Hero />
-      <PricingCards />
-      <CompareTable />
-      <StudentBanner />
-      <FaqSection />
-      <CtaBand />
+      <main id="main-content">
+        <Hero />
+        <PricingCards />
+        <CompareTable />
+        <StudentBanner />
+        <FaqSection />
+        <CtaBand />
+      </main>
       <SiteFooter />
     </div>
   );
@@ -45,19 +47,24 @@ function Hero() {
         <span className="text-[10px]">◆</span> PRICING
       </div>
       <h1 className="mt-6 font-sans text-[64px] leading-[1.05] tracking-[-0.02em] text-foreground">
-        Free to start. Built for students<span className="inline-block ml-1 h-3 w-3 translate-y-[-2px] bg-primary" />
+        Free to start. Built for students
+        <span className="inline-block ml-1 h-3 w-3 translate-y-[-2px] bg-primary" />
       </h1>
       <p className="mx-auto mt-5 max-w-[640px] font-sans text-[16px] text-muted-foreground">
         Learn the fundamentals for free. Upgrade when you're ready to go deeper.
       </p>
       <div className="mt-8 flex items-center justify-center gap-3">
         <div className="inline-flex items-center rounded-full border border-hairline bg-card p-1">
-          <button className="rounded-full px-5 py-1.5 font-sans text-sm text-foreground/80">Monthly</button>
+          <button className="rounded-full px-5 py-1.5 font-sans text-sm text-foreground/80">
+            Monthly
+          </button>
           <button className="rounded-full bg-primary px-5 py-1.5 font-sans text-sm text-primary-foreground">
             Annual
           </button>
         </div>
-        <span className="rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] text-primary">Save 20%</span>
+        <span className="rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] text-primary">
+          Save 20%
+        </span>
       </div>
     </section>
   );
@@ -99,12 +106,16 @@ function PriceCard({
       )}
       <div
         className={`flex h-full flex-col rounded-2xl bg-card p-8 ${
-          popular ? "border-2 border-primary shadow-[0_8px_30px_-12px_rgba(14,156,134,0.25)]" : "border border-hairline"
+          popular
+            ? "border-2 border-primary shadow-[0_8px_30px_-12px_rgba(14,156,134,0.25)]"
+            : "border border-hairline"
         }`}
       >
         <div className="font-sans text-[22px] text-foreground">{name}</div>
         <div className="mt-5 flex items-baseline gap-1">
-          <span className="font-mono text-[42px] leading-none tracking-tight text-foreground">{price}</span>
+          <span className="font-mono text-[42px] leading-none tracking-tight text-foreground">
+            {price}
+          </span>
           {suffix && <span className="font-sans text-sm text-muted-foreground">{suffix}</span>}
         </div>
         <div className="mt-3 font-sans text-sm text-muted-foreground">{tagline}</div>
@@ -149,7 +160,7 @@ function PricingCards() {
           tagline="For serious prep"
           features={[
             "Everything in Free",
-            "All 60+ algorithms",
+            pricingCatalogClaim.rawText,
             "Step-through debugger",
             "Spaced-repetition review",
             "Leagues + XP boosts",
@@ -163,7 +174,13 @@ function PricingCards() {
           name="Campus"
           price="Custom"
           tagline="For universities & cohorts"
-          features={["Volume seats", "Admin dashboard", "Cohort analytics", "SSO", "Dedicated onboarding"]}
+          features={[
+            "Volume seats",
+            "Admin dashboard",
+            "Cohort analytics",
+            "SSO",
+            "Dedicated onboarding",
+          ]}
           cta="Contact sales"
         />
       </div>
@@ -204,7 +221,9 @@ function CompareTable() {
         <div className="grid grid-cols-[2fr_1fr_1fr_1fr] items-center border-b border-hairline">
           <div className="px-6 py-4 font-sans text-[15px] text-foreground">Compare features</div>
           <div className="py-4 text-center font-sans text-sm text-muted-foreground">Free</div>
-          <div className="bg-primary-tint/50 py-4 text-center font-sans text-sm text-foreground">Pro</div>
+          <div className="bg-primary-tint/50 py-4 text-center font-sans text-sm text-foreground">
+            Pro
+          </div>
           <div className="py-4 text-center font-sans text-sm text-muted-foreground">Campus</div>
         </div>
         {rows.map(([label, f, p, c], i) => (
@@ -298,7 +317,9 @@ function CtaBand() {
           <AlgoraGlyph size={28} />
         </div>
         <div className="text-center">
-          <div className="font-sans text-[24px] text-foreground">Start free, upgrade when you're ready</div>
+          <div className="font-sans text-[24px] text-foreground">
+            Start free, upgrade when you're ready
+          </div>
           <button className="mt-4 rounded-xl bg-primary px-6 py-3 font-sans text-sm font-medium text-primary-foreground hover:bg-primary-glow">
             Create free account
           </button>

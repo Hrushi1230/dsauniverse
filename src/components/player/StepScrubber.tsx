@@ -24,6 +24,8 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
   const run = usePlayerStore((s) => s.run);
   const index = usePlayerStore((s) => s.index);
   const seek = usePlayerStore((s) => s.seek);
+  const stepToNextMilestone = usePlayerStore((s) => s.stepToNextMilestone);
+  const stepToPrevMilestone = usePlayerStore((s) => s.stepToPrevMilestone);
   const segments = usePhaseSegments();
 
   const trackRef = React.useRef<HTMLDivElement | null>(null);
@@ -68,6 +70,21 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
   };
 
   const onKeyDown = (event: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (event.shiftKey) {
+      if (event.key === "ArrowRight" || event.key === "ArrowUp") {
+        event.preventDefault();
+        event.stopPropagation();
+        stepToNextMilestone();
+        return;
+      }
+      if (event.key === "ArrowLeft" || event.key === "ArrowDown") {
+        event.preventDefault();
+        event.stopPropagation();
+        stepToPrevMilestone();
+        return;
+      }
+    }
+
     let target: number | null = null;
     switch (event.key) {
       case "ArrowRight":
@@ -120,12 +137,12 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
         onPointerLeave={() => setHoverIndex(null)}
         onKeyDown={onKeyDown}
         className={cn(
-          "relative h-6 w-full cursor-pointer touch-none select-none",
-          "focus-visible:outline-none",
+          "relative h-6 w-full cursor-pointer touch-none select-none rounded-lg",
+          "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2",
         )}
       >
         {/* phase bands */}
-        <div className="absolute inset-x-0 top-1/2 h-2 -translate-y-1/2 overflow-hidden rounded-full border border-hairline bg-paper">
+        <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 overflow-hidden rounded-full bg-hairline">
           {segments.map((segment) => {
             const left = pct(segment.from);
             const right = pct(segment.to + 1 > max ? max : segment.to + 1);
@@ -142,7 +159,7 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
 
         {/* progress fill */}
         <div
-          className="pointer-events-none absolute top-1/2 left-0 h-2 -translate-y-1/2 rounded-full bg-primary/25"
+          className="pointer-events-none absolute top-1/2 left-0 h-1.5 -translate-y-1/2 rounded-full bg-primary/25"
           style={{ width: `${pct(index)}%` }}
         />
 
@@ -152,7 +169,7 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
             <span
               key={`tick-${i}`}
               aria-hidden="true"
-              className="pointer-events-none absolute top-1/2 h-3.5 w-px -translate-x-1/2 -translate-y-1/2 bg-primary/60"
+              className="pointer-events-none absolute top-1/2 h-2.5 w-0.5 -translate-x-1/2 -translate-y-1/2 bg-primary/60 rounded-full"
               style={{ left: `${pct(i)}%` }}
             />
           ) : null,
@@ -161,7 +178,7 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
         {/* thumb */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 size-3.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-primary bg-card shadow-sm"
+          className="pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-sm ring-2 ring-card"
           style={{ left: `${pct(index)}%` }}
         />
 

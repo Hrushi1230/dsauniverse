@@ -1,40 +1,46 @@
 import * as React from "react";
 import { Link } from "@tanstack/react-router";
-import { Check, Copy, Dices, MonitorPlay, Play } from "lucide-react";
+import { ArrowRight, Check, Copy, Dices, MonitorPlay, Play } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CounterStrip } from "@/components/player/CounterStrip";
+import { CandidateTrail } from "@/components/player/CandidateTrail";
+import { resolveCodeLine } from "@/engine/builder";
 import { PlaybackBar } from "@/components/player/PlaybackBar";
 import { StepScrubber } from "@/components/player/StepScrubber";
-import { AuxPanels } from "@/components/viz/AuxPanels";
 import { FrameView } from "@/components/viz/FrameView";
-import { getAlgorithm } from "@/data/algorithms";
-import type { Algorithm } from "@/data/types";
-import type { AlgorithmModule, InputField } from "@/engine/types";
+import { legendRows } from "@/components/viz/tokens";
+import { getAlgorithm } from "@/content/algorithms";
+import { getProblem } from "@/content/problems";
+import type { Algorithm } from "@/content/types";
+import type { AlgorithmModule, InputField, AuxPanel, Frame } from "@/engine/types";
 import { cn } from "@/lib/utils";
+import { rangeSummary } from "@/lib/candidates";
+import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
 import { usePlayerStore, useCurrentStep } from "@/stores/playerStore";
 import { usePrefsStore, type CodeLanguage } from "@/stores/prefsStore";
 
 /* ---------------- code tab ---------------- */
 
-const LANGS: { id: CodeLanguage; label: string }[] = [
-  { id: "js", label: "JS" },
-  { id: "ts", label: "TS" },
-  { id: "py", label: "PY" },
+const LANGS: { id: CodeLanguage; label: string; name: string }[] = [
+  { id: "js", label: "JS", name: "JavaScript" },
+  { id: "ts", label: "TS", name: "TypeScript" },
+  { id: "py", label: "PY", name: "Python" },
 ];
 
-export function CodePane({ maxHeightClass = "max-h-[52vh]" }: { maxHeightClass?: string }):
-  | React.ReactElement
-  | null {
+export function CodePane({ className }: { className?: string }): React.ReactElement | null {
   const run = usePlayerStore((s) => s.run);
   const index = usePlayerStore((s) => s.index);
   const language = usePrefsStore((s) => s.language);
   const setLanguage = usePrefsStore((s) => s.setLanguage);
-  const reducedMotion = usePrefsStore((s) => s.reducedMotion);
+  const reducedMotion = useIsReducedMotion();
   const activeRef = React.useRef<HTMLDivElement | null>(null);
   const [copied, setCopied] = React.useState(false);
 
-  const codeLine = run?.steps[index]?.codeLine ?? null;
+  const rawCodeLine = run?.steps[index]?.codeLine ?? null;
+  /** `rawCodeLine` indexes the pseudocode; the listings need it translated. */
+  const codeLine = run ? resolveCodeLine(run, language, rawCodeLine) : null;
   const lines = React.useMemo(() => run?.codeByLang[language] ?? [], [run, language]);
 
   React.useEffect(() => {
@@ -55,31 +61,61 @@ export function CodePane({ maxHeightClass = "max-h-[52vh]" }: { maxHeightClass?:
     }
   };
 
+  const activeLang = LANGS.find((l) => l.id === language) ?? LANGS[0];
+
   return (
-    <div className="flex min-h-0 flex-col">
-      <div className="flex items-center justify-between gap-3 border-b border-hairline px-4 py-2.5">
-        <div className="inline-flex rounded-lg border border-hairline bg-paper p-0.5">
-          {LANGS.map((l) => (
-            <button
-              key={l.id}
-              type="button"
-              aria-pressed={language === l.id}
-              onClick={() => setLanguage(l.id)}
-              className={cn(
-                "rounded-md px-2.5 py-1 font-mono text-xs transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
-                language === l.id ? "bg-primary text-primary-foreground" : "text-slate hover:text-ink",
-              )}
+    <div
+      className={cn(
+        "flex min-h-0 flex-col rounded-2xl border border-hairline bg-card shadow-sm",
+        className,
+      )}
+    >
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+        <h2 className="font-sans text-[14px] font-medium text-ink">Code ({activeLang.name})</h2>
+        <div className="flex items-center gap-4">
+          <div className="relative">
+            <select
+              value={language}
+              onChange={(e) => setLanguage(e.target.value as CodeLanguage)}
+              className="appearance-none bg-transparent pr-4 font-mono text-[12px] text-ink outline-none cursor-pointer"
             >
-              {l.label}
-            </button>
-          ))}
+              {LANGS.map((l) => (
+                <option key={l.id} value={l.id}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+            <div className="pointer-events-none absolute right-0 top-1/2 -translate-y-1/2 text-slate">
+              <svg
+                aria-hidden="true"
+                width="12"
+                height="12"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </div>
+          </div>
+          <button
+            onClick={() => void onCopy()}
+            className="flex items-center gap-1.5 font-mono text-[12px] text-primary hover:opacity-80 transition-opacity"
+          >
+            {copied ? (
+              <Check className="h-3 w-3" strokeWidth={2.5} />
+            ) : (
+              <Copy className="h-3 w-3" strokeWidth={2} />
+            )}
+            {copied ? "Copied" : "Copy"}
+          </button>
         </div>
-        <Button variant="ghost" size="sm" leadingIcon={copied ? Check : Copy} onClick={() => void onCopy()}>
-          {copied ? "Copied" : "Copy"}
-        </Button>
       </div>
 
-      <div className={cn("overflow-auto px-2 py-3", maxHeightClass)}>
+      <div className="flex-1 min-h-0 overflow-auto px-2 py-3">
         {lines.map((line, i) => {
           const lineNo = i + 1;
           const isActive = codeLine === lineNo;
@@ -89,16 +125,32 @@ export function CodePane({ maxHeightClass = "max-h-[52vh]" }: { maxHeightClass?:
               ref={isActive ? activeRef : undefined}
               aria-current={isActive ? "step" : undefined}
               className={cn(
-                "flex items-start gap-3 rounded-md px-2 py-0.5 font-mono text-[12.5px] leading-6",
-                isActive && "bg-tint",
+                "group flex items-start gap-4 px-2 py-0 font-mono text-[13px] leading-5",
+                isActive
+                  ? "border-l-2 border-primary bg-tint text-ink"
+                  : "border-l-2 border-transparent text-slate",
               )}
             >
-              <span
-                aria-hidden
-                className={cn("w-0.5 shrink-0 self-stretch rounded-full", isActive ? "bg-primary" : "bg-transparent")}
-              />
-              <span className="w-6 shrink-0 select-none text-right text-slate">{lineNo}</span>
-              <code className="whitespace-pre text-ink">{line === "" ? " " : line}</code>
+              {isActive ? (
+                <div className="flex w-6 shrink-0 select-none items-center justify-end text-primary">
+                  <svg
+                    aria-hidden="true"
+                    width="10"
+                    height="10"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m5 3 14 9-14 9z" />
+                  </svg>
+                </div>
+              ) : (
+                <span className="w-6 shrink-0 select-none text-right text-slate">{lineNo}</span>
+              )}
+              <code className="whitespace-pre">{line === "" ? " " : line}</code>
             </div>
           );
         })}
@@ -109,13 +161,19 @@ export function CodePane({ maxHeightClass = "max-h-[52vh]" }: { maxHeightClass?:
 
 /* ---------------- explain tab ---------------- */
 
-export function ExplainPane(): React.ReactElement {
+export function ExplainPane({ className }: { className?: string }): React.ReactElement {
   const run = usePlayerStore((s) => s.run);
   const index = usePlayerStore((s) => s.index);
   const step = useCurrentStep();
 
   if (!run || !step) {
-    return <p className="p-4 t-body text-slate">Run the algorithm to see the explanation.</p>;
+    return (
+      <div className="rounded-2xl border border-hairline bg-card p-6 shadow-sm">
+        <p className="t-body text-slate" aria-live="polite" aria-atomic="true">
+          Run the algorithm to see the explanation.
+        </p>
+      </div>
+    );
   }
 
   const previous = [index - 2, index - 1]
@@ -123,22 +181,99 @@ export function ExplainPane(): React.ReactElement {
     .map((i) => run.steps[i])
     .filter((s): s is NonNullable<typeof s> => Boolean(s));
 
+  // The run knows its slug, so the cards stay correct without the call sites
+  // having to thread the algorithm down. A problem module's slug is a question
+  // slug, not a catalog slug, so fall back through the question to the algorithm
+  // it teaches — otherwise these cards vanish on every question visualizer.
+  const algo = getAlgorithm(run.slug) ?? getAlgorithm(getProblem(run.slug)?.algorithmSlug ?? "");
+
   return (
-    <div className="space-y-3 p-4">
-      {previous.length > 0 && (
-        <ol className="space-y-1">
-          {previous.map((s) => (
-            <li key={s.i} className="t-small text-slate/80">
-              {s.narration}
-            </li>
-          ))}
-        </ol>
-      )}
-      <p className="t-h3 text-ink">{step.narration}</p>
-      {step.detail && <p className="t-body text-slate">{step.detail}</p>}
-      <p className="font-mono text-xs text-slate">
-        phase {step.phase} · line {step.codeLine}
-      </p>
+    <div
+      className={cn("flex flex-col rounded-xl border border-hairline bg-card shadow-sm", className)}
+    >
+      <div className="flex items-center justify-between border-b border-hairline px-4 py-3">
+        <h2 className="font-sans text-[14px] font-medium text-ink">Explanation</h2>
+        <span className="font-mono text-[12px] text-slate">
+          Step {index + 1} of {run.steps.length}
+        </span>
+      </div>
+
+      <div
+        aria-live="polite"
+        aria-atomic="true"
+        className="flex-1 space-y-4 p-5 min-h-0 overflow-y-auto"
+      >
+        <div className="hidden">
+          {previous.length > 0 && (
+            <ol className="space-y-1" aria-hidden="true">
+              {previous.map((s) => (
+                <li key={s.i} className="t-small text-slate/80">
+                  {s.narration}
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+        <div className="space-y-4">
+          <div>
+            <h3 className="font-sans text-[13px] font-semibold text-ink mb-2">What happened?</h3>
+            <ul className="space-y-1.5">
+              <li className="flex items-start gap-2">
+                <Check className="h-4 w-4 shrink-0 text-primary mt-0.5" strokeWidth={2.5} />
+                <span className="font-sans text-[13px] text-ink">{step.narration}</span>
+              </li>
+              {step.detail && (
+                <li className="flex items-start gap-2">
+                  <Check className="h-4 w-4 shrink-0 text-primary mt-0.5" strokeWidth={2.5} />
+                  <span className="font-sans text-[13px] text-ink">{step.detail}</span>
+                </li>
+              )}
+            </ul>
+          </div>
+
+          {algo && (
+            <div className="grid grid-cols-2 gap-4 pt-2">
+              <div className="rounded-xl bg-tint p-4">
+                <div className="flex items-center gap-2 mb-2 text-primary font-medium text-[13px]">
+                  <svg
+                    aria-hidden="true"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                  </svg>
+                  Why?
+                </div>
+                <p className="font-sans text-[12px] leading-relaxed text-ink/80">{algo.oneLiner}</p>
+              </div>
+              <div className="rounded-xl bg-[#F4FBF9] p-4 border border-tint">
+                <div className="flex items-center gap-2 mb-2 text-primary font-medium text-[13px]">
+                  <svg
+                    aria-hidden="true"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                  >
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                  Where it is used
+                </div>
+                <p className="font-sans text-[12px] leading-relaxed text-ink/80">
+                  {algo.realWorldUses.join(" · ")}
+                </p>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
     </div>
   );
 }
@@ -193,7 +328,8 @@ export function InputPane({ module: mod, slug, onRun }: InputPaneProps): React.R
     [onRun, load, slug],
   );
 
-  const setField = (name: string, value: string): void => setDraft((d) => ({ ...d, [name]: value }));
+  const setField = (name: string, value: string): void =>
+    setDraft((d) => ({ ...d, [name]: value }));
 
   return (
     <div className="space-y-4 p-4">
@@ -262,7 +398,9 @@ export function InputPane({ module: mod, slug, onRun }: InputPaneProps): React.R
                   className="h-10 w-full rounded-lg border border-hairline bg-card px-3 font-mono text-sm text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
                 />
               )}
-              {"help" in field && field.help ? <p className="t-small text-slate">{field.help}</p> : null}
+              {"help" in field && field.help ? (
+                <p className="t-small text-slate">{field.help}</p>
+              ) : null}
             </div>
           );
         })}
@@ -352,9 +490,9 @@ export function AboutPane({ algo }: { algo: Algorithm }): React.ReactElement {
       <section>
         <h2 className="t-mono-label mb-1.5">When NOT to use this</h2>
         <p className="t-small text-slate">
-          Reach for something else when the worst case {algo.timeWorst} is too slow for your input size, when the
-          space cost {algo.space} is unacceptable, or when the data does not satisfy the assumptions this technique
-          relies on ({algo.tags.join(", ")}).
+          Reach for something else when the worst case {algo.timeWorst} is too slow for your input
+          size, when the space cost {algo.space} is unacceptable, or when the data does not satisfy
+          the assumptions this technique relies on ({algo.tags.join(", ")}).
         </p>
       </section>
     </div>
@@ -399,7 +537,11 @@ export function SidePanel({
         className,
       )}
     >
-      <div role="tablist" aria-label="Algorithm details" className="flex gap-1 border-b border-hairline px-2 py-2">
+      <div
+        role="tablist"
+        aria-label="Algorithm details"
+        className="flex gap-1 border-b border-hairline px-2 py-2"
+      >
         {available.map((t) => (
           <button
             key={t.id}
@@ -435,6 +577,15 @@ export function SidePanel({
 
 /* ---------------- visual column ---------------- */
 
+/** What the stage is actually showing, so the label cannot drift from the frame. */
+const FRAME_VIEW_LABEL: Record<Frame["kind"], string> = {
+  array: "Array view",
+  tree: "Tree view",
+  graph: "Graph view",
+  grid: "Grid view",
+  table: "Table view",
+};
+
 export interface VisualStageProps {
   /** Undefined means this slug has no engine module yet. */
   module: AlgorithmModule | undefined;
@@ -455,10 +606,20 @@ export function VisualStage({
   className,
 }: VisualStageProps): React.ReactElement {
   const step = useCurrentStep();
+  const run = usePlayerStore((s) => s.run);
+  const index = usePlayerStore((s) => s.index);
+
+  const frame = step?.frame;
+  const legend = frame && run ? legendRows(frame, run.slug) : [];
+  const viewLabel = frame ? FRAME_VIEW_LABEL[frame.kind] : "Visualization";
+  // Pointers and ranges only exist on array frames; the other kinds carry their
+  // state in the aux panels already rendered on the left.
+  const pointers = frame?.kind === "array" ? frame.pointers : [];
+  const ranges = frame?.kind === "array" ? frame.ranges : [];
 
   if (!mod) {
     return (
-      <div className="rounded-xl border border-hairline bg-card">
+      <div className="rounded-2xl border border-hairline bg-card shadow-sm">
         <EmptyState
           icon={MonitorPlay}
           title="Visualization coming soon"
@@ -469,27 +630,256 @@ export function VisualStage({
   }
 
   return (
-    <div className={cn("flex min-w-0 flex-col gap-4", className)}>
-      <div
-        className={cn(
-          "flex items-center justify-center rounded-xl border border-hairline bg-card p-6",
-          minHeightClass,
-        )}
-      >
+    <div
+      className={cn(
+        "flex min-w-0 flex-col rounded-2xl border border-hairline bg-card shadow-sm relative overflow-hidden",
+        className,
+      )}
+    >
+      <div className="sr-only" aria-live="polite" aria-atomic="true">
+        {step ? `Step ${index + 1} of ${run?.steps.length ?? 0}: ${step.narration}` : ""}
+      </div>
+
+      {/* Floating Left Panels (Queue/Visited) */}
+      <div className="absolute left-6 top-16 flex flex-col gap-4 z-10 pointer-events-none">
+        {step?.aux?.map((panel, panelIndex) => {
+          if (panel.kind === "queue" || panel.kind === "stack") {
+            return (
+              <div
+                key={`queue-${panelIndex}`}
+                className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[200px] pointer-events-auto"
+              >
+                <span className="mb-2 font-mono text-[12px] font-semibold text-ink flex items-center gap-2">
+                  <svg
+                    aria-hidden="true"
+                    width="14"
+                    height="14"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    className="text-primary"
+                  >
+                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                    <line x1="9" y1="3" x2="9" y2="21" />
+                  </svg>
+                  {panel.label}
+                </span>
+                <span className="font-mono text-[10px] text-slate uppercase mb-1">↑ Front</span>
+                <div className="flex gap-2 min-h-[40px] items-center">
+                  {panel.items.map((item, i) => (
+                    <motion.div
+                      key={item.id}
+                      layout
+                      initial={{ opacity: 0, scale: 0.8 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      className="flex h-9 w-9 items-center justify-center rounded-md border border-[#F2DEB4] bg-[#FDF5E6] font-mono text-[14px] text-ink shadow-sm"
+                    >
+                      {item.label}
+                    </motion.div>
+                  ))}
+                  {panel.items.length === 0 && (
+                    <span className="text-slate/50 text-xs italic">Empty</span>
+                  )}
+                </div>
+                <span className="font-mono text-[10px] text-slate uppercase mt-1">↓ Back</span>
+              </div>
+            );
+          }
+          /* Cost of each input item at the current candidate answer, plus the
+             total against its budget. Only "binary search the answer" modules
+             emit this kind, so no existing visualizer changes. */
+          if (panel.kind === "cost") {
+            return (
+              <div
+                key={`cost-${panelIndex}`}
+                className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[200px] pointer-events-auto"
+              >
+                <span className="mb-2 font-mono text-[12px] font-semibold text-ink">
+                  {panel.label}
+                </span>
+                <ul className="flex flex-col gap-1">
+                  {panel.rows.map((row) => (
+                    <li
+                      key={row.id}
+                      className="flex items-baseline justify-between gap-2 font-mono text-[11px]"
+                    >
+                      <span className="text-slate">{row.item}</span>
+                      <span className="tabular-nums text-ink">{row.cost}</span>
+                    </li>
+                  ))}
+                </ul>
+                {panel.total ? (
+                  <div className="mt-2 flex flex-col gap-1 border-t border-hairline pt-2 font-mono text-[11px]">
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="text-slate">{panel.total.label}</span>
+                      <span
+                        className={cn(
+                          "tabular-nums font-semibold",
+                          panel.total.ok ? "text-primary" : "text-error",
+                        )}
+                      >
+                        {panel.total.value}
+                      </span>
+                    </span>
+                    <span className="flex items-baseline justify-between gap-2">
+                      <span className="text-slate">allowed</span>
+                      <span className="tabular-nums text-ink">
+                        {panel.total.budget}
+                        {/* Never colour alone: the verdict carries a glyph too (S7.2). */}
+                        <span aria-hidden="true" className="ml-1">
+                          {panel.total.ok ? "✓" : "✕"}
+                        </span>
+                      </span>
+                    </span>
+                    <span className="sr-only">
+                      {panel.total.ok ? "within the budget" : "over the budget"}
+                    </span>
+                  </div>
+                ) : null}
+              </div>
+            );
+          }
+          if (panel.kind === "keyvalue" && panel.label === "Visited order") {
+            return (
+              <div
+                key={`visited-${panelIndex}`}
+                className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[240px] pointer-events-auto mt-2"
+              >
+                <span className="mb-2 font-mono text-[12px] font-semibold text-ink">
+                  Visited order
+                </span>
+                <div className="flex flex-wrap items-center gap-1.5 min-h-[28px]">
+                  {panel.rows.map((row, i) => (
+                    <React.Fragment key={row.k}>
+                      <motion.div
+                        layout
+                        initial={{ opacity: 0, scale: 0.8 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        className="flex h-6 w-6 items-center justify-center rounded-full border border-primary/20 bg-tint font-mono text-[11px] text-ink"
+                      >
+                        {row.v}
+                      </motion.div>
+                      {i < panel.rows.length - 1 && (
+                        <ArrowRight size={12} className="text-primary/40" />
+                      )}
+                    </React.Fragment>
+                  ))}
+                  {panel.rows.length === 0 && (
+                    <span className="text-slate/50 text-xs italic">None</span>
+                  )}
+                </div>
+              </div>
+            );
+          }
+          return null;
+        })}
+      </div>
+
+      {/* Floating Legend (Top Right) — derived from the frame on screen */}
+      {legend.length > 0 && (
+        <div className="absolute right-6 top-16 flex flex-col gap-2.5 rounded-xl border border-hairline bg-white/80 p-4 shadow-sm backdrop-blur-sm z-10 font-mono text-[11px] text-ink pointer-events-none">
+          {legend.map((row) => (
+            <span key={row.state} className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full border border-hairline"
+                style={{ backgroundColor: row.fill }}
+              />
+              {row.label}
+            </span>
+          ))}
+        </div>
+      )}
+
+      {/* View label — reflects the frame actually rendered */}
+      <div className="flex items-center justify-between p-4 pb-0 relative z-20">
+        <div className="flex items-center gap-2">
+          <span className="inline-flex h-8 items-center gap-2 rounded-full border border-hairline bg-white px-4 font-mono text-[12px] text-slate shadow-sm">
+            {viewLabel}
+          </span>
+        </div>
+      </div>
+
+      {/* Canvas */}
+      <div className="flex flex-1 items-center justify-center min-h-0 relative z-0">
         {step ? (
-          <FrameView frame={step.frame} className="max-h-[420px]" />
+          <FrameView frame={step.frame} className="max-h-full" />
         ) : (
           <p className="t-small text-slate">Preparing the visualization…</p>
         )}
       </div>
-      {step?.aux && step.aux.length > 0 && <AuxPanels aux={step.aux} />}
-      <CounterStrip />
-      {showScrubber && <StepScrubber />}
-      {showPlaybackBar && (
-        <div className="sticky bottom-4 z-10">
-          <PlaybackBar />
+
+      {/* Timeline and Playback Controls (Bottom Area) */}
+      <div className="mt-auto flex shrink-0 flex-col pt-4 pb-6 px-8 relative z-20">
+        {/* Status strip — mirrors the frame and counters, not hardcoded text.
+            Three fixed columns: the outer two are width-locked so the trail in
+            the middle cannot shove the pointers or the counters sideways as it
+            grows. */}
+        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 font-mono text-[12px] text-ink mb-6">
+          <div className="flex min-w-0 items-center gap-6">
+            {pointers.length > 0 && (
+              <span className="flex items-center gap-2">
+                <svg
+                  aria-hidden="true"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="text-primary"
+                >
+                  <path d="M12 19V5M5 12l7-7 7 7" />
+                </svg>
+                <span className="flex items-center gap-2">
+                  {pointers.map((p) => (
+                    <span key={p.name} className="tabular-nums">
+                      <span className="text-slate">{p.name}</span> {p.index}
+                    </span>
+                  ))}
+                </span>
+              </span>
+            )}
+            {/* The window's extent is drawn on the array itself; repeating the
+                index range here just doubled it. The size is the useful part. */}
+            {ranges.length > 0 && (
+              <span className="flex min-w-0 items-center gap-2">
+                <svg
+                  aria-hidden="true"
+                  width="14"
+                  height="14"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  className="text-slate shrink-0"
+                >
+                  <rect x="3" y="5" width="18" height="14" rx="2" ry="2" />
+                  <path d="M3 10h18" />
+                </svg>
+                <span className="truncate tabular-nums">
+                  {ranges.map((r) => rangeSummary(r)).join(" · ")}
+                </span>
+              </span>
+            )}
+          </div>
+
+          {/* C2: the halving, as a number you can watch shrink. */}
+          <CandidateTrail className="justify-self-center" />
+
+          {/* A5: the engine has always computed these; now they are shown. */}
+          <CounterStrip className="justify-self-end" />
         </div>
-      )}
+
+        <StepScrubber />
+
+        <div className="mt-6 flex justify-center w-full">
+          {showPlaybackBar && (
+            <PlaybackBar className="border-0 bg-transparent p-0 shadow-none static w-full" />
+          )}
+        </div>
+      </div>
     </div>
   );
 }

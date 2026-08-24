@@ -5,8 +5,7 @@ import { cn } from "@/lib/utils";
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "danger";
 export type ButtonSize = "sm" | "md" | "lg";
 
-export interface ButtonProps
-  extends React.ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
   variant?: ButtonVariant;
   size?: ButtonSize;
   loading?: boolean;
@@ -74,9 +73,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
           LeadingIcon && <LeadingIcon size={iconSize[size]} aria-hidden="true" />
         )}
         {children}
-        {!loading && TrailingIcon && (
-          <TrailingIcon size={iconSize[size]} aria-hidden="true" />
-        )}
+        {!loading && TrailingIcon && <TrailingIcon size={iconSize[size]} aria-hidden="true" />}
       </button>
     );
   },

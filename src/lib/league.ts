@@ -63,7 +63,7 @@ export function isoWeek(d: Date): { year: number; week: number; key: string } {
   const firstDayNum = (firstThursday.getUTCDay() + 6) % 7;
   firstThursday.setUTCDate(firstThursday.getUTCDate() - firstDayNum + 3);
   const week = 1 + Math.round((target.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
-  return { year, week, key: `${year}-W${`${week}`.padStart(2, '0')}` };
+  return { year, week, key: `${year}-W${`${week}`.padStart(2, "0")}` };
 }
 
 /** Local 'YYYY-MM-DD' keys for every day of the week containing `d`. */
@@ -72,20 +72,46 @@ export function weekDayKeys(d: Date): string[] {
   const out: string[] = [];
   for (let i = 0; i < 7; i += 1) {
     const day = new Date(start.getFullYear(), start.getMonth(), start.getDate() + i);
-    const m = `${day.getMonth() + 1}`.padStart(2, '0');
-    const dd = `${day.getDate()}`.padStart(2, '0');
+    const m = `${day.getMonth() + 1}`.padStart(2, "0");
+    const dd = `${day.getDate()}`.padStart(2, "0");
     out.push(`${day.getFullYear()}-${m}-${dd}`);
   }
   return out;
 }
 
 const FIRST = [
-  'Vivaan', 'Sneha', 'Rohan', 'Aarav', 'Tanvi', 'Mehul', 'Ishita', 'Nikhil', 'Pooja',
-  'Karan', 'Aditya', 'Shruti', 'Kabir', 'Ananya', 'Devansh', 'Riya', 'Yash', 'Meera',
-  'Farhan', 'Diya', 'Omkar', 'Kavya', 'Rahul', 'Neha', 'Siddharth', 'Priya', 'Manav',
-  'Aisha', 'Varun', 'Lakshmi',
+  "Vivaan",
+  "Sneha",
+  "Rohan",
+  "Aarav",
+  "Tanvi",
+  "Mehul",
+  "Ishita",
+  "Nikhil",
+  "Pooja",
+  "Karan",
+  "Aditya",
+  "Shruti",
+  "Kabir",
+  "Ananya",
+  "Devansh",
+  "Riya",
+  "Yash",
+  "Meera",
+  "Farhan",
+  "Diya",
+  "Omkar",
+  "Kavya",
+  "Rahul",
+  "Neha",
+  "Siddharth",
+  "Priya",
+  "Manav",
+  "Aisha",
+  "Varun",
+  "Lakshmi",
 ];
-const LAST = ['K', 'M', 'S', 'P', 'D', 'R', 'T', 'N', 'B', 'G', 'V', 'J'];
+const LAST = ["K", "M", "S", "P", "D", "R", "T", "N", "B", "G", "V", "J"];
 
 function handleFor(first: string, last: string, i: number): string {
   const base = first.toLowerCase();
@@ -128,12 +154,12 @@ export function buildLeague(
 
   cohort.push({
     rank: 0,
-    name: options.name ?? 'You',
-    handle: options.handle ?? '@you',
-    initials: (options.name ?? 'You')
-      .split(' ')
+    name: options.name ?? "You",
+    handle: options.handle ?? "@you",
+    initials: (options.name ?? "You")
+      .split(" ")
       .map((p) => p[0])
-      .join('')
+      .join("")
       .slice(0, 2)
       .toUpperCase(),
     xp: Math.max(0, Math.round(userXp)),
@@ -142,7 +168,7 @@ export function buildLeague(
   });
 
   // Ties break by name so the order never depends on insertion order.
-  cohort.sort((a, b) => (b.xp - a.xp) || a.name.localeCompare(b.name));
+  cohort.sort((a, b) => b.xp - a.xp || a.name.localeCompare(b.name));
   cohort.forEach((m, i) => {
     m.rank = i + 1;
   });

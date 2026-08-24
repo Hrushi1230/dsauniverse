@@ -6,10 +6,17 @@ import type {
   ArrayFrame,
   AuxPanel,
   CellState,
+  CodeLineMap,
   ValidationResult,
 } from "@/engine/types";
 
-const MAX_ITEMS = 32;
+const MAX_ITEMS = 25;
+
+/** Pseudocode -> listing line. The braced listings close the early return first. */
+const CODE_MAP: CodeLineMap = {
+  js: [1, 2, 3, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16],
+  ts: [1, 2, 3, 5, 6, 7, 8, 9, 10, 13, 14, 15, 16],
+};
 
 const PSEUDOCODE: string[] = [
   "function quicksort(a, lo, hi)",
@@ -91,13 +98,18 @@ function frameFor(
 ): ArrayFrame {
   const states: Record<number, CellState> = {};
   for (let k = 0; k < values.length; k += 1) {
-    states[k] = placed.has(k) ? "sorted" : range && (k < range.lo || k > range.hi) ? "excluded" : "idle";
+    states[k] = placed.has(k)
+      ? "sorted"
+      : range && (k < range.lo || k > range.hi)
+        ? "excluded"
+        : "idle";
   }
   if (marks?.j !== undefined) states[marks.j] = "compare";
   if (marks?.pivot !== undefined) states[marks.pivot] = "active";
 
   const pointers: ArrayFrame["pointers"] = [];
-  if (marks?.pivot !== undefined) pointers.push({ name: "pivot", index: marks.pivot, color: "warning" });
+  if (marks?.pivot !== undefined)
+    pointers.push({ name: "pivot", index: marks.pivot, color: "warning" });
   if (marks?.i !== undefined) pointers.push({ name: "i", index: marks.i, color: "accent" });
   if (marks?.j !== undefined) pointers.push({ name: "j", index: marks.j });
 
@@ -106,7 +118,9 @@ function frameFor(
     values: [...values],
     states,
     pointers,
-    ranges: range ? [{ from: range.lo, to: range.hi, label: "current partition", tone: "tint" }] : [],
+    ranges: range
+      ? [{ from: range.lo, to: range.hi, label: "current partition", tone: "tint" }]
+      : [],
   };
   if (marks?.swap) frame.swapPair = marks.swap;
   return frame;
@@ -119,7 +133,11 @@ function auxFor(stack: string[]): AuxPanel[] {
       label: "Partitions waiting",
       items:
         stack.length > 0
-          ? stack.map((label, index) => ({ id: `${label}-${index}`, label, state: "frontier" as CellState }))
+          ? stack.map((label, index) => ({
+              id: `${label}-${index}`,
+              label,
+              state: "frontier" as CellState,
+            }))
           : [],
     },
   ];
@@ -130,14 +148,15 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
   const values = [...original];
   const placed = new Set<number>();
   const pending: string[] = [];
-  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG);
+  const b = new StepBuilder(PSEUDOCODE, CODE_BY_LANG, CODE_MAP);
 
   b.emit({
     frame: frameFor(values, placed, { lo: 0, hi: values.length - 1 }, null),
     aux: auxFor(pending),
     codeLine: 1,
     narration: "We start with the whole list as one big partition to sort.",
-    detail: "Quicksort picks a pivot, pushes smaller values left and bigger values right, then repeats on each side.",
+    detail:
+      "Quicksort picks a pivot, pushes smaller values left and bigger values right, then repeats on each side.",
     phase: "setup",
     isMilestone: true,
   });
@@ -261,7 +280,10 @@ export const quicksortModule: AlgorithmModule = {
     const list = parseNumberList(raw["values"] ?? "");
     if (!list.ok) return { ok: false, error: list.error };
     if (list.values.length > MAX_ITEMS) {
-      return { ok: false, error: `Quicksort makes a lot of steps — please use ${MAX_ITEMS} numbers or fewer.` };
+      return {
+        ok: false,
+        error: `Quicksort makes a lot of steps — please use ${MAX_ITEMS} numbers or fewer.`,
+      };
     }
     return { ok: true, parsed: { values: list.values } };
   },

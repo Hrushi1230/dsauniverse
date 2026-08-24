@@ -2,6 +2,7 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 import type { CellState, GridFrame } from "@/engine/types";
 import { FILL, INK } from "@/components/viz/tokens";
+import { StateIcon } from "@/components/viz/StateIcon";
 
 export interface GridViewProps {
   frame: GridFrame;
@@ -65,6 +66,17 @@ export function GridView({ frame, className }: GridViewProps): React.ReactElemen
                   aria-hidden
                   className="absolute inset-0 bg-accent/70"
                   style={{ position: "absolute" }}
+                />
+              ) : null}
+              {state !== "idle" && (!dense || cell?.label === undefined) ? (
+                <StateIcon
+                  state={state}
+                  size={dense ? 8 : 10}
+                  color={onPath ? "var(--viz-active-ink)" : INK[state]}
+                  className={cn(
+                    "relative z-10 shrink-0 opacity-85",
+                    !dense && cell?.label !== undefined && "mr-0.5",
+                  )}
                 />
               ) : null}
               {!dense && cell?.label !== undefined ? (
