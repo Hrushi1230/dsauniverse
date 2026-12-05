@@ -1,8 +1,9 @@
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { CellState, TableFrame } from "@/engine/types";
-import { DURATION, EASE, FILL, INK } from "@/components/viz/tokens";
+import { FILL, INK } from "@/components/viz/tokens";
+import { useVizMotion } from "@/components/viz/vizTiming";
 import { StateIcon } from "@/components/viz/StateIcon";
 
 export interface TableViewProps {
@@ -24,8 +25,8 @@ function describe(frame: TableFrame): string {
 }
 
 export function TableView({ frame, className }: TableViewProps): React.ReactElement {
-  const reduced = useReducedMotion() ?? false;
-  const transition = reduced ? { duration: 0 } : { duration: DURATION, ease: EASE };
+  // Instant under reduced motion or when the player jumps (scrub, First/Last).
+  const { transition, instant: reduced } = useVizMotion();
   const scrollRef = React.useRef<HTMLDivElement | null>(null);
   const [fade, setFade] = React.useState(false);
 

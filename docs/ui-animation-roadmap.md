@@ -139,6 +139,36 @@ Breakpoints beyond `lg`; stacked layout on small screens with page scroll; navig
 Stable element identity so swaps travel; node and edge motion for tree/graph; duration tied to speed; direction-aware back-step; one reduced-motion source.
 **Done when:** a browser test shows cells moving continuously across a swap and the toggle disables them.
 
+Split into three steps, each reported before the next:
+1. Swaps travel, plus one reduced-motion source (done, below).
+2. Duration tied to speed; scrub and multi-step jumps snap.
+3. Tree and graph motion: heap-sort nodes trade places, edges draw in.
+
+**Status — step 1 done, [measured] by `e2e/swap-motion.spec.ts` (kept in the suite):**
+- Why swaps snapped: cells were keyed `value#index`, so a swap unmounted both cells and mounted new ones. `layoutId` sat only on the frame before the swap, and Motion's `layout` animations target HTML, not SVG groups.
+- Fix:
+  - `src/lib/arrayIdentity.ts` (unit tested) walks a run once and gives every element a stable id. A slot keeps its id when its value stays; otherwise the value takes the id of the nearest unclaimed equal value. VisualStage passes the ids down as a prop.
+  - Each ArrayView cell group tweens its own `x`. A moving value arcs: rightward over the top, leftward underneath.
+  - Slot index labels stay put while values move between them.
+- Measured on bubble-sort's first swap:
+  - each swapped cell passes 20 distinct x positions (Phase 0 saw 0)
+  - one cell rises about 30 px and the other dips about 30 px
+  - only those two cells move
+- Reduced motion has one source. The in-app toggle or the OS setting feeds a root `MotionConfig`, and the viz components read `useReducedMotionConfig()`; before, they read the OS setting only. With either setting on, the same swap shows 0 intermediate positions and no arc (both paths tested).
+- Sweep of insertion, selection, quick, merge, bubble, sliding window, linear search and heap sort over 40 steps each: no console errors, no duplicate-key warnings, constant cell count.
+
+**Status — step 2 done, [measured] by `e2e/swap-motion.spec.ts`:**
+- Rules live in `src/lib/motionTiming.ts` (unit tested): a step's movement takes min(400 ms, 70 % of the autoplay interval); autoplay uses the same interval function, so the two cannot drift. Viz components read the budget from a context (`viz/vizTiming.ts`), staying store-free; VisualStage fills it from the speed setting.
+- Measured on a bubble-sort swap: movement ends inside 400 ms at 1x, 315 ms at 2x and 158 ms at 4x (60 ms sampling slack allowed); it still passes through at least 3 positions at every speed.
+- Only a single step forward or back animates. Scrub, First/Last, Replay and a new run jump to the finished state. Proven by disabling the rule: the scrub test then fails with 22 intermediate positions.
+- The range-discard deflate (binary search) used a fixed 0.18 s stagger; it now staggers inside the step budget.
+- Graph, tree, table and aux-panel animations use the same budget and jump rule.
+
+**Status — step 3 done, [measured] by `e2e/swap-motion.spec.ts`:**
+- Heap-sort tree: circles stay at their slots; each value is a label token with a stable id (same `arrayIdentity` pass, fed tree labels) that slides between nodes. Measured on the first swap: exactly two values move, each through at least 6 distinct positions.
+- Edges (graph and tree, shared `EdgeLine`): the idle line always shows; an edge that turns active, tree or rejected draws its colour from `from` towards `to` (path length 0 to 1, fading in so a directed arrowhead does not appear early). Measured on bfs: overlays seen partway drawn at 3 or more different lengths. Back-step and jumps retract it instantly.
+- Not done: nodes appearing or disappearing (no module creates them yet) and the relax "distance counts down" motion; both wait for the Phase 4 modules that need them.
+
 ### Phase 4 — Right animation per question
 Order by wrongness and teaching value: (1) questions that show a misleading animation, (2) new frame types (linked-list nodes, hash buckets, call stack, dual-array row), (3) trees, DP tables, two-pointers, stacks/queues, linked lists, hashing, union-find.
 Each module must be verified against an independent reference over a wide input sweep, and in a browser, before it counts as done.

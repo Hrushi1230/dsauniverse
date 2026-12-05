@@ -5,6 +5,9 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CounterStrip } from "@/components/player/CounterStrip";
+import { trackArrayIdentities } from "@/lib/arrayIdentity";
+import { isSingleStep, stepMotionMs } from "@/lib/motionTiming";
+import { VizTimingContext } from "@/components/viz/vizTiming";
 import { CandidateTrail } from "@/components/player/CandidateTrail";
 import { resolveCodeLine } from "@/engine/builder";
 import { PlaybackBar } from "@/components/player/PlaybackBar";
@@ -610,6 +613,39 @@ export function VisualStage({
   const index = usePlayerStore((s) => s.index);
 
   const frame = step?.frame;
+  // Motion budget for this step: shrinks with speed, and only one-step moves
+  // animate. Scrub, First/Last and a new run jump to the finished state.
+  const speed = usePrefsStore((s) => s.playbackSpeed);
+  const prevIndex = React.useRef<{ run: unknown; index: number } | null>(null);
+  const previous =
+    prevIndex.current && prevIndex.current.run === run ? prevIndex.current.index : null;
+  const timing = React.useMemo(
+    () => ({
+      motionMs: stepMotionMs(speed),
+      jump: !isSingleStep(previous, index) && previous !== index,
+    }),
+    [speed, previous, index],
+  );
+  React.useEffect(() => {
+    prevIndex.current = { run, index };
+  });
+  // One pass over the run gives every array element a stable id, so a value
+  // that changes slot slides there (computed once per run, not per step).
+  const arrayIds = React.useMemo(
+    () =>
+      run
+        ? trackArrayIdentities(
+            run.steps.map((s) =>
+              s.frame.kind === "array"
+                ? s.frame.values
+                : s.frame.kind === "tree"
+                  ? s.frame.nodes.map((n) => n.label)
+                  : null,
+            ),
+          )
+        : [],
+    [run],
+  );
   const legend = frame && run ? legendRows(frame, run.slug) : [];
   const viewLabel = frame ? FRAME_VIEW_LABEL[frame.kind] : "Visualization";
   // Pointers and ranges only exist on array frames; the other kinds carry their
@@ -816,7 +852,9 @@ export function VisualStage({
           )}
         >
           {step ? (
-            <FrameView frame={step.frame} className="max-h-full" />
+            <VizTimingContext.Provider value={timing}>
+              <FrameView frame={step.frame} className="max-h-full" arrayIds={arrayIds[index]} />
+            </VizTimingContext.Provider>
           ) : (
             <p className="t-small text-slate">Preparing the visualization…</p>
           )}

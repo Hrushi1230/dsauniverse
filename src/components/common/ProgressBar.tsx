@@ -1,5 +1,5 @@
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion, useReducedMotionConfig } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -10,7 +10,7 @@ export interface ProgressBarProps extends React.HTMLAttributes<HTMLDivElement> {
 
 export const ProgressBar = React.forwardRef<HTMLDivElement, ProgressBarProps>(
   ({ className, value, max = 100, showLabel = false, ...props }, ref) => {
-    const prefersReducedMotion = useReducedMotion();
+    const prefersReducedMotion = useReducedMotionConfig();
     const clamped = Math.min(Math.max(value, 0), max);
     const percent = (clamped / max) * 100;
 

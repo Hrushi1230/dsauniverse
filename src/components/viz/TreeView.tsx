@@ -1,8 +1,10 @@
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { TreeFrame } from "@/engine/types";
-import { DURATION, EASE, EDGE_STROKE, EDGE_WIDTH } from "@/components/viz/tokens";
+import { EdgeLine } from "@/components/viz/EdgeLine";
+import { INK } from "@/components/viz/tokens";
+import { useVizMotion } from "@/components/viz/vizTiming";
 import { NodeBadge, NodeGlyph } from "@/components/viz/NodeGlyph";
 import { useElementSize } from "@/hooks/useElementSize";
 import { nodeScale, viewBoxFor } from "@/lib/nodeScale";
@@ -10,6 +12,12 @@ import { nodeScale, viewBoxFor } from "@/lib/nodeScale";
 export interface TreeViewProps {
   frame: TreeFrame;
   className?: string;
+  /**
+   * Stable value ids, one per node in order (see `lib/arrayIdentity`). The
+   * circles stay at their slots; each value's label travels between them, so a
+   * swap in a heap is seen as two values trading places.
+   */
+  ids?: readonly string[];
 }
 
 function describe(frame: TreeFrame): string {
@@ -25,9 +33,9 @@ function describe(frame: TreeFrame): string {
   return parts.join(" ");
 }
 
-export function TreeView({ frame, className }: TreeViewProps): React.ReactElement {
-  const reduced = useReducedMotion() ?? false;
-  const transition = reduced ? { duration: 0 } : { duration: DURATION, ease: EASE };
+export function TreeView({ frame, className, ids }: TreeViewProps): React.ReactElement {
+  // Instant under reduced motion or when the player jumps (scrub, First/Last).
+  const { transition, instant: reduced } = useVizMotion();
   const pos = React.useMemo(() => {
     const map = new Map<string, { x: number; y: number }>();
     for (const n of frame.nodes) map.set(n.id, { x: n.x, y: n.y });
@@ -56,16 +64,14 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
           const b = pos.get(e.to);
           if (!a || !b) return null;
           return (
-            <motion.line
+            <EdgeLine
               key={`${e.from}-${e.to}`}
               x1={a.x}
               y1={a.y}
               x2={b.x}
               y2={b.y}
-              stroke={EDGE_STROKE[e.state]}
-              strokeWidth={EDGE_WIDTH[e.state] * k}
-              strokeLinecap="round"
-              animate={{ stroke: EDGE_STROKE[e.state] }}
+              state={e.state}
+              k={k}
               transition={transition}
             />
           );
@@ -96,11 +102,33 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
       <g>
         {frame.nodes.map((n) => (
           <g key={n.id} transform={`translate(${n.x} ${n.y}) scale(${k})`}>
-            <NodeGlyph label={n.label} state={n.state} transition={transition} />
+            <NodeGlyph
+              label={n.label}
+              state={n.state}
+              transition={transition}
+              hideLabel={ids !== undefined}
+            />
             {n.badge ? <NodeBadge badge={n.badge} /> : null}
           </g>
         ))}
       </g>
+      {ids ? (
+        <g>
+          {frame.nodes.map((n, i) => (
+            <motion.text
+              key={ids[i] ?? `${n.id}-${String(n.label)}`}
+              textAnchor="middle"
+              fontSize={4 * k}
+              style={{ fontFamily: "var(--font-mono, monospace)", pointerEvents: "none" }}
+              initial={false}
+              animate={{ x: n.x, y: n.y + 1.4 * k, fill: INK[n.state] }}
+              transition={transition}
+            >
+              {n.label}
+            </motion.text>
+          ))}
+        </g>
+      ) : null}
     </svg>
   );
 }

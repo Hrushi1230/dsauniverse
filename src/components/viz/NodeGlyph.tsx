@@ -13,10 +13,13 @@ export function NodeGlyph({
   label,
   state,
   transition,
+  hideLabel = false,
 }: {
   label: string | number;
   state: CellState;
   transition: Transition;
+  /** The parent draws the label itself (a travelling value token). */
+  hideLabel?: boolean;
 }): React.ReactElement {
   return (
     <>
@@ -30,16 +33,18 @@ export function NodeGlyph({
         animate={{ fill: FILL[state] }}
         transition={transition}
       />
-      <text
-        x={0}
-        y={1.4}
-        textAnchor="middle"
-        fontSize={4}
-        fill={INK[state]}
-        style={{ fontFamily: "var(--font-mono, monospace)" }}
-      >
-        {label}
-      </text>
+      {hideLabel ? null : (
+        <text
+          x={0}
+          y={1.4}
+          textAnchor="middle"
+          fontSize={4}
+          fill={INK[state]}
+          style={{ fontFamily: "var(--font-mono, monospace)" }}
+        >
+          {label}
+        </text>
+      )}
       {state !== "idle" ? (
         <g transform={`translate(${-NODE_R - 2}, ${-NODE_R - 2})`}>
           <circle

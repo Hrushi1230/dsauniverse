@@ -1,8 +1,10 @@
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { GraphFrame } from "@/engine/types";
-import { DURATION, EASE, EDGE_STROKE, EDGE_WIDTH, NODE_R } from "@/components/viz/tokens";
+import { EDGE_STROKE, NODE_R } from "@/components/viz/tokens";
+import { EdgeLine } from "@/components/viz/EdgeLine";
+import { useVizMotion } from "@/components/viz/vizTiming";
 import { NodeBadge, NodeGlyph } from "@/components/viz/NodeGlyph";
 import { useElementSize } from "@/hooks/useElementSize";
 import { nodeScale, viewBoxFor } from "@/lib/nodeScale";
@@ -36,8 +38,8 @@ function describe(frame: GraphFrame): string {
 }
 
 export function GraphView({ frame, className }: GraphViewProps): React.ReactElement {
-  const reduced = useReducedMotion() ?? false;
-  const transition = reduced ? { duration: 0 } : { duration: DURATION, ease: EASE };
+  // Instant under reduced motion or when the player jumps (scrub, First/Last).
+  const { transition, instant: reduced } = useVizMotion();
   const uid = React.useId().replace(/[^a-zA-Z0-9]/g, "");
 
   const pos = React.useMemo(() => {
@@ -100,18 +102,16 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
           const x2 = b.x - ux * pad;
           const y2 = b.y - uy * pad;
           return (
-            <motion.line
+            <EdgeLine
               key={`${e.from}-${e.to}`}
               x1={x1}
               y1={y1}
               x2={x2}
               y2={y2}
-              stroke={EDGE_STROKE[e.state]}
-              strokeWidth={EDGE_WIDTH[e.state] * k}
-              strokeLinecap="round"
-              markerEnd={frame.directed ? `url(#arrow-${e.state}-${uid})` : undefined}
-              animate={{ stroke: EDGE_STROKE[e.state] }}
+              state={e.state}
+              k={k}
               transition={transition}
+              markerFor={frame.directed ? (s) => `url(#arrow-${s}-${uid})` : undefined}
             />
           );
         })}

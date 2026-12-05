@@ -1,11 +1,10 @@
 import * as React from "react";
-import { motion, useReducedMotion } from "framer-motion";
+import { motion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { ArrayFrame, CellState } from "@/engine/types";
 import { StateIcon } from "@/components/viz/StateIcon";
-
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
-const DURATION = 0.35;
+import { useVizMotion } from "@/components/viz/vizTiming";
+import { staggered } from "@/lib/motionTiming";
 
 const FILL: Record<CellState, string> = {
   idle: "var(--viz-idle)",
@@ -40,8 +39,6 @@ const COLLAPSE_SCALE = 0.86;
 const COLLAPSE_BAR_SCALE = 0.7;
 const COLLAPSE_OPACITY = 0.6;
 /** Per-cell ripple: cells nearest the cut fall away first, the wave travels out. */
-const COLLAPSE_STAGGER = 0.035;
-const COLLAPSE_STAGGER_MAX = 0.18;
 
 /** JetBrains Mono advance width, as a fraction of the font size. */
 const MONO_ADVANCE = 0.6;
@@ -179,6 +176,12 @@ function pointerFanOut(
 export interface ArrayViewProps {
   frame: ArrayFrame;
   className?: string;
+  /**
+   * Stable element ids, one per value (see `lib/arrayIdentity`). With them a
+   * value that changes slot slides there; without them cells are keyed by
+   * value and slot, and a moved value simply appears in its new place.
+   */
+  ids?: readonly string[];
 }
 
 /** Widest drawing space, in viewBox units. Wider containers scale up from here. */
@@ -210,13 +213,27 @@ function useContainerWidth(): [React.RefObject<HTMLDivElement | null>, number] {
   return [ref, w];
 }
 
-export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElement {
+export function ArrayView({ frame, className, ids }: ArrayViewProps): React.ReactElement {
   const [containerRef, containerWidth] = useContainerWidth();
-  const reduced = useReducedMotion() ?? false;
+  // Instant under reduced motion or when the player jumps (scrub, First/Last).
+  const { transition, instant: reduced, motionMs } = useVizMotion();
   const n = frame.values.length;
   const allNumeric = frame.values.every((v) => typeof v === "number");
 
-  const transition = reduced ? { duration: 0 } : { duration: DURATION, ease: EASE };
+  /* Slot each id occupied on the previous render, to tell a move from a stay. */
+  /* Remembered per frame, not per render: a re-render of the same frame (a
+     resize, a parent update) must not decide mid-arc that the cell "stayed". */
+  const slots = React.useRef<{
+    frame: ArrayFrame | null;
+    prev: Map<string, number>;
+    cur: Map<string, number>;
+  }>({ frame: null, prev: new Map(), cur: new Map() });
+  if (slots.current.frame !== frame) {
+    const cur = new Map<string, number>();
+    frame.values.forEach((value, i) => cur.set(ids?.[i] ?? `${String(value)}#${i}`, i));
+    slots.current = { frame, prev: slots.current.cur, cur };
+  }
+  const lastSlot = slots.current.prev;
 
   const label = describe(frame);
 
@@ -344,38 +361,56 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
           );
         })}
 
+        {/* slot indices stay put; values move between them */}
+        {!barMode &&
+          frame.values.map((_, i) => (
+            <text
+              key={`slot-${i}`}
+              x={x(i) + cellW / 2}
+              y={topBand - 4}
+              textAnchor="middle"
+              fontSize={9}
+              fontFamily="var(--font-mono)"
+              fill="var(--viz-idle-ink)"
+            >
+              {i}
+            </text>
+          ))}
+
         {/* body */}
         {frame.values.map((value, i) => {
           const state = stateOf(frame, i);
           const fill = FILL[state];
           const ink = INK[state];
-          const identity = `${String(value)}#${i}`;
-          const swapped = frame.swapPair?.includes(i) ?? false;
-          const layoutId = swapped
-            ? `cell-${String(value)}-${frame.swapPair!.join("-")}`
-            : undefined;
+          const identity = ids?.[i] ?? `${String(value)}#${i}`;
+          /* A moving value arcs: rightward over the top, leftward underneath,
+             so two swapping cells pass each other instead of overlapping. */
+          const from = lastSlot.get(identity);
+          const moving = !reduced && from !== undefined && from !== i;
+          const lift = barMode ? 18 : Math.min(30, bodyH * 0.6);
+          const motionProps = {
+            initial: false as const,
+            animate: { x: x(i), y: moving ? [0, i > from! ? -lift : lift, 0] : 0 },
+            transition: { ...transition, y: { ...transition, times: [0, 0.5, 1] } },
+          };
 
           /* A discard is a physical event: the plate deflates and dims, nearest
              the cut first. It used to be a 0.35s fill change and nothing else. */
           const discarded = state === "excluded";
-          const collapseDelay =
-            discarded && !reduced
-              ? Math.min(distances[i]! * COLLAPSE_STAGGER, COLLAPSE_STAGGER_MAX)
-              : 0;
-          const cellTransition = { ...transition, delay: collapseDelay };
+          /* Staggered nearest-the-cut first, but the last cell still lands
+             inside this step's motion budget. */
+          const collapse = discarded && !reduced ? staggered(distances[i]!, motionMs) : null;
+          const cellTransition = collapse
+            ? { ...transition, delay: collapse.delayS, duration: collapse.durationS }
+            : transition;
           const contentOpacity = discarded ? COLLAPSE_OPACITY : 1;
 
           if (barMode) {
             const h = Math.max(4, (Math.abs(numeric[i]!) / maxAbs) * (bodyH - 20));
             return (
-              <motion.g
-                key={identity}
-                layout={!reduced}
-                layoutId={layoutId}
-                transition={transition}
-              >
+              <motion.g key={identity} {...motionProps}>
                 <motion.rect
-                  x={x(i)}
+                  x={0}
                   y={topBand + bodyH - h}
                   width={cellW}
                   height={h}
@@ -391,7 +426,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
                 />
                 {state !== "idle" ? (
                   <motion.g
-                    transform={`translate(${x(i) + cellW / 2 - 5}, ${Math.max(topBand, topBand + bodyH - h - 14)})`}
+                    transform={`translate(${cellW / 2 - 5}, ${Math.max(topBand, topBand + bodyH - h - 14)})`}
                     animate={{ opacity: contentOpacity }}
                     transition={cellTransition}
                     initial={false}
@@ -400,7 +435,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
                   </motion.g>
                 ) : null}
                 <text
-                  x={x(i) + cellW / 2}
+                  x={cellW / 2}
                   y={topBand + bodyH + 12}
                   textAnchor="middle"
                   fontSize={9}
@@ -414,9 +449,9 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
           }
 
           return (
-            <motion.g key={identity} layout={!reduced} layoutId={layoutId} transition={transition}>
+            <motion.g key={identity} {...motionProps}>
               <motion.rect
-                x={x(i)}
+                x={0}
                 y={topBand}
                 width={cellW}
                 height={bodyH}
@@ -435,7 +470,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
               />
               {state !== "idle" ? (
                 <motion.g
-                  transform={`translate(${x(i) + cellW - 15}, ${topBand + 4})`}
+                  transform={`translate(${cellW - 15}, ${topBand + 4})`}
                   animate={{ opacity: contentOpacity }}
                   transition={cellTransition}
                   initial={false}
@@ -444,7 +479,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
                 </motion.g>
               ) : null}
               <motion.text
-                x={x(i) + cellW / 2}
+                x={cellW / 2}
                 y={topBand + bodyH / 2 + 5}
                 textAnchor="middle"
                 fontSize={valueFont}
@@ -455,16 +490,6 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
               >
                 {String(value)}
               </motion.text>
-              <text
-                x={x(i) + cellW / 2}
-                y={topBand - 4}
-                textAnchor="middle"
-                fontSize={9}
-                fontFamily="var(--font-mono)"
-                fill="var(--viz-idle-ink)"
-              >
-                {i}
-              </text>
             </motion.g>
           );
         })}

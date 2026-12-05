@@ -12,7 +12,8 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { useReducedMotionSync } from "../hooks/useReducedMotionSync";
+import { MotionConfig } from "framer-motion";
+import { useIsReducedMotion, useReducedMotionSync } from "../hooks/useReducedMotionSync";
 
 function NotFoundComponent() {
   return (
@@ -128,11 +129,16 @@ function RootShell({ children }: { children: ReactNode }) {
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useReducedMotionSync();
+  // One source of truth: the in-app toggle OR the OS setting, handed to every
+  // framer-motion animation. Viz components read it with useReducedMotionConfig.
+  const reducedMotion = useIsReducedMotion();
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <MotionConfig reducedMotion={reducedMotion ? "always" : "never"}>
+        {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
+        <Outlet />
+      </MotionConfig>
       <Toaster position="bottom-right" />
     </QueryClientProvider>
   );

@@ -9,14 +9,16 @@ import { TableView } from "@/components/viz/TableView";
 export interface FrameViewProps {
   frame: Frame;
   className?: string;
+  /** Stable element ids for array frames, so moved values travel. */
+  arrayIds?: readonly string[] | null;
 }
 
-export function FrameView({ frame, className }: FrameViewProps): React.ReactElement {
+export function FrameView({ frame, className, arrayIds }: FrameViewProps): React.ReactElement {
   switch (frame.kind) {
     case "array":
-      return <ArrayView frame={frame} className={className} />;
+      return <ArrayView frame={frame} className={className} ids={arrayIds ?? undefined} />;
     case "tree":
-      return <TreeView frame={frame} className={className} />;
+      return <TreeView frame={frame} className={className} ids={arrayIds ?? undefined} />;
     case "graph":
       return <GraphView frame={frame} className={className} />;
     case "grid":

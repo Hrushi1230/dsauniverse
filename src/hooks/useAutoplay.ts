@@ -1,9 +1,8 @@
 import { useEffect, useRef } from "react";
 import { usePlayerStore, usePlayerStoreApi } from "@/stores/playerStore";
 import { usePrefsStore } from "@/stores/prefsStore";
+import { stepIntervalMs } from "@/lib/motionTiming";
 import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
-
-const BASE_MS_PER_STEP = 900;
 
 /**
  * requestAnimationFrame autoplay loop with accumulated delta time.
@@ -50,7 +49,7 @@ export function useAutoplay(): void {
       return;
     }
 
-    const interval = BASE_MS_PER_STEP / Math.max(0.1, speed);
+    const interval = stepIntervalMs(speed);
 
     const tick = (now: number) => {
       if (lastRef.current === null) lastRef.current = now;
