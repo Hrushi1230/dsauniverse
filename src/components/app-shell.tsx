@@ -7,6 +7,7 @@ import { demoLearner as mockUser } from "@/content/demo-learner";
 import { useDueCardCount } from "@/hooks/useProgress";
 import { useHydrated } from "@/hooks/useHydrated";
 import { progressPct, xpAtLevelStart, xpForLevel } from "@/lib/xp";
+import { useNavStore } from "@/stores/navStore";
 import { baselineProgress, useProgressStore } from "@/stores/progressStore";
 
 const displayName = mockUser.name;
@@ -49,85 +50,118 @@ export function AppSidebar({ active, collapsible }: { active: AppNavKey; collaps
   const levelStart = xpAtLevelStart(level);
   const levelEnd = xpForLevel(level);
   const pct = progressPct(xp);
+  const drawerOpen = useNavStore((s) => s.drawerOpen);
+  const setDrawerOpen = useNavStore((s) => s.setDrawerOpen);
+  const close = (): void => setDrawerOpen(false);
+
+  /* Close the drawer on Escape. Only collapsible sidebars are drawers. */
+  useEffect(() => {
+    if (!collapsible || !drawerOpen) return;
+    const onKey = (e: KeyboardEvent): void => {
+      if (e.key === "Escape") setDrawerOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [collapsible, drawerOpen, setDrawerOpen]);
+
+  /* Collapsible sidebars become a drawer below lg, opened from the workspace
+     bar's menu button. Non-collapsible pages keep the fixed sidebar unchanged. */
+  const drawerClass = collapsible
+    ? `${drawerOpen ? "flex" : "hidden"} fixed inset-y-0 left-0 z-40 shadow-lg lg:static lg:z-auto lg:flex lg:shadow-none`
+    : "flex";
 
   return (
-    <aside
-      aria-label="Sidebar"
-      className="flex w-[240px] shrink-0 flex-col border-r border-hairline bg-card"
-    >
-      <div className="flex h-[68px] shrink-0 items-center px-6">
-        <Link to="/" className="flex items-center gap-2">
-          <AlgoraGlyph />
-          <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
-            algora
-          </span>
-        </Link>
-      </div>
-
-      <nav aria-label="Main navigation" className="flex-1 space-y-1 px-3 pt-2">
-        {NAV.map(({ label, icon: Icon, to }) => {
-          const isActive = label === active;
-          const showDueBadge = label === "Review" && hydrated && dueCount > 0;
-          return (
-            <Link
-              key={label}
-              to={to}
-              className={[
-                "relative flex items-center gap-3 rounded-xl px-3 py-2.5 font-mono text-[14px] transition-colors",
-                isActive
-                  ? "bg-primary-tint text-primary"
-                  : "text-muted-foreground hover:bg-secondary",
-              ].join(" ")}
-            >
-              {isActive && (
-                <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary" />
-              )}
-              <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.7} />
-              <span className="flex-1">{label}</span>
-              {showDueBadge && (
-                <span className="rounded-md bg-primary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
-                  {dueCount}
-                </span>
-              )}
-            </Link>
-          );
-        })}
-      </nav>
-
-      <div className="p-4">
-        <div className="rounded-xl border border-hairline bg-card p-4">
-          <div className="flex items-center gap-3">
-            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
-              {initials}
+    <>
+      {collapsible && drawerOpen && (
+        <div
+          aria-hidden="true"
+          onClick={close}
+          className="fixed inset-0 z-30 bg-ink/20 lg:hidden"
+        />
+      )}
+      <aside
+        aria-label="Sidebar"
+        className={`${drawerClass} w-[240px] shrink-0 flex-col border-r border-hairline bg-card`}
+      >
+        <div className="flex h-[68px] shrink-0 items-center px-6">
+          <Link to="/" className="flex items-center gap-2">
+            <AlgoraGlyph />
+            <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
+              algora
             </span>
-            <div>
-              <div className="text-[14px] font-semibold text-foreground">{shortName}</div>
-              <div className="font-mono text-[12px] text-muted-foreground">Lvl {level}</div>
+          </Link>
+        </div>
+
+        <nav aria-label="Main navigation" className="flex-1 space-y-1 px-3 pt-2">
+          {NAV.map(({ label, icon: Icon, to }) => {
+            const isActive = label === active;
+            const showDueBadge = label === "Review" && hydrated && dueCount > 0;
+            return (
+              <Link
+                key={label}
+                to={to}
+                onClick={close}
+                className={[
+                  "relative flex items-center gap-3 rounded-xl px-3 py-2.5 font-mono text-[14px] transition-colors",
+                  isActive
+                    ? "bg-primary-tint text-primary"
+                    : "text-muted-foreground hover:bg-secondary",
+                ].join(" ")}
+              >
+                {isActive && (
+                  <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary" />
+                )}
+                <Icon className="h-[18px] w-[18px] shrink-0" strokeWidth={1.7} />
+                <span className="flex-1">{label}</span>
+                {showDueBadge && (
+                  <span className="rounded-md bg-primary px-1.5 py-0.5 font-mono text-[11px] font-semibold text-primary-foreground">
+                    {dueCount}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="p-4">
+          <div className="rounded-xl border border-hairline bg-card p-4">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
+                {initials}
+              </span>
+              <div>
+                <div className="text-[14px] font-semibold text-foreground">{shortName}</div>
+                <div className="font-mono text-[12px] text-muted-foreground">Lvl {level}</div>
+              </div>
+            </div>
+            <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
+              <div
+                className="h-full rounded-full bg-primary transition-[width] duration-500"
+                style={{ width: `${pct}%` }}
+              />
+            </div>
+            <div className="mt-2 font-mono text-[11.5px] text-muted-foreground">
+              {formatXp(xp - levelStart)} / {formatXp(levelEnd - levelStart)} XP
             </div>
           </div>
-          <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-secondary">
-            <div
-              className="h-full rounded-full bg-primary transition-[width] duration-500"
-              style={{ width: `${pct}%` }}
-            />
-          </div>
-          <div className="mt-2 font-mono text-[11.5px] text-muted-foreground">
-            {formatXp(xp - levelStart)} / {formatXp(levelEnd - levelStart)} XP
-          </div>
         </div>
-      </div>
 
-      {collapsible && (
-        <div className="px-4 pb-4">
-          <button className="flex w-full items-center gap-3 rounded-xl px-2 py-2 font-sans text-[14px] text-muted-foreground hover:bg-secondary">
-            <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-card">
-              <ChevronsLeft className="h-4 w-4" strokeWidth={1.8} />
-            </span>
-            Collapse
-          </button>
-        </div>
-      )}
-    </aside>
+        {collapsible && (
+          <div className="px-4 pb-4">
+            <button
+              type="button"
+              onClick={close}
+              className="flex w-full items-center gap-3 rounded-xl px-2 py-2 font-sans text-[14px] text-muted-foreground hover:bg-secondary"
+            >
+              <span className="flex h-7 w-7 items-center justify-center rounded-full border border-hairline bg-card">
+                <ChevronsLeft className="h-4 w-4" strokeWidth={1.8} />
+              </span>
+              Collapse
+            </button>
+          </div>
+        )}
+      </aside>
+    </>
   );
 }
 
@@ -227,6 +261,8 @@ export function AppWorkspaceBar({
   const stats = useHeaderStats();
   const xpLabel = xp ?? `${formatXp(stats.xp)} XP`;
   const [cmdOpen, setCmdOpen] = useState(false);
+  const toggleDrawer = useNavStore((s) => s.toggleDrawer);
+  const drawerOpen = useNavStore((s) => s.drawerOpen);
 
   /* Global ⌘K / Ctrl+K listener */
   useEffect(() => {
@@ -242,20 +278,31 @@ export function AppWorkspaceBar({
 
   return (
     <>
-      <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-card px-6">
+      <header className="flex h-[68px] shrink-0 items-center gap-4 border-b border-hairline bg-card px-4 sm:px-6">
         <button
+          type="button"
           aria-label="Toggle navigation"
-          className="text-muted-foreground hover:text-foreground"
+          aria-expanded={drawerOpen}
+          onClick={toggleDrawer}
+          className="flex size-11 shrink-0 items-center justify-center text-muted-foreground hover:text-foreground lg:hidden"
         >
           <Menu className="h-5 w-5" strokeWidth={1.8} />
         </button>
-        <nav aria-label="Breadcrumbs" className="flex items-center gap-3 font-sans text-[15px]">
+        <nav
+          aria-label="Breadcrumbs"
+          className="flex min-w-0 items-center gap-3 font-sans text-[15px]"
+        >
           {crumbs.map((c, i) => (
-            <span key={c} className="flex items-center gap-3">
-              {i > 0 && <span className="text-muted-foreground">/</span>}
+            <span
+              key={c}
+              className={`min-w-0 items-center gap-3 ${i === crumbs.length - 1 ? "flex" : "hidden md:flex"}`}
+            >
+              {i > 0 && <span className="hidden text-muted-foreground md:inline">/</span>}
               <span
                 className={
-                  i === crumbs.length - 1 ? "font-medium text-foreground" : "text-foreground"
+                  i === crumbs.length - 1
+                    ? "truncate font-medium text-foreground"
+                    : "text-foreground"
                 }
               >
                 {c}
@@ -281,14 +328,14 @@ export function AppWorkspaceBar({
 
         <div className={`flex shrink-0 items-center gap-3 ${search ? "" : "ml-auto"}`}>
           {timer && (
-            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
+            <span className="hidden h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground sm:inline-flex">
               <Timer className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> {timer}
             </span>
           )}
           <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
             <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> {stats.streak}
           </span>
-          <span className="inline-flex h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground">
+          <span className="hidden h-10 items-center rounded-xl border border-hairline bg-card px-4 font-mono text-[13.5px] text-foreground md:inline-flex">
             {xpLabel}
           </span>
           <Link to="/notifications" className="relative" aria-label="Notifications">

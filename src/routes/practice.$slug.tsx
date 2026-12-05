@@ -20,10 +20,20 @@ import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
 import { fetchProblem, getProblem } from "@/content/problems";
 import type { Problem } from "@/content/types";
 import { getAlgorithm } from "@/content/algorithms";
+import { VisualStage } from "@/components/player/WorkspacePanels";
+import { getModule, getModuleForProblem } from "@/engine/registry";
+import { useAutoplay } from "@/hooks/useAutoplay";
 import { useHydrated } from "@/hooks/useHydrated";
+import { usePlayerKeys } from "@/hooks/usePlayerKeys";
 import { useTestRunner } from "@/hooks/useTestRunner";
 import { formatArgs, solveXp, type RunnerLang, type TestResult } from "@/lib/runner";
 import { dayKey, useProgressStore } from "@/stores/progressStore";
+import {
+  createPlayerStore,
+  PlayerStoreProvider,
+  useCurrentStep,
+  usePlayerStore,
+} from "@/stores/playerStore";
 import { useResultStore } from "@/stores/resultStore";
 
 export const Route = createFileRoute("/practice/$slug")({
@@ -112,7 +122,7 @@ function CodeEditor({
   const gutterRef = useRef<HTMLDivElement>(null);
 
   return (
-    <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card">
+    <section className="flex min-h-[360px] flex-col rounded-2xl border border-hairline bg-card lg:min-h-0">
       <div className="flex h-[68px] shrink-0 items-center justify-between border-b border-hairline px-5">
         <div className="relative">
           <button
@@ -232,7 +242,7 @@ function TestCases({
           <span>{error}</span>
         </div>
       )}
-      <div className="divide-y divide-hairline">
+      <div className="divide-y divide-hairline lg:max-h-[38vh] lg:overflow-y-auto">
         {visible.map((test, i) => {
           const result =
             results.find((r) => r.id === test.id) ??
@@ -240,7 +250,7 @@ function TestCases({
           const passed = result.outcome === "pass";
           const bad = result.outcome === "fail" || result.outcome === "error";
           return (
-            <div key={test.id} className="flex items-center gap-4 px-5 py-3">
+            <div key={test.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3">
               <span className="flex w-[124px] shrink-0 items-center gap-2.5">
                 {passed ? (
                   <span className="flex h-[18px] w-[18px] items-center justify-center rounded-full bg-primary">
@@ -255,7 +265,7 @@ function TestCases({
                 )}
                 <span className="font-mono text-[13px] text-foreground">Test case {i + 1}</span>
               </span>
-              <span className="min-w-0 flex-1 font-mono text-[12px] leading-[19px] text-muted-foreground">
+              <span className="order-last min-w-0 basis-full font-mono text-[12px] leading-[19px] text-muted-foreground sm:order-none sm:basis-0 sm:flex-1">
                 <div className="truncate">
                   Input: <span className="text-foreground">{formatArgs(test.input)}</span>
                 </div>
@@ -289,7 +299,7 @@ function TestCases({
 
 /* ---------------- page ---------------- */
 
-const TABS = ["Description", "Hints", "Solutions"] as const;
+const TABS = ["Description", "Visualize", "Hints", "Solutions"] as const;
 type Tab = (typeof TABS)[number];
 
 function ChallengeNotFound() {
@@ -322,6 +332,103 @@ function useElapsed(): string {
   return `${mm}:${ss}`;
 }
 
+/* ---------------- embedded visualizer ---------------- */
+
+/**
+ * The question's animation, inside the practice page.
+ *
+ * Gets its own player store so it cannot collide with any other player on the
+ * page. Plays the question's own module when one exists, otherwise the parent
+ * algorithm's, and says so: the parent's animation shows the technique, not
+ * this exact question.
+ */
+function PracticeVisualizer({ problem }: { problem: Problem }) {
+  const store = useMemo(() => createPlayerStore(), []);
+  return (
+    <PlayerStoreProvider store={store}>
+      <PracticeVisualizerInner problem={problem} />
+    </PlayerStoreProvider>
+  );
+}
+
+function PracticeVisualizerInner({ problem }: { problem: Problem }) {
+  useAutoplay();
+  usePlayerKeys();
+  const own = getModuleForProblem(problem.slug);
+  const mod = own ?? getModule(problem.algorithmSlug);
+  const algorithm = getAlgorithm(problem.algorithmSlug);
+  const load = usePlayerStore((s) => s.load);
+
+  useEffect(() => {
+    if (mod) load(mod.slug, mod.presets[0]?.values);
+  }, [mod, load]);
+
+  const general = mod && !own ? (algorithm?.name ?? "technique") : null;
+
+  return (
+    <div className="flex flex-1 flex-col gap-3 lg:min-h-0 2xl:flex-row">
+      {/* Below 2xl the stage gets the full width and the narration sits above
+          it; from 2xl there is room for a reading column beside it. */}
+      <div className="flex shrink-0 flex-col gap-3 2xl:order-last 2xl:w-[340px] 2xl:overflow-y-auto">
+        {mod && <NarrationStrip general={general} />}
+        <p className="hidden px-1 text-[12.5px] leading-[1.6] text-muted-foreground 2xl:block">
+          Your code is kept. Switch to Description to keep coding.
+        </p>
+      </div>
+      <VisualStage
+        module={mod}
+        algoName={algorithm?.name ?? problem.title}
+        minHeightClass="min-h-[200px] lg:min-h-0"
+        className="min-h-[480px] flex-1 lg:min-h-[428px]"
+      />
+    </div>
+  );
+}
+
+/**
+ * The current step's sentence, always visible with the embedded player. The
+ * longer "why" text is one tap away below 2xl so it cannot squeeze the canvas.
+ */
+function NarrationStrip({ general }: { general: string | null }) {
+  const step = useCurrentStep();
+  const index = usePlayerStore((s) => s.index);
+  const total = usePlayerStore((s) => s.run?.steps.length ?? 0);
+  const [showWhy, setShowWhy] = useState(false);
+  if (!step) return null;
+  return (
+    <div className="shrink-0 rounded-2xl border border-hairline bg-card px-4 py-3">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+        <span className="font-mono text-[11px] uppercase tracking-wide text-muted-foreground">
+          Step {index + 1} of {total}
+        </span>
+        {step.detail && (
+          <button
+            type="button"
+            onClick={() => setShowWhy((v) => !v)}
+            aria-expanded={showWhy}
+            className="-my-1 min-h-8 text-[12.5px] font-medium text-accent-strong hover:underline pointer-coarse:min-h-11 2xl:hidden"
+          >
+            {showWhy ? "Hide why" : "Why?"}
+          </button>
+        )}
+        {general && (
+          <span className="text-[12px] text-muted-foreground sm:ml-auto">
+            General {general} walkthrough on sample input, not this exact question
+          </span>
+        )}
+      </div>
+      <p className="mt-1 text-[13px] leading-[1.6] text-foreground">{step.narration}</p>
+      {step.detail && (
+        <p
+          className={`mt-1 text-[12.5px] leading-[1.6] text-muted-foreground ${showWhy ? "" : "hidden 2xl:block"}`}
+        >
+          {step.detail}
+        </p>
+      )}
+    </div>
+  );
+}
+
 function PracticeChallenge() {
   const { problem } = Route.useLoaderData() as { problem: Problem };
   const navigate = useNavigate();
@@ -331,6 +438,7 @@ function PracticeChallenge() {
   const [lang, setLang] = useState<RunnerLang>("py");
   const [langOpen, setLangOpen] = useState(false);
   const [tab, setTab] = useState<Tab>("Description");
+  const visualizing = tab === "Visualize";
   const [hintsShown, setHintsShown] = useState(0);
   const [showHidden, setShowHidden] = useState(false);
   const [drafts, setDrafts] = useState<Record<RunnerLang, string>>(problem.starterCode);
@@ -456,16 +564,20 @@ function PracticeChallenge() {
   const statementParagraphs = problem.statementMarkdown.split("\n\n");
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex min-h-screen w-full bg-background lg:h-screen lg:overflow-hidden">
       <AppSidebar active="Practice" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={["Practice", category, problem.title]} timer={timer} />
 
-        <main className="grid min-h-0 flex-1 grid-cols-[minmax(0,470px)_minmax(0,1fr)] gap-4 px-6 py-4">
+        <main
+          className={`grid flex-1 grid-cols-1 gap-4 px-4 py-4 sm:px-6 lg:min-h-0 ${
+            visualizing ? "lg:grid-cols-1" : "lg:grid-cols-[minmax(0,470px)_minmax(0,1fr)]"
+          }`}
+        >
           {/* Problem pane */}
-          <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card">
-            <div className="flex h-[52px] shrink-0 items-center gap-7 border-b border-hairline px-6">
+          <section className="flex flex-col rounded-2xl border border-hairline bg-card lg:min-h-0">
+            <div className="flex h-[52px] shrink-0 items-center gap-5 overflow-x-auto border-b border-hairline px-4 sm:gap-7 sm:px-6">
               {TABS.map((t) => (
                 <button
                   key={t}
@@ -486,44 +598,54 @@ function PracticeChallenge() {
               ))}
             </div>
 
-            <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-4">
-              <div className="flex items-center gap-2.5">
-                <span
-                  className={`rounded-lg border px-2.5 py-1 font-mono text-[12px] capitalize ${DIFFICULTY_CLASS[problem.difficulty]}`}
-                >
-                  {problem.difficulty}
-                </span>
-                <span className="rounded-lg border border-hairline bg-primary-tint px-2.5 py-1 font-mono text-[12px] text-primary">
-                  {algorithm?.name ?? category}
-                </span>
-                {solved && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary bg-primary-tint px-2.5 py-1 font-mono text-[12px] text-primary">
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.4} /> Solved
-                  </span>
-                )}
-              </div>
+            <div
+              className={
+                visualizing
+                  ? "flex min-h-0 flex-1 flex-col overflow-y-auto p-4"
+                  : "min-h-0 flex-1 overflow-y-auto px-6 pt-4"
+              }
+            >
+              {!visualizing && (
+                <>
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`rounded-lg border px-2.5 py-1 font-mono text-[12px] capitalize ${DIFFICULTY_CLASS[problem.difficulty]}`}
+                    >
+                      {problem.difficulty}
+                    </span>
+                    <span className="rounded-lg border border-hairline bg-primary-tint px-2.5 py-1 font-mono text-[12px] text-primary">
+                      {algorithm?.name ?? category}
+                    </span>
+                    {solved && (
+                      <span className="inline-flex items-center gap-1.5 rounded-lg border border-primary bg-primary-tint px-2.5 py-1 font-mono text-[12px] text-primary">
+                        <Check className="h-3.5 w-3.5" strokeWidth={2.4} /> Solved
+                      </span>
+                    )}
+                  </div>
 
-              <div className="mt-3 flex items-start justify-between gap-4">
-                <h1 className="text-[26px] font-semibold leading-none tracking-tight text-foreground">
-                  {problem.title}
-                </h1>
-                <button
-                  type="button"
-                  aria-label={bookmarked ? "Remove bookmark" : "Bookmark problem"}
-                  aria-pressed={bookmarked}
-                  onClick={() => toggleBookmark(problem.slug)}
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-card hover:bg-secondary ${
-                    bookmarked
-                      ? "border-primary text-primary"
-                      : "border-hairline text-muted-foreground"
-                  }`}
-                >
-                  <Bookmark
-                    className={`h-4 w-4 ${bookmarked ? "fill-current" : ""}`}
-                    strokeWidth={1.8}
-                  />
-                </button>
-              </div>
+                  <div className="mt-3 flex items-start justify-between gap-4">
+                    <h1 className="text-[26px] font-semibold leading-none tracking-tight text-foreground">
+                      {problem.title}
+                    </h1>
+                    <button
+                      type="button"
+                      aria-label={bookmarked ? "Remove bookmark" : "Bookmark problem"}
+                      aria-pressed={bookmarked}
+                      onClick={() => toggleBookmark(problem.slug)}
+                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border bg-card hover:bg-secondary ${
+                        bookmarked
+                          ? "border-primary text-primary"
+                          : "border-hairline text-muted-foreground"
+                      }`}
+                    >
+                      <Bookmark
+                        className={`h-4 w-4 ${bookmarked ? "fill-current" : ""}`}
+                        strokeWidth={1.8}
+                      />
+                    </button>
+                  </div>
+                </>
+              )}
 
               {tab === "Description" && (
                 <>
@@ -575,6 +697,8 @@ function PracticeChallenge() {
                   </div>
                 </>
               )}
+
+              {tab === "Visualize" && <PracticeVisualizer problem={problem} />}
 
               {tab === "Hints" && (
                 <div className="mt-4 space-y-3 pb-6">
@@ -649,19 +773,21 @@ function PracticeChallenge() {
               )}
             </div>
 
-            <div className="flex h-[52px] shrink-0 items-center gap-5 border-t border-hairline px-6">
-              <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-foreground">
-                <ThumbsUp className="h-4 w-4 text-primary" strokeWidth={1.8} /> 92%
-              </span>
-              <span className="font-mono text-[12.5px] text-muted-foreground">
-                {attempts > 0 ? `${attempts} attempt${attempts === 1 ? "" : "s"} · ` : ""}
-                {problem.tests.length} tests
-              </span>
-            </div>
+            {!visualizing && (
+              <div className="flex h-[52px] shrink-0 items-center gap-5 border-t border-hairline px-6">
+                <span className="inline-flex items-center gap-2 font-mono text-[12.5px] text-foreground">
+                  <ThumbsUp className="h-4 w-4 text-primary" strokeWidth={1.8} /> 92%
+                </span>
+                <span className="font-mono text-[12.5px] text-muted-foreground">
+                  {attempts > 0 ? `${attempts} attempt${attempts === 1 ? "" : "s"} · ` : ""}
+                  {problem.tests.length} tests
+                </span>
+              </div>
+            )}
           </section>
 
           {/* Editor column */}
-          <div className="flex min-h-0 flex-col gap-4">
+          <div className={`flex flex-col gap-4 lg:min-h-0 ${visualizing ? "lg:hidden" : ""}`}>
             <CodeEditor
               code={code}
               lang={lang}
@@ -680,7 +806,7 @@ function PracticeChallenge() {
               onToggleHidden={() => setShowHidden((v) => !v)}
             />
 
-            <div className="mt-auto flex shrink-0 items-center rounded-2xl border border-hairline bg-card px-5 py-3.5">
+            <div className="mt-auto flex shrink-0 flex-wrap items-center gap-3 rounded-2xl border border-hairline bg-card px-5 py-3.5">
               <button
                 type="button"
                 onClick={handleRun}

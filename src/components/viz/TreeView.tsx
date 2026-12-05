@@ -2,17 +2,10 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { TreeFrame } from "@/engine/types";
-import {
-  DURATION,
-  EASE,
-  EDGE_STROKE,
-  EDGE_WIDTH,
-  FILL,
-  INK,
-  NODE_R,
-  VIEW_BOX,
-} from "@/components/viz/tokens";
-import { StateIcon } from "@/components/viz/StateIcon";
+import { DURATION, EASE, EDGE_STROKE, EDGE_WIDTH } from "@/components/viz/tokens";
+import { NodeBadge, NodeGlyph } from "@/components/viz/NodeGlyph";
+import { useElementSize } from "@/hooks/useElementSize";
+import { nodeScale, viewBoxFor } from "@/lib/nodeScale";
 
 export interface TreeViewProps {
   frame: TreeFrame;
@@ -41,11 +34,19 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
     return map;
   }, [frame.nodes]);
 
+  // Labels are sized in real pixels: the node glyph scales by k, the layout does not.
+  const [svgRef, size] = useElementSize<SVGSVGElement>();
+  const { k, margin } = nodeScale({
+    sidePx: Math.min(size.width, size.height),
+    points: frame.nodes,
+  });
+
   return (
     <svg
       role="img"
       aria-label={describe(frame)}
-      viewBox={VIEW_BOX}
+      ref={svgRef}
+      viewBox={viewBoxFor(margin)}
       preserveAspectRatio="xMidYMid meet"
       className={cn("h-auto w-full", className)}
     >
@@ -62,7 +63,7 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
               x2={b.x}
               y2={b.y}
               stroke={EDGE_STROKE[e.state]}
-              strokeWidth={EDGE_WIDTH[e.state]}
+              strokeWidth={EDGE_WIDTH[e.state] * k}
               strokeLinecap="round"
               animate={{ stroke: EDGE_STROKE[e.state] }}
               transition={transition}
@@ -79,10 +80,11 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
           return (
             <text
               key={`l-${e.from}-${e.to}`}
-              x={(a.x + b.x) / 2}
-              y={(a.y + b.y) / 2 - 1}
+              transform={`translate(${(a.x + b.x) / 2} ${(a.y + b.y) / 2}) scale(${k})`}
+              x={0}
+              y={-1}
               textAnchor="middle"
-              fontSize={3}
+              fontSize={3.4}
               fill="var(--viz-idle-ink)"
               style={{ fontFamily: "var(--font-mono, monospace)" }}
             >
@@ -93,66 +95,9 @@ export function TreeView({ frame, className }: TreeViewProps): React.ReactElemen
       </g>
       <g>
         {frame.nodes.map((n) => (
-          <g key={n.id}>
-            <motion.circle
-              cx={n.x}
-              cy={n.y}
-              r={NODE_R}
-              fill={FILL[n.state]}
-              stroke="var(--viz-edge)"
-              strokeWidth={0.5}
-              animate={{ fill: FILL[n.state] }}
-              transition={transition}
-            />
-            <text
-              x={n.x}
-              y={n.y + 1.4}
-              textAnchor="middle"
-              fontSize={4}
-              fill={INK[n.state]}
-              style={{ fontFamily: "var(--font-mono, monospace)" }}
-            >
-              {n.label}
-            </text>
-            {n.state !== "idle" ? (
-              <g transform={`translate(${n.x - NODE_R - 2}, ${n.y - NODE_R - 2})`}>
-                <circle
-                  cx={1.8}
-                  cy={1.8}
-                  r={2.2}
-                  fill="var(--color-card)"
-                  stroke="var(--viz-edge)"
-                  strokeWidth={0.3}
-                />
-                <g transform="translate(0.3, 0.3)">
-                  <StateIcon state={n.state} size={3} color={INK[n.state]} />
-                </g>
-              </g>
-            ) : null}
-            {n.badge ? (
-              <g>
-                <rect
-                  x={n.x + 2.4}
-                  y={n.y - NODE_R - 3.4}
-                  width={Math.max(4.6, String(n.badge).length * 2.2 + 2)}
-                  height={4.4}
-                  rx={2.2}
-                  fill="var(--viz-frontier)"
-                  stroke="var(--viz-edge)"
-                  strokeWidth={0.3}
-                />
-                <text
-                  x={n.x + 2.4 + Math.max(4.6, String(n.badge).length * 2.2 + 2) / 2}
-                  y={n.y - NODE_R - 0.2}
-                  textAnchor="middle"
-                  fontSize={2.8}
-                  fill="var(--viz-frontier-ink)"
-                  style={{ fontFamily: "var(--font-mono, monospace)" }}
-                >
-                  {n.badge}
-                </text>
-              </g>
-            ) : null}
+          <g key={n.id} transform={`translate(${n.x} ${n.y}) scale(${k})`}>
+            <NodeGlyph label={n.label} state={n.state} transition={transition} />
+            {n.badge ? <NodeBadge badge={n.badge} /> : null}
           </g>
         ))}
       </g>

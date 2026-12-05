@@ -39,7 +39,6 @@ export const EDGE_WIDTH: Record<EdgeState, number> = {
   rejected: 0.6,
 };
 
-export const VIEW_BOX = "-8 -8 116 116";
 export const NODE_R = 5;
 
 /**

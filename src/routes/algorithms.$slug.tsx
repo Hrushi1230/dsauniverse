@@ -87,7 +87,7 @@ function RightColumnPanels({
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto">
+        <div className="max-h-[420px] min-h-0 flex-1 overflow-y-auto lg:max-h-none">
           {tab === "code" && <CodePane className="border-0 shadow-none rounded-none h-full" />}
           {tab === "input" && mod && <InputPane module={mod} slug={slug} />}
           {tab === "about" && <AboutPane algo={algo} />}
@@ -95,7 +95,7 @@ function RightColumnPanels({
       </div>
 
       {/* Lower Panel: Explanation (Always visible at the bottom) */}
-      <ExplainPane className="flex min-h-0 flex-[3] flex-col rounded-2xl border border-hairline bg-card shadow-sm" />
+      <ExplainPane className="flex min-h-[200px] flex-[3] flex-col rounded-2xl border border-hairline bg-card shadow-sm lg:min-h-0" />
     </div>
   );
 }
@@ -347,17 +347,17 @@ function AlgorithmWorkspace(): React.ReactElement {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col overflow-hidden bg-paper">
+    <div className="flex min-h-screen w-full flex-col bg-paper lg:tall:h-screen lg:tall:overflow-hidden">
       {/* Top Nav (Global) */}
-      <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-hairline bg-card px-24">
-        <div className="flex items-center gap-12">
+      <header className="flex h-[68px] shrink-0 items-center justify-between border-b border-hairline bg-card px-4 sm:px-8 lg:px-24">
+        <div className="flex items-center gap-4 sm:gap-8 lg:gap-12">
           <Link to="/" className="flex items-center gap-2">
             <AlgoraGlyph />
             <span className="font-mono text-[22px] font-medium tracking-tight text-foreground">
               algora
             </span>
           </Link>
-          <nav className="flex items-center gap-8 font-mono text-[14px]">
+          <nav className="flex items-center gap-4 font-mono text-[14px] lg:gap-8">
             <Link
               to="/explore"
               className="flex items-center gap-2 text-slate hover:text-ink transition-colors"
@@ -376,7 +376,7 @@ function AlgorithmWorkspace(): React.ReactElement {
                 <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
                 <line x1="9" y1="3" x2="9" y2="21" />
               </svg>
-              Explore
+              <span className="max-lg:sr-only">Explore</span>
             </Link>
             <Link
               to="/algorithms/$slug"
@@ -384,7 +384,7 @@ function AlgorithmWorkspace(): React.ReactElement {
               className="flex items-center gap-2 text-primary font-medium"
             >
               <MonitorPlay size={16} />
-              Visualizer
+              <span className="max-lg:sr-only">Visualizer</span>
             </Link>
             <Link
               to="/practice/$slug"
@@ -411,7 +411,7 @@ function AlgorithmWorkspace(): React.ReactElement {
                 <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z" />
                 <polyline points="14 2 14 8 20 8" />
               </svg>
-              Practice
+              <span className="max-lg:sr-only">Practice</span>
             </Link>
             <Link
               to="/explore"
@@ -431,18 +431,22 @@ function AlgorithmWorkspace(): React.ReactElement {
                 <path d="M12 20h9" />
                 <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
               </svg>
-              Playground
+              <span className="max-lg:sr-only">Playground</span>
             </Link>
           </nav>
         </div>
-        <div className="flex shrink-0 items-center gap-4">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-4">
           <span className="inline-flex h-9 items-center gap-2 rounded-full bg-tint px-3 font-mono text-[13px] text-primary">
             <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} /> {streak}
           </span>
-          <span className="inline-flex h-9 items-center rounded-full border border-hairline px-3 font-mono text-[13px] text-ink">
+          <span className="hidden h-9 items-center rounded-full border border-hairline px-3 font-mono text-[13px] text-ink sm:inline-flex">
             {formatXp(xp)} XP
           </span>
-          <button className="text-slate hover:text-ink transition-colors">
+          <button
+            type="button"
+            aria-label="Notifications"
+            className="hidden text-slate transition-colors hover:text-ink sm:block"
+          >
             <Bell className="h-5 w-5" strokeWidth={1.5} />
           </button>
           <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary-tint font-mono text-[12px] text-primary">
@@ -452,7 +456,7 @@ function AlgorithmWorkspace(): React.ReactElement {
       </header>
 
       {/* Main Workspace */}
-      <main className="flex min-h-0 flex-1 flex-col px-24 py-4">
+      <main className="flex flex-1 flex-col px-4 py-4 sm:px-8 lg:tall:min-h-0 lg:px-24">
         {/* Header Row */}
         <div className="mb-4 flex shrink-0 flex-col gap-2">
           <nav
@@ -483,14 +487,14 @@ function AlgorithmWorkspace(): React.ReactElement {
             )}
           </nav>
 
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-4">
               <h1 className="font-display text-[26px] font-semibold tracking-tight text-ink">
                 {heading}
               </h1>
               {headingDifficulty && <DifficultyBadge difficulty={headingDifficulty} />}
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={onCompleteLesson}
                 disabled={lessonDone || !lesson}
@@ -522,12 +526,12 @@ function AlgorithmWorkspace(): React.ReactElement {
         </div>
 
         {/* 2-Column Grid */}
-        <div className="flex min-h-0 flex-1 gap-6">
+        <div className="flex flex-1 flex-col gap-6 lg:flex-row lg:tall:min-h-0">
           {/* Left Column - VisualStage (63%) */}
           <VisualStage
             module={mod}
             algoName={algo.name}
-            className="flex flex-1 flex-col min-h-0 rounded-2xl border border-hairline bg-card shadow-sm lg:w-[63%]"
+            className="flex min-h-[560px] flex-none flex-col rounded-2xl border border-hairline bg-card shadow-sm lg:w-[63%] lg:flex-1 lg:tall:min-h-0"
           />
 
           {/* Right Column - Code/Input/About top panel + ExplainPane bottom panel (37%) */}
@@ -535,8 +539,8 @@ function AlgorithmWorkspace(): React.ReactElement {
         </div>
 
         {/* Bottom Strip */}
-        <div className="mt-4 flex shrink-0 items-center justify-between rounded-xl border border-hairline bg-card px-6 py-4 shadow-sm">
-          <div className="flex items-center gap-8 font-mono text-[12px]">
+        <div className="mt-4 flex shrink-0 flex-col items-start gap-4 rounded-xl border border-hairline bg-card px-6 py-4 shadow-sm lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-x-8 gap-y-3 font-mono text-[12px]">
             <div className="flex items-center gap-2 text-ink">
               <svg
                 aria-hidden="true"
@@ -553,28 +557,28 @@ function AlgorithmWorkspace(): React.ReactElement {
               </svg>
               <span>Algorithm Properties</span>
             </div>
-            <div className="h-6 w-px bg-hairline" />
+            <div className="hidden h-6 w-px bg-hairline lg:block" />
             <div className="flex flex-col">
               <span className="text-slate mb-0.5 text-[10px] uppercase tracking-wider">
                 Time Complexity
               </span>
               <span className="text-primary font-medium">{algo.timeAvg}</span>
             </div>
-            <div className="h-6 w-px bg-hairline" />
+            <div className="hidden h-6 w-px bg-hairline lg:block" />
             <div className="flex flex-col">
               <span className="text-slate mb-0.5 text-[10px] uppercase tracking-wider">
                 Space Complexity
               </span>
               <span className="text-primary font-medium">{algo.space}</span>
             </div>
-            <div className="h-6 w-px bg-hairline" />
+            <div className="hidden h-6 w-px bg-hairline lg:block" />
             <div className="flex flex-col">
               <span className="text-slate mb-0.5 text-[10px] uppercase tracking-wider">
                 Category
               </span>
               <span className="text-ink font-medium">{CATEGORY_META[algo.category].label}</span>
             </div>
-            <div className="h-6 w-px bg-hairline" />
+            <div className="hidden h-6 w-px bg-hairline lg:block" />
             <div className="flex flex-col">
               <span className="text-slate mb-0.5 text-[10px] uppercase tracking-wider">Tags</span>
               <span className="text-ink font-medium">
@@ -586,8 +590,8 @@ function AlgorithmWorkspace(): React.ReactElement {
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-6">
-            <div className="flex items-center gap-4 w-[240px]">
+          <div className="flex w-full items-center gap-6 lg:w-auto">
+            <div className="flex w-full items-center gap-4 lg:w-[240px]">
               <div className="flex-1 flex flex-col gap-1.5">
                 <div className="flex justify-between font-mono text-[10px]">
                   <span className="text-ink">Learning Progress</span>

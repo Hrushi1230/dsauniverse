@@ -32,7 +32,7 @@ function IconButton({
         disabled={disabled}
         onClick={onClick}
         className={cn(
-          "inline-flex size-9 items-center justify-center rounded-lg border border-transparent transition-colors",
+          "inline-flex size-9 items-center justify-center rounded-lg border border-transparent transition-colors max-md:size-11 pointer-coarse:size-11",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
           "disabled:pointer-events-none disabled:opacity-40",
           active ? "border-hairline bg-tint text-primary" : "text-ink hover:bg-tint",
@@ -63,9 +63,9 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
   const isEnded = total > 0 && index >= total - 1;
 
   return (
-    <div className={cn("grid grid-cols-3 items-center w-full gap-4", className)}>
+    <div className={cn("grid w-full grid-cols-1 items-center gap-4 @3xl:grid-cols-3", className)}>
       {/* Left section: Speed and Auto play */}
-      <div className="flex items-center gap-6 justify-start">
+      <div className="order-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 @3xl:order-none @3xl:flex-nowrap @3xl:justify-start">
         <div className="flex items-center gap-3">
           <span className="font-sans text-[13px] font-medium text-ink">Speed</span>
           <SpeedControl />
@@ -74,7 +74,7 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
           type="button"
           onClick={toggle}
           disabled={total === 0}
-          className="flex items-center gap-2 font-mono text-[12px] text-ink hover:text-primary transition-colors disabled:opacity-40"
+          className="flex min-h-11 items-center gap-2 whitespace-nowrap font-mono text-[12px] text-ink transition-colors hover:text-primary disabled:opacity-40 @3xl:min-h-0"
         >
           {isPlaying ? <Pause size={14} /> : isEnded ? <RotateCcw size={14} /> : <Play size={14} />}
           {isEnded ? "Replay" : "Auto play"}
@@ -82,7 +82,7 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
       </div>
 
       {/* Center section: Playback Controls */}
-      <div className="flex items-center gap-1 justify-center">
+      <div className="order-1 flex items-center justify-center gap-1 @3xl:order-none">
         <IconButton
           label="First step"
           shortcut="Home"
@@ -104,7 +104,7 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
             disabled={total === 0}
             onClick={toggle}
             className={cn(
-              "mx-1 inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity",
+              "mx-1 inline-flex size-10 items-center justify-center rounded-full bg-primary text-primary-foreground transition-opacity max-md:size-12 pointer-coarse:size-12",
               "hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2",
               "disabled:pointer-events-none disabled:opacity-40",
             )}
@@ -135,7 +135,7 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
       </div>
 
       {/* Right section: Step Counter */}
-      <div className="flex items-center justify-end">
+      <div className="order-3 flex items-center justify-center @3xl:order-none @3xl:justify-end">
         <StepCounter />
       </div>
     </div>

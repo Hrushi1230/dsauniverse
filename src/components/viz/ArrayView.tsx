@@ -181,7 +181,37 @@ export interface ArrayViewProps {
   className?: string;
 }
 
+/** Widest drawing space, in viewBox units. Wider containers scale up from here. */
+const MAX_VIEW_WIDTH = 800;
+/** Below this the canvas stops shrinking its coordinate space and scales down instead. */
+const MIN_VIEW_WIDTH = 280;
+
+/**
+ * The container's width in CSS px, measured after mount. Starts at the widest
+ * value so the server render and the first client render agree.
+ *
+ * Used as the viewBox width (clamped), so on any container narrower than 800px
+ * one viewBox unit is one CSS pixel and the 11px labels render at 11px. A fixed
+ * 800-unit viewBox scaled them down to about 4px on a phone.
+ */
+function useContainerWidth(): [React.RefObject<HTMLDivElement | null>, number] {
+  const ref = React.useRef<HTMLDivElement | null>(null);
+  const [w, setW] = React.useState(MAX_VIEW_WIDTH);
+  React.useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver((entries) => {
+      const next = Math.round(entries[0]?.contentRect.width ?? MAX_VIEW_WIDTH);
+      if (next > 0) setW(next);
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return [ref, w];
+}
+
 export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElement {
+  const [containerRef, containerWidth] = useContainerWidth();
   const reduced = useReducedMotion() ?? false;
   const n = frame.values.length;
   const allNumeric = frame.values.every((v) => typeof v === "number");
@@ -192,7 +222,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
 
   /* geometry */
   const gap = 6;
-  const width = 800;
+  const width = Math.min(MAX_VIEW_WIDTH, Math.max(MIN_VIEW_WIDTH, containerWidth));
   /**
    * Cells shrink to fit instead of overflowing, and bars take over only once a
    * box can no longer hold its own digits. The old fixed `n >= 12` cutoff flipped
@@ -233,7 +263,7 @@ export function ArrayView({ frame, className }: ArrayViewProps): React.ReactElem
   const fanOut = pointerFanOut(frame, n, (i) => x(i) + cellW / 2, width);
 
   return (
-    <div className={cn("w-full", className)}>
+    <div ref={containerRef} className={cn("w-full", className)}>
       <svg
         role="img"
         aria-label={label}

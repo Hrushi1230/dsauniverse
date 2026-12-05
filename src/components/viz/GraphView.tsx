@@ -2,17 +2,10 @@ import * as React from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
 import type { GraphFrame } from "@/engine/types";
-import {
-  DURATION,
-  EASE,
-  EDGE_STROKE,
-  EDGE_WIDTH,
-  FILL,
-  INK,
-  NODE_R,
-  VIEW_BOX,
-} from "@/components/viz/tokens";
-import { StateIcon } from "@/components/viz/StateIcon";
+import { DURATION, EASE, EDGE_STROKE, EDGE_WIDTH, NODE_R } from "@/components/viz/tokens";
+import { NodeBadge, NodeGlyph } from "@/components/viz/NodeGlyph";
+import { useElementSize } from "@/hooks/useElementSize";
+import { nodeScale, viewBoxFor } from "@/lib/nodeScale";
 
 export interface GraphViewProps {
   frame: GraphFrame;
@@ -55,11 +48,20 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
 
   const markerStates = ["idle", "active", "tree", "rejected"] as const;
 
+  // Labels are sized in real pixels: the node glyph scales by k, the layout does not.
+  const [svgRef, size] = useElementSize<SVGSVGElement>();
+  const { k, margin } = nodeScale({
+    sidePx: Math.min(size.width, size.height),
+    points: frame.nodes,
+  });
+  const r = NODE_R * k;
+
   return (
     <svg
       role="img"
       aria-label={describe(frame)}
-      viewBox={VIEW_BOX}
+      ref={svgRef}
+      viewBox={viewBoxFor(margin)}
       preserveAspectRatio="xMidYMid meet"
       className={cn("h-auto w-full", className)}
     >
@@ -92,9 +94,9 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
           const len = Math.hypot(dx, dy) || 1;
           const ux = dx / len;
           const uy = dy / len;
-          const pad = NODE_R + (frame.directed ? 1.6 : 0.4);
-          const x1 = a.x + ux * (NODE_R + 0.4);
-          const y1 = a.y + uy * (NODE_R + 0.4);
+          const pad = r + (frame.directed ? 1.6 : 0.4) * k;
+          const x1 = a.x + ux * (r + 0.4 * k);
+          const y1 = a.y + uy * (r + 0.4 * k);
           const x2 = b.x - ux * pad;
           const y2 = b.y - uy * pad;
           return (
@@ -105,7 +107,7 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
               x2={x2}
               y2={y2}
               stroke={EDGE_STROKE[e.state]}
-              strokeWidth={EDGE_WIDTH[e.state]}
+              strokeWidth={EDGE_WIDTH[e.state] * k}
               strokeLinecap="round"
               markerEnd={frame.directed ? `url(#arrow-${e.state}-${uid})` : undefined}
               animate={{ stroke: EDGE_STROKE[e.state] }}
@@ -124,24 +126,24 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
             if (!a || !b) return null;
             const mx = (a.x + b.x) / 2;
             const my = (a.y + b.y) / 2;
-            const w = Math.max(4.4, String(e.weight).length * 2.4 + 2.4);
+            const w = Math.max(4.8, String(e.weight).length * 2.6 + 2.6);
             return (
-              <g key={`w-${e.from}-${e.to}`}>
+              <g key={`w-${e.from}-${e.to}`} transform={`translate(${mx} ${my}) scale(${k})`}>
                 <rect
-                  x={mx - w / 2}
-                  y={my - 2.4}
+                  x={-w / 2}
+                  y={-2.6}
                   width={w}
-                  height={4.8}
-                  rx={1.6}
+                  height={5.2}
+                  rx={1.8}
                   fill="var(--color-card)"
                   stroke="var(--viz-edge)"
                   strokeWidth={0.3}
                 />
                 <text
-                  x={mx}
-                  y={my + 1.3}
+                  x={0}
+                  y={1.2}
                   textAnchor="middle"
-                  fontSize={3.2}
+                  fontSize={3.4}
                   fill="var(--viz-idle-ink)"
                   style={{ fontFamily: "var(--font-mono, monospace)" }}
                 >
@@ -155,78 +157,24 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
 
       <g>
         {frame.nodes.map((n) => (
-          <g key={n.id}>
-            <motion.circle
-              cx={n.x}
-              cy={n.y}
-              r={NODE_R}
-              fill={FILL[n.state]}
-              stroke="var(--viz-edge)"
-              strokeWidth={0.5}
-              animate={{ fill: FILL[n.state] }}
-              transition={transition}
-            />
-            <text
-              x={n.x}
-              y={n.y + 1.4}
-              textAnchor="middle"
-              fontSize={4}
-              fill={INK[n.state]}
-              style={{ fontFamily: "var(--font-mono, monospace)" }}
-            >
-              {n.label}
-            </text>
-            {"dist" in n ? (
+          <g key={n.id} transform={`translate(${n.x} ${n.y}) scale(${k})`}>
+            <NodeGlyph label={n.label} state={n.state} transition={transition} />
+            {/* Skip the distance under the node when the badge already shows
+                the same number: two copies crowded the edge weights on short
+                canvases and said nothing new. */}
+            {"dist" in n && String(n.badge ?? "") !== distLabel(n.dist) ? (
               <text
-                x={n.x}
-                y={n.y + NODE_R + 4}
+                x={0}
+                y={NODE_R + 4.2}
                 textAnchor="middle"
-                fontSize={3.2}
+                fontSize={3.4}
                 fill="var(--viz-idle-ink)"
                 style={{ fontFamily: "var(--font-mono, monospace)" }}
               >
                 {distLabel(n.dist)}
               </text>
             ) : null}
-            {n.state !== "idle" ? (
-              <g transform={`translate(${n.x - NODE_R - 2}, ${n.y - NODE_R - 2})`}>
-                <circle
-                  cx={1.8}
-                  cy={1.8}
-                  r={2.2}
-                  fill="var(--color-card)"
-                  stroke="var(--viz-edge)"
-                  strokeWidth={0.3}
-                />
-                <g transform="translate(0.3, 0.3)">
-                  <StateIcon state={n.state} size={3} color={INK[n.state]} />
-                </g>
-              </g>
-            ) : null}
-            {n.badge ? (
-              <g>
-                <rect
-                  x={n.x + 2.4}
-                  y={n.y - NODE_R - 3.4}
-                  width={Math.max(4.6, String(n.badge).length * 2.2 + 2)}
-                  height={4.4}
-                  rx={2.2}
-                  fill="var(--viz-frontier)"
-                  stroke="var(--viz-edge)"
-                  strokeWidth={0.3}
-                />
-                <text
-                  x={n.x + 2.4 + Math.max(4.6, String(n.badge).length * 2.2 + 2) / 2}
-                  y={n.y - NODE_R - 0.2}
-                  textAnchor="middle"
-                  fontSize={2.8}
-                  fill="var(--viz-frontier-ink)"
-                  style={{ fontFamily: "var(--font-mono, monospace)" }}
-                >
-                  {n.badge}
-                </text>
-              </g>
-            ) : null}
+            {n.badge ? <NodeBadge badge={n.badge} /> : null}
           </g>
         ))}
       </g>

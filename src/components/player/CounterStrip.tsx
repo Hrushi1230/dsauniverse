@@ -1,6 +1,7 @@
 import * as React from "react";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { counterLabel } from "@/lib/counterLabel";
 import { useCounters } from "@/stores/playerStore";
 import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
 
@@ -42,7 +43,7 @@ export function CounterStrip({ className }: CounterStripProps): React.ReactEleme
       {entries.map(([name, value]) => (
         <li key={name} className="flex min-w-14 flex-col items-start leading-tight">
           <CounterValue value={value} instant={reducedMotion} />
-          <span className="t-mono-label text-slate">{name}</span>
+          <span className="t-mono-label text-slate">{counterLabel(name)}</span>
         </li>
       ))}
     </ul>
