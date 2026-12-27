@@ -39,11 +39,11 @@ export function SiteNav({ active }: { active?: NavKey }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-hairline bg-card/95 backdrop-blur">
-      <div className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-8">
+      <div className="mx-auto flex max-w-[1280px] flex-wrap items-center justify-between gap-y-1 px-4 py-2 md:h-[72px] md:flex-nowrap md:px-8 md:py-0">
         <Wordmark />
         <nav
           aria-label="Main"
-          className="flex items-center gap-1 font-sans text-[15px] text-foreground"
+          className="order-last flex w-full items-center justify-between font-sans text-[14px] text-foreground md:order-none md:w-auto md:justify-start md:gap-1 md:text-[15px]"
         >
           {links.map((l, i) => {
             const isActive = active === l.label;
@@ -51,17 +51,17 @@ export function SiteNav({ active }: { active?: NavKey }) {
               <div key={`${l.label}-${i}`} className="flex items-center">
                 <Link
                   to={l.to}
-                  className={`relative px-3 py-2 transition-colors ${
+                  className={`relative px-1.5 py-2.5 md:px-3 md:py-2 transition-colors ${
                     isActive ? "text-primary" : "hover:text-primary"
                   }`}
                 >
                   {l.label}
                   {isActive && (
-                    <span className="absolute inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-primary" />
+                    <span className="absolute inset-x-1.5 md:inset-x-3 -bottom-[1px] h-[2px] rounded-full bg-primary" />
                   )}
                 </Link>
                 {i < links.length - 1 && (
-                  <span className="text-primary text-xs select-none">•</span>
+                  <span className="hidden select-none text-xs text-primary md:inline">•</span>
                 )}
               </div>
             );
@@ -69,14 +69,14 @@ export function SiteNav({ active }: { active?: NavKey }) {
         </nav>
         <div className="flex items-center gap-2">
           <Link
-            to="/login"
-            className="rounded-full border border-hairline bg-card px-4 py-2 text-sm font-medium text-foreground hover:bg-secondary transition-colors"
+            to="/dashboard"
+            className="whitespace-nowrap rounded-full border border-hairline bg-card px-3 py-2 text-sm md:px-4 font-medium text-foreground hover:bg-secondary transition-colors"
           >
-            Log in
+            My dashboard
           </Link>
           <Link
             to="/auth"
-            className="rounded-full bg-primary px-4 py-2 text-sm font-medium text-primary-foreground hover:bg-primary-glow transition-colors"
+            className="whitespace-nowrap rounded-full bg-primary px-3 py-2 text-sm md:px-4 font-medium text-primary-foreground hover:bg-primary-glow transition-colors"
           >
             Start free
           </Link>
@@ -90,7 +90,7 @@ export function SiteFooter() {
   const cols = SITE_FOOTER_COLS;
   return (
     <footer className="mt-10 border-t border-hairline">
-      <div className="mx-auto grid max-w-[1280px] grid-cols-[1fr_2.5fr] gap-8 px-8 py-14">
+      <div className="mx-auto grid max-w-[1280px] grid-cols-1 gap-8 px-6 md:grid-cols-[1fr_2.5fr] md:px-8 py-14">
         <div>
           <Wordmark />
           <div className="mt-3 font-sans text-sm text-muted-foreground">
@@ -98,7 +98,7 @@ export function SiteFooter() {
           </div>
           <div className="mt-2 font-mono text-[12px] text-muted-foreground">© 2026 Algora</div>
         </div>
-        <nav aria-label="Footer navigation" className="grid grid-cols-4 gap-6">
+        <nav aria-label="Footer navigation" className="grid grid-cols-2 gap-6 sm:grid-cols-3">
           {cols.map((c) => (
             <div key={c.h}>
               <div className="mb-3 font-mono text-[11px] tracking-wider text-primary">{c.h}</div>

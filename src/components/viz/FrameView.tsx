@@ -5,6 +5,7 @@ import { TreeView } from "@/components/viz/TreeView";
 import { GraphView } from "@/components/viz/GraphView";
 import { GridView } from "@/components/viz/GridView";
 import { TableView } from "@/components/viz/TableView";
+import { SceneView } from "@/components/viz/scenes/SceneView";
 
 export interface FrameViewProps {
   frame: Frame;
@@ -25,6 +26,8 @@ export function FrameView({ frame, className, arrayIds }: FrameViewProps): React
       return <GridView frame={frame} className={className} />;
     case "table":
       return <TableView frame={frame} className={className} />;
+    case "scene":
+      return <SceneView frame={frame} className={className} />;
   }
 }
 

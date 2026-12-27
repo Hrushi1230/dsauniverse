@@ -54,7 +54,7 @@ function HintGraph({ frontier }: { frontier: number }) {
   return (
     <svg
       viewBox="0 0 420 124"
-      className="h-[124px] w-[420px]"
+      className="h-[124px] w-[420px] max-w-full"
       role="img"
       aria-label="Frontier graph"
     >
@@ -170,7 +170,7 @@ function ReviewQueue() {
 
   if (!card || done) {
     return (
-      <div className="flex h-screen w-full overflow-hidden bg-background">
+      <div className="flex h-dvh w-full overflow-hidden bg-background">
         <AppSidebar active="Review" collapsible />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppWorkspaceBar crumbs={["Review queue"]} />
@@ -204,16 +204,16 @@ function ReviewQueue() {
   const minutesLeft = Math.max(1, Math.round((total - index) * 0.7));
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <AppSidebar active="Review" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={["Review queue"]} />
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-4">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-4 max-lg:block max-sm:px-4">
           {/* Progress strip */}
-          <div className="flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-card px-6 py-3.5">
-            <div className="min-w-0 flex-1">
+          <div className="flex shrink-0 items-center gap-6 rounded-2xl max-sm:flex-wrap max-sm:justify-between max-sm:gap-3 max-sm:px-4 border border-hairline bg-card px-6 py-3.5">
+            <div className="min-w-0 flex-1 max-sm:basis-full">
               <div className="font-mono text-[13.5px] text-foreground">
                 Card {index + 1} of {total}
               </div>
@@ -230,10 +230,10 @@ function ReviewQueue() {
           </div>
 
           {/* Card deck */}
-          <div className="relative mx-auto mt-5 w-[720px] shrink-0">
+          <div className="relative mx-auto mt-5 w-full max-w-[720px] shrink-0">
             <div className="absolute -top-2 left-4 right-4 h-full rounded-2xl border border-hairline bg-card/70" />
             <div className="absolute -top-1 left-2 right-2 h-full rounded-2xl border border-hairline bg-card/90" />
-            <div className="relative rounded-2xl border border-hairline bg-card px-7 pb-6 pt-5 shadow-[0_10px_30px_-18px_rgba(14,21,19,0.25)]">
+            <div className="relative rounded-2xl border border-hairline bg-card px-7 pb-6 pt-5 max-sm:px-4 shadow-[0_10px_30px_-18px_rgba(14,21,19,0.25)]">
               <div className="flex items-start justify-between">
                 <Link
                   to="/algorithms/$slug"
@@ -261,7 +261,7 @@ function ReviewQueue() {
                 </div>
               </div>
 
-              <h1 className="mt-3 text-center font-mono text-[22px] font-medium leading-[1.35] text-foreground">
+              <h1 className="mt-3 text-center font-mono text-[22px] font-medium leading-[1.35] max-sm:text-[18px] text-foreground">
                 {card.question}
               </h1>
 
@@ -299,7 +299,7 @@ function ReviewQueue() {
             <p className="text-center font-mono text-[14px] text-muted-foreground">
               {revealed ? "How well did you remember?" : "Reveal the answer to grade this card"}
             </p>
-            <div className="mx-auto mt-3 grid w-[800px] grid-cols-4 gap-5">
+            <div className="mx-auto mt-3 grid w-full max-w-[800px] grid-cols-4 gap-5 max-sm:gap-2">
               {GRADES.map((g) => {
                 const preview = record ? nextInterval(record, g.grade) : 1;
                 const isGood = g.grade === 2;
@@ -326,7 +326,7 @@ function ReviewQueue() {
           </div>
 
           {/* Footer row */}
-          <div className="mx-auto mt-auto flex w-[900px] shrink-0 items-center justify-between border-t border-hairline pt-3.5">
+          <div className="mx-auto mt-auto flex w-full max-w-[900px] shrink-0 max-lg:mt-5 items-center justify-between border-t border-hairline pt-3.5">
             <button
               onClick={advance}
               className="font-sans text-[13.5px] text-primary underline decoration-dotted underline-offset-4 hover:decoration-solid"

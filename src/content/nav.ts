@@ -1,16 +1,12 @@
 import {
-  AlertTriangle,
   Award,
   Bell,
   Code2,
   Compass,
-  CreditCard,
   LayoutGrid,
   Map as MapIcon,
   Notebook,
   Settings,
-  ShieldCheck,
-  SlidersHorizontal,
   Trophy,
   User,
   type LucideIcon,
@@ -112,7 +108,7 @@ export const APP_NAV: AppNavItem[] = [
   },
 ];
 
-export type SiteNavKey = "Learn" | "Visualizer" | "Paths" | "Compete" | "Pricing" | "For educators";
+export type SiteNavKey = "Learn" | "Visualizer" | "Paths" | "Compete" | "Pricing";
 
 export interface SiteNavItem {
   label: SiteNavKey;
@@ -120,12 +116,11 @@ export interface SiteNavItem {
 }
 
 export const SITE_NAV: SiteNavItem[] = [
-  { label: "Learn", to: "/" },
+  { label: "Learn", to: "/explore" },
   { label: "Visualizer", to: "/visualizer" },
   { label: "Paths", to: "/paths" },
-  { label: "Compete", to: "/" },
+  { label: "Compete", to: "/leagues" },
   { label: "Pricing", to: "/pricing" },
-  { label: "For educators", to: "/campus" },
 ];
 
 export interface SiteFooterLink {
@@ -141,22 +136,14 @@ export interface SiteFooterCol {
 export const FOOTER_ROUTE_MAP: Record<string, string> = {
   Terms: "/terms",
   Privacy: "/privacy",
-  Security: "/privacy",
-  Cookies: "/privacy",
   Contact: "/contact",
   Pricing: "/pricing",
   Visualizer: "/visualizer",
   Paths: "/paths",
   Compete: "/leagues",
-  About: "/",
-  Blog: "/",
-  Careers: "/contact",
-  Changelog: "/",
-  "Data Structures": "/explore",
-  Algorithms: "/explore",
-  "Interview Prep": "/paths",
-  "Study Plans": "/paths",
-  Glossary: "/explore",
+  "All algorithms": "/explore",
+  "Practice questions": "/practice",
+  "Review queue": "/review",
 };
 
 export function getFooterLinkTarget(label: string): string {
@@ -164,22 +151,15 @@ export function getFooterLinkTarget(label: string): string {
 }
 
 export const SITE_FOOTER_COLS: SiteFooterCol[] = [
-  { h: "PRODUCT", links: ["Visualizer", "Paths", "Compete", "Pricing", "Changelog"] },
+  { h: "PRODUCT", links: ["Visualizer", "Paths", "Compete", "Pricing"] },
   {
     h: "LEARN",
-    links: ["Data Structures", "Algorithms", "Interview Prep", "Study Plans", "Glossary"],
+    links: ["All algorithms", "Practice questions", "Review queue"],
   },
-  { h: "COMPANY", links: ["About", "Blog", "Careers", "Contact"] },
-  { h: "LEGAL", links: ["Terms", "Privacy", "Security", "Cookies"] },
+  { h: "ABOUT", links: ["Contact", "Terms", "Privacy"] },
 ];
 
-export type SettingsNavKey =
-  | "Profile"
-  | "Security"
-  | "Preferences"
-  | "Notifications"
-  | "Billing"
-  | "Danger zone";
+export type SettingsNavKey = "Profile" | "Notifications" | "Billing";
 
 export interface SettingsNavItem {
   label: SettingsNavKey;
@@ -190,11 +170,7 @@ export interface SettingsNavItem {
 
 export const SETTINGS_NAV: SettingsNavItem[] = [
   { label: "Profile", icon: User, to: "/settings" },
-  { label: "Security", icon: ShieldCheck, to: "/settings" },
-  { label: "Preferences", icon: SlidersHorizontal, to: "/settings" },
   { label: "Notifications", icon: Bell, to: "/notifications" },
-  { label: "Billing", icon: CreditCard, to: "/settings/billing" },
-  { label: "Danger zone", icon: AlertTriangle, to: "/settings", muted: true },
 ];
 
 /**

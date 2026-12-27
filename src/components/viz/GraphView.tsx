@@ -8,6 +8,7 @@ import { useVizMotion } from "@/components/viz/vizTiming";
 import { NodeBadge, NodeGlyph } from "@/components/viz/NodeGlyph";
 import { useElementSize } from "@/hooks/useElementSize";
 import { nodeScale, viewBoxFor } from "@/lib/nodeScale";
+import { placeEdgeLabels } from "@/lib/edgeLabels";
 
 export interface GraphViewProps {
   frame: GraphFrame;
@@ -57,6 +58,26 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
     points: frame.nodes,
   });
   const r = NODE_R * k;
+
+  // Weight pills slide off nodes and badges; placement depends on the layout and
+  // scale only, so a pill never jumps between steps.
+  const pillWidth = (weight: number | undefined): number =>
+    Math.max(4.8, String(weight).length * 2.6 + 2.6);
+  const pillAt = React.useMemo(
+    () =>
+      placeEdgeLabels(
+        frame.nodes,
+        frame.edges
+          .filter((e) => e.weight !== undefined)
+          .map((e) => ({
+            from: e.from,
+            to: e.to,
+            width: pillWidth(e.weight),
+          })),
+        k,
+      ),
+    [frame.nodes, frame.edges, k],
+  );
 
   return (
     <svg
@@ -124,9 +145,13 @@ export function GraphView({ frame, className }: GraphViewProps): React.ReactElem
             const a = pos.get(e.from);
             const b = pos.get(e.to);
             if (!a || !b) return null;
-            const mx = (a.x + b.x) / 2;
-            const my = (a.y + b.y) / 2;
-            const w = Math.max(4.8, String(e.weight).length * 2.6 + 2.6);
+            const at = pillAt.get(`${e.from}-${e.to}`) ?? {
+              x: (a.x + b.x) / 2,
+              y: (a.y + b.y) / 2,
+            };
+            const mx = at.x;
+            const my = at.y;
+            const w = pillWidth(e.weight);
             return (
               <g key={`w-${e.from}-${e.to}`} transform={`translate(${mx} ${my}) scale(${k})`}>
                 <rect

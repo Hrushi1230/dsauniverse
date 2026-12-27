@@ -95,16 +95,41 @@ export interface ProblemTest {
  * - `list-cycle` — consumes two input slots, `values` and a `pos` index, and
  *   links the tail back to `pos` (`-1` leaves the list acyclic)
  * - `tree` — LeetCode level-order array to a `TreeNode`
+ * - `graph` — an adjacency list to the first of its `Node`s, and back. The returned
+ *   graph must be a real copy: sharing a node with the original is an error
  * - `tree-node` — a node value to the matching node inside the tree built by the
  *   preceding `tree` argument
  * - `tree-val` — return only: a returned `TreeNode` to its `.val`
  */
-export type IoCodec = "raw" | "list" | "list-cycle" | "tree" | "tree-node" | "tree-val";
+export type IoCodec = "raw" | "list" | "list-cycle" | "tree" | "tree-node" | "tree-val" | "graph";
 
 export interface ProblemIo {
   /** One entry per function parameter, not per input slot — `list-cycle` eats two. */
   args: IoCodec[];
   returns: IoCodec;
+}
+
+/**
+ * How a problem is called and judged when it is not simply "call the function and
+ * compare what it returns, in order".
+ */
+export interface ProblemJudge {
+  /**
+   * - `class`: the starter code is a class and a test's `input` is a list of calls,
+   *   `["push", 1]`, made on one instance; `expected` holds one result per call
+   * - `first-bad-version`: the function receives `isBadVersion` and returns the solver
+   */
+  call?: "class" | "first-bad-version";
+  /** Class methods that return nothing; whatever they hand back is ignored. */
+  voidMethods?: string[];
+  /**
+   * - `in-place`: the answer is the first argument after the call
+   * - `kept-unique`: the answer is the returned `k`, and the first `k` slots of the
+   *   first argument must hold its unique values
+   */
+  answer?: "in-place" | "kept-unique";
+  /** `any`: element order is free. `any-groups`: so is the order inside each group. */
+  order?: "any" | "any-groups";
 }
 
 export interface Problem {
@@ -125,6 +150,8 @@ export interface Problem {
    * or `ListNode`; absent means every input is applied as-is.
    */
   io?: ProblemIo;
+  /** Absent means: call the function, compare its return value exactly. */
+  judge?: ProblemJudge;
   /** Card-length summary for browse surfaces. Falls back to the statement's first sentence. */
   oneLiner?: string;
   /** Expected solve time in minutes. Falls back to an xp-derived estimate. */

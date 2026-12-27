@@ -40,7 +40,12 @@ export function GridView({ frame, className }: GridViewProps): React.ReactElemen
       role="img"
       aria-label={describe(frame)}
       className={cn("mx-auto w-full", className)}
-      style={{ maxWidth: `${Math.min(100, (frame.cols / Math.max(frame.rows, 1)) * 68)}%` }}
+      /* Width alone let a tall grid run under the counters and controls. The
+         grid is capped to about a third of the viewport height (and to the
+         width it has), so it fits the canvas at every screen size. */
+      style={{
+        maxWidth: `min(100%, calc(32vh * ${frame.cols} / ${Math.max(frame.rows, 1)}))`,
+      }}
     >
       <div
         className="grid gap-px rounded-lg bg-hairline p-px"

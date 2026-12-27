@@ -30,13 +30,12 @@ export const Route = createFileRoute("/privacy")({
       {
         name: "description",
         content:
-          "Algora is built on a local-first architecture. Read our full privacy policy: zero third-party ad tracking, local storage transparency, and 100% data portability.",
+          "Algora has no accounts. What it stores, where it is stored, and how to download or delete it.",
       },
       { property: "og:title", content: "Privacy Policy — Algora" },
       {
         property: "og:description",
-        content:
-          "How Algora protects your personal data, honors local-first privacy, and never sells your learning history.",
+        content: "What Algora stores, where it is stored, and how to delete it.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -140,7 +139,7 @@ function PrivacyPage() {
         {/* Hero Header */}
         <div className="mt-8 max-w-3xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-primary-tint px-3 py-1 font-mono text-[11px] tracking-wider text-primary">
-            <ShieldCheck className="size-3.5" /> ZERO SURVEILLANCE LEARNING
+            <ShieldCheck className="size-3.5" /> PRIVACY
           </div>
           <h1 className="mt-4 font-sans text-[44px] sm:text-[52px] leading-[1.1] tracking-[-0.02em] text-foreground font-semibold">
             {doc.title}
@@ -164,36 +163,34 @@ function PrivacyPage() {
         {/* Key Guarantees Callout Card */}
         <div className="mt-8 rounded-2xl border border-hairline bg-card p-6 sm:p-8 shadow-xs">
           <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-wider text-primary font-semibold">
-            <Sparkles className="size-4" /> CORE ARCHITECTURAL COMMITMENTS
+            <Sparkles className="size-4" /> IN SHORT
           </div>
           <p className="mt-3 font-sans text-[15px] leading-[1.65] text-foreground/90">
             {doc.summaryMarkdown.replace(/\*\*/g, "")}
           </p>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">LOCAL-FIRST</div>
+              <div className="font-mono text-[11px] text-primary font-semibold">NO ACCOUNTS</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                All algorithm states & XP reside in browser localStorage.
+                No sign-up, no email address and no password.
               </div>
             </div>
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">
-                ZERO AD TRACKING
-              </div>
+              <div className="font-mono text-[11px] text-primary font-semibold">NO AD TRACKING</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                No Google Analytics, no Facebook pixels, no ad brokers.
+                No advertising or analytics scripts in Algora.
               </div>
             </div>
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">1-CLICK EXPORT</div>
+              <div className="font-mono text-[11px] text-primary font-semibold">DOWNLOAD</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                Full machine-readable JSON backup anytime from Settings.
+                Save everything Algora stores as a JSON file from Settings.
               </div>
             </div>
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">INSTANT PURGE</div>
+              <div className="font-mono text-[11px] text-primary font-semibold">RESET</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                Single-button local wipe & 24h cloud erasure guarantee.
+                Set your progress back to zero from Settings.
               </div>
             </div>
           </div>
@@ -335,7 +332,7 @@ function SectionBlock({
 
       {section.summary && (
         <div className="mt-4 rounded-xl bg-primary-tint/40 border border-primary/20 px-4 py-3 font-sans text-[13px] leading-relaxed text-foreground/80 font-medium">
-          💡 <strong>Key Takeaway:</strong> {section.summary}
+          <strong>In short:</strong> {section.summary}
         </div>
       )}
 

@@ -32,6 +32,7 @@ describe("deepEqual", () => {
     expect(deepEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false);
     expect(deepEqual(NaN, NaN)).toBe(true);
     expect(deepEqual(null, undefined)).toBe(false);
+    expect(deepEqual(new Array(2), [1, 2]), "holes are not values").toBe(false);
   });
 });
 

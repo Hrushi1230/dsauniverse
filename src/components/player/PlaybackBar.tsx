@@ -45,10 +45,17 @@ function IconButton({
 }
 
 export interface PlaybackBarProps {
+  /**
+   * Inside a flex-column player: keep the controls at the bottom of the screen for as
+   * long as any of the player is above it. In a narrow player only the buttons stay;
+   * speed and the counter follow in the normal flow. The bar must be a direct child of
+   * the player, and nothing between it and the page may be a scroll container.
+   */
+  docked?: boolean;
   className?: string;
 }
 
-export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement {
+export function PlaybackBar({ className, docked = false }: PlaybackBarProps): React.ReactElement {
   const isPlaying = usePlayerStore((s) => s.isPlaying);
   const toggle = usePlayerStore((s) => s.toggle);
   const next = usePlayerStore((s) => s.next);
@@ -63,26 +70,36 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
   const isEnded = total > 0 && index >= total - 1;
 
   return (
-    <div className={cn("grid w-full grid-cols-1 items-center gap-4 @3xl:grid-cols-3", className)}>
-      {/* Left section: Speed and Auto play */}
-      <div className="order-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 @3xl:order-none @3xl:flex-nowrap @3xl:justify-start">
+    <div
+      className={cn(
+        "w-full grid-cols-1 items-center gap-4 @xl:grid-cols-[1fr_auto_1fr]",
+        docked
+          ? "contents @xl:sticky @xl:bottom-0 @xl:z-30 @xl:grid @xl:bg-card @xl:px-8 @xl:pb-3 @xl:pt-2 max-lg:border-t max-lg:border-hairline"
+          : "grid",
+        className,
+      )}
+    >
+      {/* Left section: Speed */}
+      <div
+        className={cn(
+          "order-2 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 @xl:order-none @xl:flex-nowrap @xl:justify-start",
+          docked && "px-4 pt-3 @xl:p-0",
+        )}
+      >
         <div className="flex items-center gap-3">
           <span className="font-sans text-[13px] font-medium text-ink">Speed</span>
           <SpeedControl />
         </div>
-        <button
-          type="button"
-          onClick={toggle}
-          disabled={total === 0}
-          className="flex min-h-11 items-center gap-2 whitespace-nowrap font-mono text-[12px] text-ink transition-colors hover:text-primary disabled:opacity-40 @3xl:min-h-0"
-        >
-          {isPlaying ? <Pause size={14} /> : isEnded ? <RotateCcw size={14} /> : <Play size={14} />}
-          {isEnded ? "Replay" : "Auto play"}
-        </button>
       </div>
 
       {/* Center section: Playback Controls */}
-      <div className="order-1 flex items-center justify-center gap-1 @3xl:order-none">
+      <div
+        className={cn(
+          "order-1 flex items-center justify-center gap-1 @xl:order-none",
+          docked &&
+            "sticky bottom-0 z-30 border-t border-hairline bg-card py-2 @xl:static @xl:border-0 @xl:p-0",
+        )}
+      >
         <IconButton
           label="First step"
           shortcut="Home"
@@ -135,7 +152,12 @@ export function PlaybackBar({ className }: PlaybackBarProps): React.ReactElement
       </div>
 
       {/* Right section: Step Counter */}
-      <div className="order-3 flex items-center justify-center @3xl:order-none @3xl:justify-end">
+      <div
+        className={cn(
+          "order-3 flex items-center justify-center @xl:order-none @xl:justify-end",
+          docked && "px-4 pb-3 pt-3 @xl:p-0",
+        )}
+      >
         <StepCounter />
       </div>
     </div>

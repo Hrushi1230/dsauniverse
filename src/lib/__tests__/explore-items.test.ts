@@ -482,16 +482,9 @@ describe("exploreItemProgressPct", () => {
 });
 
 describe("resolvePracticeSlug", () => {
-  it("returns null for the algorithms that have no linked question", () => {
-    const withoutQuestions = algorithms.filter((a) => getProblemsByAlgorithm(a.slug).length === 0);
-    expect(withoutQuestions.map((a) => a.slug)).toEqual([
-      "selection-sort",
-      "counting-sort",
-      "heap-insert",
-    ]);
-    for (const algo of withoutQuestions) {
-      expect(resolvePracticeSlug(algo.slug)).toBeNull();
-    }
+  it("finds a question for every algorithm, so no Practice button is dead", () => {
+    const without = algorithms.filter((a) => resolvePracticeSlug(a.slug) === null);
+    expect(without.map((a) => a.slug)).toEqual([]);
   });
 
   it("returns a real problem slug for every algorithm that has one", () => {
@@ -528,7 +521,7 @@ describe("resolvePracticeSlug", () => {
   });
 
   it("ignores a preferred slug for an algorithm with no questions at all", () => {
-    expect(resolvePracticeSlug("selection-sort", "two-sum")).toBeNull();
+    expect(resolvePracticeSlug("selection-sort", "two-sum", [])).toBeNull();
   });
 
   it("honours an injected problem list so the resolver stays testable in isolation", () => {

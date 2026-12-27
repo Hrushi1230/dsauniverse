@@ -10,6 +10,7 @@ export type {
   ProblemTest,
   IoCodec,
   ProblemIo,
+  ProblemJudge,
   Problem,
   PathModule,
   Path,

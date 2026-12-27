@@ -1,3 +1,5 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
 import { describe, expect, it } from "vitest";
 import {
   PRIVACY_POLICY,
@@ -8,6 +10,7 @@ import {
   fetchLegalDocument,
   fetchLegalDocuments,
 } from "../legal";
+import { CONTACT_EMAIL, contactSentence } from "@/data/site";
 import { LegalDocumentSchema } from "../schemas";
 import { getFooterLinkTarget, FOOTER_ROUTE_MAP } from "../nav";
 
@@ -51,38 +54,55 @@ describe("Legal Content & Schema Validation (S10.7 & S6.7)", () => {
     }
   });
 
-  it("includes required local-first privacy disclosures in Privacy Policy", () => {
-    const doc = PRIVACY_POLICY;
-    const allMarkdown = [
+  const textOf = (doc: typeof PRIVACY_POLICY): string =>
+    [
+      doc.subtitle,
       doc.summaryMarkdown,
-      ...doc.sections.map((s) => s.contentMarkdown),
-      ...doc.sections.flatMap((s) => s.subsections?.map((sub) => sub.contentMarkdown) ?? []),
+      ...doc.sections.flatMap((s) => [
+        s.title,
+        s.summary ?? "",
+        s.contentMarkdown,
+        ...(s.subsections?.flatMap((sub) => [sub.title, sub.contentMarkdown]) ?? []),
+      ]),
     ].join(" ");
 
-    expect(allMarkdown).toContain("algora-progress");
-    expect(allMarkdown).toContain("algora-prefs");
-    expect(allMarkdown).toContain("algora-auth");
-    expect(allMarkdown).toContain("localStorage");
-    expect(allMarkdown).toContain("Web Worker");
-    expect(allMarkdown).toContain("GDPR");
-    expect(allMarkdown).toContain("CCPA");
-    expect(allMarkdown).toContain("privacy@algora.io");
+  it("names every key the stores really save under, and no other", () => {
+    const named = new Set(textOf(PRIVACY_POLICY).match(/algora-[a-z]+/g));
+    const saved = new Set<string>();
+    for (const file of ["progressStore.ts", "prefsStore.ts"]) {
+      const code = fs.readFileSync(path.resolve(__dirname, "../../stores", file), "utf-8");
+      for (const m of code.matchAll(/name: "(algora-[a-z]+)"/g)) saved.add(m[1]!);
+    }
+    expect(saved.size).toBe(2);
+    expect(named).toEqual(saved);
   });
 
-  it("includes required terms and user code ownership in Terms of Service", () => {
-    const doc = TERMS_OF_SERVICE;
-    const allMarkdown = [
-      doc.summaryMarkdown,
-      ...doc.sections.map((s) => s.contentMarkdown),
-      ...doc.sections.flatMap((s) => s.subsections?.map((sub) => sub.contentMarkdown) ?? []),
-    ].join(" ");
+  it("discloses where code runs and that Google serves the fonts", () => {
+    const text = textOf(PRIVACY_POLICY);
+    expect(text).toContain("Web Worker");
+    expect(text).toContain("Google Fonts");
+  });
 
-    expect(allMarkdown).toContain("100%");
-    expect(allMarkdown).toContain("ownership");
-    expect(allMarkdown).toContain("14");
-    expect(allMarkdown).toContain("refund");
-    expect(allMarkdown).toContain("Campus");
-    expect(allMarkdown).toContain("legal@algora.io");
+  it("says the learner owns their code and that Algora is free", () => {
+    const text = textOf(TERMS_OF_SERVICE);
+    expect(text).toContain("ownership of the code you write");
+    expect(text).toContain("is free");
+  });
+
+  it("does not describe accounts, payments or services that do not exist", () => {
+    const invented =
+      /stripe|algora-auth|danger zone|argon2|aes-256|tls 1\.3|uptime|money-back|refund|arbitration|montgomery|\binc\.|data protection officer|cloud (backup|sync|store|database)|pro subscription|campus licen/i;
+    for (const doc of Object.values(LEGAL_DOCUMENTS)) expect(textOf(doc)).not.toMatch(invented);
+  });
+
+  it("only shows an email address when one is configured", () => {
+    const addresses = Object.values(LEGAL_DOCUMENTS)
+      .map(textOf)
+      .join(" ")
+      .match(/[\w.+-]+@[\w-]+\.\w+/g);
+    expect(new Set(addresses ?? [])).toEqual(new Set(CONTACT_EMAIL ? [CONTACT_EMAIL] : []));
+    expect(contactSentence("hello@site.test")).toContain("mailto:hello@site.test");
+    expect(contactSentence(null)).toContain("does not have a public contact address");
   });
 
   it("provides synchronous and asynchronous legal accessors (S10.2)", async () => {

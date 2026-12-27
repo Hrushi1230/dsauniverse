@@ -13,8 +13,8 @@ import {
 } from "lucide-react";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
 import { getLesson } from "@/content/lessons";
-import { demoLearner as mockUser } from "@/content/demo-learner";
 import useHydrated from "@/hooks/useHydrated";
+import { useLearnerName } from "@/hooks/useLearnerName";
 import { buildLeague, isoWeek, weekDayKeys, weekEnd } from "@/lib/league";
 import { baselineProgress, useProgressStore } from "@/stores/progressStore";
 
@@ -26,12 +26,12 @@ export const Route = createFileRoute("/leagues")({
       {
         name: "description",
         content:
-          "See the Teal League weekly leaderboard: top 10 advance to Diamond. Track your rank, weekly XP and how far you are from climbing.",
+          "A weekly practice league. Your XP is real; the other learners are simulated to give you a pace to chase.",
       },
       { property: "og:title", content: "Teal League leaderboard — weekly rankings — Algora" },
       {
         property: "og:description",
-        content: "Your weekly XP places you live on the Teal League table.",
+        content: "Your weekly XP against a table of simulated learners.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -115,6 +115,7 @@ function Move({ move }: { move: number | null }) {
 
 function Leagues() {
   const hydrated = useHydrated();
+  const name = useLearnerName();
   const live = useProgressStore((s) => s);
   const state = hydrated ? live : baselineProgress;
 
@@ -147,10 +148,10 @@ function Leagues() {
   const league = useMemo(
     () =>
       buildLeague(week.year * 100 + week.week, weekly.xp, {
-        name: mockUser.name,
-        handle: `@${mockUser.handle}`,
+        name: name.full,
+        handle: "@you",
       }),
-    [week.week, week.year, weekly.xp],
+    [name.full, week.week, week.year, weekly.xp],
   );
 
   // Countdown to the weekly reset; static text until mounted so SSR matches.
@@ -172,65 +173,33 @@ function Leagues() {
   const avgPerDay = Math.round(weekly.xp / Math.max(1, weekly.activeDays || 1));
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <AppSidebar active="Compete" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={[]} search />
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-4">
-          <div className="flex shrink-0 items-start justify-between">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-4 max-xl:block max-sm:px-4">
+          <div className="flex shrink-0 items-start justify-between gap-3">
             <div>
               <h1 className="text-[28px] font-semibold leading-none tracking-tight text-foreground">
                 Teal League
               </h1>
               <p className="mt-2 font-mono text-[13px] text-muted-foreground">
-                Top {league.promoteRank} advance to the Diamond League.
+                A practice league: the other learners are simulated.
                 {daysLeft === null ? "" : ` ${daysLeft} day${daysLeft === 1 ? "" : "s"} left.`}
               </p>
             </div>
-            <span className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13px] text-foreground">
+            <span className="inline-flex h-10 shrink-0 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13px] text-foreground">
               <CalendarDays className="h-4 w-4 text-muted-foreground" strokeWidth={1.8} /> Week{" "}
               {week.week}
             </span>
           </div>
 
-          {/* League bar */}
-          <div className="mt-3 flex shrink-0 items-center gap-1 rounded-2xl border border-hairline bg-card px-5 py-2.5">
-            {TIERS.map((t, i) => (
-              <div key={t.name} className="flex items-center">
-                <div
-                  className={`flex items-center gap-2.5 rounded-xl px-3 py-1.5 ${
-                    t.current ? "border border-primary/40 bg-primary-tint/70" : ""
-                  }`}
-                >
-                  <Medallion fill={t.fill} stroke={t.stroke} active={t.current} />
-                  <span
-                    className={`font-mono text-[13px] leading-tight ${
-                      t.current ? "text-primary" : "text-foreground"
-                    }`}
-                  >
-                    {t.name}
-                    {t.current && (
-                      <span className="block text-[11px] text-primary/80">(Current)</span>
-                    )}
-                  </span>
-                </div>
-                {i < TIERS.length - 1 && (
-                  <span className="mx-3 flex items-center gap-1.5">
-                    <span className="h-px w-8 bg-hairline" />
-                    <span className="h-1.5 w-1.5 rounded-full bg-hairline" />
-                    <span className="h-px w-8 bg-hairline" />
-                  </span>
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_310px] gap-4 pb-2">
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_310px] gap-4 pb-2 max-xl:grid-cols-1">
             {/* Leaderboard */}
             <section className="flex min-h-0 flex-col overflow-hidden rounded-2xl border border-hairline bg-card">
-              <div className="grid shrink-0 grid-cols-[64px_minmax(0,1fr)_120px_92px] items-center border-b border-hairline px-5 py-2.5 font-mono text-[12.5px] text-muted-foreground">
+              <div className="grid shrink-0 grid-cols-[64px_minmax(0,1fr)_120px_92px] max-sm:grid-cols-[46px_minmax(0,1fr)_80px_58px] items-center border-b border-hairline px-5 py-2.5 max-sm:px-3 font-mono text-[12.5px] text-muted-foreground">
                 <span>Rank</span>
                 <span>Player</span>
                 <span className="text-right">Weekly XP</span>
@@ -241,7 +210,7 @@ function Leagues() {
                 {league.rows.map((r) => (
                   <div key={`${r.rank}-${r.handle}`}>
                     <div
-                      className={`relative grid grid-cols-[64px_minmax(0,1fr)_120px_92px] items-center border-b border-hairline px-5 py-[6px] ${
+                      className={`relative grid grid-cols-[64px_minmax(0,1fr)_120px_92px] max-sm:grid-cols-[46px_minmax(0,1fr)_80px_58px] items-center border-b border-hairline px-5 py-[6px] max-sm:px-3 ${
                         r.me ? "bg-primary-tint/60" : ""
                       }`}
                     >
@@ -257,7 +226,7 @@ function Leagues() {
                         </span>
                       </span>
 
-                      <span className="flex min-w-0 items-center gap-3">
+                      <span className="flex min-w-0 items-center gap-3 max-sm:gap-2">
                         <span
                           className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full font-mono text-[11px] ${
                             r.me
@@ -268,14 +237,14 @@ function Leagues() {
                           {r.initials}
                         </span>
                         <span
-                          className={`w-[110px] shrink-0 truncate text-[14px] ${
+                          className={`w-[110px] shrink-0 truncate max-sm:w-auto max-sm:min-w-0 max-sm:shrink text-[14px] ${
                             r.me ? "font-semibold text-foreground" : "text-foreground"
                           }`}
                         >
                           {r.name}
                         </span>
                         <span
-                          className={`truncate font-mono text-[12.5px] ${
+                          className={`truncate font-mono text-[12.5px] max-sm:hidden ${
                             r.me ? "text-primary" : "text-muted-foreground"
                           }`}
                         >
@@ -300,26 +269,18 @@ function Leagues() {
                       <div className="relative flex items-center gap-3 px-5 py-1.5">
                         <span className="h-px flex-1 border-t border-dashed border-primary/50" />
                         <span className="font-mono text-[12px] text-primary">
-                          PROMOTION ZONE (Top {league.promoteRank})
+                          TOP {league.promoteRank}
                         </span>
                         <span className="h-px flex-1 border-t border-dashed border-primary/50" />
                       </div>
                     )}
                   </div>
                 ))}
-
-                <div className="flex items-center gap-3 px-5 py-2">
-                  <span className="h-px flex-1 border-t border-dashed border-hairline" />
-                  <span className="font-mono text-[12px] text-muted-foreground">
-                    DEMOTION ZONE (from #{league.demoteRank})
-                  </span>
-                  <span className="h-px flex-1 border-t border-dashed border-hairline" />
-                </div>
               </div>
             </section>
 
             {/* Your standing */}
-            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-5">
+            <section className="flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-5 max-xl:order-first">
               <h2 className="text-[16px] font-semibold text-foreground">Your standing</h2>
               <div className="mt-2 font-mono text-[42px] font-medium leading-none text-primary">
                 #{league.myRank}
@@ -348,7 +309,7 @@ function Leagues() {
                 <div>
                   <div className="font-mono text-[12px] text-muted-foreground">League size</div>
                   <div className="font-mono text-[13.5px] text-foreground">
-                    {league.size} students
+                    You and {league.size - 1} simulated
                   </div>
                 </div>
               </div>
@@ -379,7 +340,7 @@ function Leagues() {
 
               <Link
                 to="/dashboard"
-                className="mt-auto inline-flex items-center gap-2 border-t border-hairline pt-4 font-mono text-[13px] text-primary hover:underline"
+                className="mt-auto inline-flex items-center gap-2 border-t max-xl:mt-4 border-hairline pt-4 font-mono text-[13px] text-primary hover:underline"
               >
                 View full breakdown <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </Link>
@@ -387,7 +348,8 @@ function Leagues() {
           </div>
 
           <p className="shrink-0 pb-1 font-mono text-[12px] text-muted-foreground">
-            Weekly XP resets every Monday. Your row updates the moment you earn XP.
+            Weekly XP resets every Monday. Your row is real and updates as you earn XP. Every other
+            row is simulated.
           </p>
         </main>
       </div>

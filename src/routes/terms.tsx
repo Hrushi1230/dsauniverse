@@ -33,13 +33,12 @@ export const Route = createFileRoute("/terms")({
       {
         name: "description",
         content:
-          "Clear, transparent terms governing the educational use of the Algora algorithm visualizer and learning platform. 100% user code ownership and 14-day refund policy.",
+          "The terms for using Algora's visualizers, lessons and practice questions. Algora is free, and the code you write is yours.",
       },
       { property: "og:title", content: "Terms of Service — Algora" },
       {
         property: "og:description",
-        content:
-          "Clear, student-first terms for interactive algorithm visualization and coding practice. You own your code.",
+        content: "Algora is free, and the code you write is yours.",
       },
       { property: "og:type", content: "website" },
     ],
@@ -169,40 +168,34 @@ function TermsPage() {
         {/* Key Guarantees Callout Card */}
         <div className="mt-8 rounded-2xl border border-hairline bg-card p-6 sm:p-8 shadow-xs">
           <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-wider text-primary font-semibold">
-            <Sparkles className="size-4" /> STUDENT-FIRST PRINCIPLES
+            <Sparkles className="size-4" /> IN SHORT
           </div>
           <p className="mt-3 font-sans text-[15px] leading-[1.65] text-foreground/90">
             {doc.summaryMarkdown.replace(/\*\*/g, "")}
           </p>
           <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">CODE OWNERSHIP</div>
+              <div className="font-mono text-[11px] text-primary font-semibold">YOUR CODE</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                You retain 100% intellectual property ownership of all your code solutions.
+                You keep ownership of the code you write here.
               </div>
             </div>
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">
-                14-DAY GUARANTEE
-              </div>
+              <div className="font-mono text-[11px] text-primary font-semibold">FREE</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                Full money-back refund on Pro subscriptions within 14 days of purchase.
+                Nothing is for sale and no card details are asked for.
               </div>
             </div>
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">
-                EASY CANCELLATION
-              </div>
+              <div className="font-mono text-[11px] text-primary font-semibold">NO ACCOUNT</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                Self-serve cancellation from Settings anytime with zero friction.
+                There is nothing to cancel and no profile to close.
               </div>
             </div>
             <div className="rounded-xl border border-hairline/80 bg-paper p-4">
-              <div className="font-mono text-[11px] text-primary font-semibold">
-                OFFLINE RESILIENCE
-              </div>
+              <div className="font-mono text-[11px] text-primary font-semibold">YOUR PROGRESS</div>
               <div className="mt-1 font-sans text-[13px] text-muted-foreground">
-                Visualizers & local problems remain accessible without internet.
+                Saved in this browser only. Clearing its data deletes it.
               </div>
             </div>
           </div>
@@ -269,8 +262,7 @@ function TermsPage() {
                   No matching clauses found
                 </h3>
                 <p className="mt-1 font-sans text-[13px] text-muted-foreground">
-                  Try searching for terms like "refund", "ownership", "campus", or "intellectual
-                  property".
+                  Try searching for terms like "price", "ownership", "progress" or "warranty".
                 </p>
                 <button
                   onClick={() => setSearchQuery("")}
@@ -345,7 +337,7 @@ function SectionBlock({
 
       {section.summary && (
         <div className="mt-4 rounded-xl bg-primary-tint/40 border border-primary/20 px-4 py-3 font-sans text-[13px] leading-relaxed text-foreground/80 font-medium">
-          💡 <strong>Key Takeaway:</strong> {section.summary}
+          <strong>In short:</strong> {section.summary}
         </div>
       )}
 

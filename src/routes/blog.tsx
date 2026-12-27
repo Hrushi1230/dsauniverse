@@ -1,9 +1,14 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { UNBUILT_PAGES } from "@/lib/unbuilt";
 import { Search, ArrowRight, Mail } from "lucide-react";
 import { SiteNav, SiteFooter } from "@/components/site-chrome";
 import { blogNewsletterClaim } from "@/content/marketing-claims";
 
 export const Route = createFileRoute("/blog")({
+  // Designed but not built yet: see UNBUILT_PAGES.
+  beforeLoad: () => {
+    throw redirect({ to: UNBUILT_PAGES["/blog"] });
+  },
   component: BlogPage,
   head: () => ({
     meta: [

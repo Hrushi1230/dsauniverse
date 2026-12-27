@@ -1,5 +1,6 @@
 import { useCallback, useMemo } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { UNBUILT_PAGES } from "@/lib/unbuilt";
 import { ArrowRight, Download } from "lucide-react";
 import { toast } from "sonner";
 import { AppSidebar, AppWorkspaceBar } from "@/components/app-shell";
@@ -10,6 +11,10 @@ import { usePrefsStore } from "@/stores/prefsStore";
 import { baselineProgress, useProgressStore } from "@/stores/progressStore";
 
 export const Route = createFileRoute("/settings/billing")({
+  // Designed but not built yet: see UNBUILT_PAGES.
+  beforeLoad: () => {
+    throw redirect({ to: UNBUILT_PAGES["/settings/billing"] });
+  },
   component: Billing,
   head: () => ({
     meta: [

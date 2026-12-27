@@ -48,7 +48,7 @@ export const Route = createFileRoute("/achievements")({
       {
         name: "description",
         content:
-          "Track your algorithm badges: earned, in progress and locked. Spend XP in the rewards shop on streak freezes, themes and hint packs.",
+          "Track your algorithm badges: earned, in progress and locked. Spend XP on streak freezes.",
       },
       { property: "og:title", content: "Achievements & rewards — badge progress — Algora" },
       {
@@ -121,20 +121,6 @@ const SHOP = [
     desc: "Protect your streak for one day.",
     price: 200,
   },
-  {
-    id: "theme",
-    icon: Monitor,
-    name: "Theme: Mono",
-    desc: "Clean mono theme for the editor.",
-    price: 500,
-  },
-  {
-    id: "hints",
-    icon: BookCopy,
-    name: "Hint Pack",
-    desc: "Get 5 hints for any challenge.",
-    price: 150,
-  },
 ];
 
 const formatDate = (iso: string): string =>
@@ -200,23 +186,24 @@ function Achievements() {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <AppSidebar active="Achievements" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={[]} search />
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-4">
-          <div className="flex shrink-0 items-center justify-between gap-8">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-4 max-xl:block max-sm:px-4">
+          <div className="flex shrink-0 items-center justify-between gap-8 max-md:flex-col max-md:items-stretch max-md:gap-3">
             <div>
               <h1 className="text-[28px] font-semibold leading-none tracking-tight text-foreground">
                 Achievements
               </h1>
               <p className="mt-2 font-mono text-[13px] text-muted-foreground">
-                {earned} of {all.length} badges earned. Keep going.
+                {earned} of {all.length} badges earned.{" "}
+                {earned > 0 ? "Keep going." : "Finish one lesson for your first."}
               </p>
             </div>
-            <div className="flex w-[420px] items-center gap-3">
+            <div className="flex w-[420px] items-center gap-3 max-md:w-full">
               <span className="font-mono text-[13px] text-primary">{pct}%</span>
               <div className="h-2 flex-1 overflow-hidden rounded-full bg-secondary">
                 <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
@@ -224,14 +211,14 @@ function Achievements() {
             </div>
           </div>
 
-          <div className="mt-3.5 flex shrink-0 items-center justify-between">
+          <div className="mt-3.5 flex shrink-0 items-center justify-between gap-2.5 max-md:flex-wrap">
             <div className="flex overflow-hidden rounded-xl border border-hairline bg-card">
               {(["All", "Earned", "In progress", "Locked"] as Filter[]).map((t, i) => (
                 <button
                   key={t}
                   onClick={() => setFilter(t)}
                   aria-pressed={filter === t}
-                  className={`h-10 px-6 font-mono text-[13px] transition-colors ${
+                  className={`h-10 px-6 font-mono text-[13px] transition-colors max-sm:h-11 max-sm:px-3 ${
                     i > 0 ? "border-l border-hairline" : ""
                   } ${
                     filter === t
@@ -247,13 +234,13 @@ function Achievements() {
               <button
                 onClick={() => setTierOpen((o) => !o)}
                 aria-expanded={tierOpen}
-                className="inline-flex h-10 items-center gap-2 rounded-xl border border-hairline bg-card px-4 font-mono text-[13px] text-foreground hover:bg-secondary"
+                className="inline-flex h-10 items-center gap-2 rounded-xl border max-sm:h-11 border-hairline bg-card px-4 font-mono text-[13px] text-foreground hover:bg-secondary"
               >
                 {tier === "All tiers" ? "Category" : tier}{" "}
                 <ChevronDown className="h-4 w-4 text-muted-foreground" strokeWidth={1.9} />
               </button>
               {tierOpen && (
-                <div className="absolute right-0 z-20 mt-1.5 w-[160px] overflow-hidden rounded-xl border border-hairline bg-card py-1 shadow-[0_12px_30px_-18px_rgba(14,21,19,0.35)]">
+                <div className="absolute right-0 z-20 mt-1.5 w-[160px] max-md:left-0 max-md:right-auto overflow-hidden rounded-xl border border-hairline bg-card py-1 shadow-[0_12px_30px_-18px_rgba(14,21,19,0.35)]">
                   {TIERS.map((t) => (
                     <button
                       key={t}
@@ -273,7 +260,7 @@ function Achievements() {
             </div>
           </div>
 
-          <div className="mt-3.5 grid min-h-0 flex-1 grid-cols-4 grid-rows-3 gap-3.5">
+          <div className="mt-3.5 grid min-h-0 flex-1 grid-cols-4 grid-rows-3 gap-3.5 max-xl:shrink-0 max-xl:grid-rows-none max-xl:grid-cols-2 max-sm:grid-cols-1">
             {visible.map((a) => {
               const locked = !a.unlocked && a.pct === 0;
               const Icon = ICONS[a.achievement.icon] ?? Trophy;
@@ -339,8 +326,8 @@ function Achievements() {
           </div>
 
           {/* Rewards shop */}
-          <div className="mt-3.5 flex shrink-0 items-center gap-5 rounded-2xl border border-hairline bg-primary-tint/50 px-6 py-4">
-            <div className="w-[150px] shrink-0">
+          <div className="mt-3.5 flex shrink-0 items-center gap-5 rounded-2xl max-md:flex-col max-md:items-stretch max-md:gap-3.5 max-md:px-4 border border-hairline bg-primary-tint/50 px-6 py-4">
+            <div className="w-[150px] shrink-0 max-md:w-full">
               <div className="text-[17px] font-semibold leading-tight text-foreground">
                 Rewards shop
               </div>
@@ -369,7 +356,7 @@ function Achievements() {
                     <button
                       onClick={() => redeem(item)}
                       disabled={state.xp < item.price}
-                      className="h-7 rounded-lg bg-primary px-3 font-mono text-[12px] text-primary-foreground hover:bg-primary-glow disabled:opacity-45"
+                      className="h-7 rounded-lg max-lg:h-11 max-lg:px-5 bg-primary px-3 font-mono text-[12px] text-primary-foreground hover:bg-primary-glow disabled:opacity-45"
                     >
                       Redeem
                     </button>
@@ -378,11 +365,11 @@ function Achievements() {
               </div>
             ))}
 
-            <div className="w-[160px] shrink-0 text-right">
+            <div className="w-[160px] shrink-0 text-right max-md:flex max-md:w-full max-md:items-center max-md:justify-between">
               <div className="font-mono text-[13px] text-foreground">
                 Balance: <span className="text-primary">{state.xp.toLocaleString("en-US")} XP</span>
               </div>
-              <span className="mt-2 inline-flex items-center gap-2 font-mono text-[12.5px] text-primary">
+              <span className="mt-2 inline-flex items-center gap-2 font-mono text-[12.5px] text-primary max-md:mt-0">
                 Freezes: {state.streak.freezesLeft}
                 <ArrowRight className="h-4 w-4" strokeWidth={2} />
               </span>

@@ -1,5 +1,6 @@
 import { useCallback } from "react";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { UNBUILT_PAGES } from "@/lib/unbuilt";
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -22,6 +23,10 @@ import { usePrefsStore } from "@/stores/prefsStore";
 import { useProgressStore } from "@/stores/progressStore";
 
 export const Route = createFileRoute("/onboarding/path")({
+  // Designed but not built yet: see UNBUILT_PAGES.
+  beforeLoad: () => {
+    throw redirect({ to: UNBUILT_PAGES["/onboarding/path"] });
+  },
   component: PathResultPage,
   head: () => ({
     meta: [

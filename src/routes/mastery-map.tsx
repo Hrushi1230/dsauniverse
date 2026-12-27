@@ -34,7 +34,7 @@ const TEAL = "var(--primary)";
 const EDGE = "var(--hairline)";
 const MUTED = "var(--slate)";
 
-type NodeState = "mastered" | "progress" | "locked";
+type NodeState = "mastered" | "progress" | "ready" | "locked";
 
 type SkillNode = {
   slug: string;
@@ -63,7 +63,7 @@ const R = 21;
 function nodeState(pct: number, prereqsMet: boolean): NodeState {
   if (pct >= 80) return "mastered";
   if (pct > 0) return "progress";
-  return prereqsMet ? "progress" : "locked";
+  return prereqsMet ? "ready" : "locked";
 }
 
 function buildGraph(progress: ProgressData) {
@@ -126,7 +126,7 @@ function SkillTree({
   return (
     <svg
       viewBox={`0 0 830 ${height}`}
-      className="h-full w-full"
+      className="h-full w-full max-lg:h-auto max-lg:min-w-[830px]"
       role="group"
       aria-label="Algorithm skill tree"
     >
@@ -209,7 +209,7 @@ function SkillTree({
                 </>
               )}
 
-              {s.state === "progress" && (
+              {(s.state === "progress" || s.state === "ready") && (
                 <>
                   <circle
                     cx={s.x}
@@ -219,17 +219,19 @@ function SkillTree({
                     stroke={EDGE}
                     strokeWidth={3}
                   />
-                  <circle
-                    cx={s.x}
-                    cy={s.y}
-                    r={R - 2}
-                    fill="none"
-                    stroke={TEAL}
-                    strokeWidth={3}
-                    strokeLinecap="round"
-                    strokeDasharray={`${(c * s.pct) / 100} ${c}`}
-                    transform={`rotate(-90 ${s.x} ${s.y})`}
-                  />
+                  {s.pct > 0 && (
+                    <circle
+                      cx={s.x}
+                      cy={s.y}
+                      r={R - 2}
+                      fill="none"
+                      stroke={TEAL}
+                      strokeWidth={3}
+                      strokeLinecap="round"
+                      strokeDasharray={`${(c * s.pct) / 100} ${c}`}
+                      transform={`rotate(-90 ${s.x} ${s.y})`}
+                    />
+                  )}
                   <text
                     x={s.x}
                     y={s.y + 4}
@@ -296,7 +298,8 @@ function MasteryMap() {
   const counts = React.useMemo(() => {
     const mastered = nodes.filter((n) => n.state === "mastered").length;
     const inProgress = nodes.filter((n) => n.state === "progress").length;
-    return { mastered, inProgress, locked: nodes.length - mastered - inProgress };
+    const ready = nodes.filter((n) => n.state === "ready").length;
+    return { mastered, inProgress, ready, locked: nodes.length - mastered - inProgress - ready };
   }, [nodes]);
 
   const recommended = React.useMemo(() => {
@@ -307,7 +310,7 @@ function MasteryMap() {
   const go = (slug: string) => navigate({ to: "/algorithms/$slug", params: { slug } });
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <AppSidebar active="My Path" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
@@ -317,7 +320,7 @@ function MasteryMap() {
           search
         />
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-7 py-4">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-7 py-4 max-lg:block max-sm:px-4">
           <h1 className="shrink-0 text-[28px] font-semibold leading-none tracking-tight text-foreground">
             Mastery map
           </h1>
@@ -328,10 +331,11 @@ function MasteryMap() {
             </span>
           </p>
 
-          <div className="mt-3 grid shrink-0 grid-cols-[repeat(3,184px)] gap-4">
+          <div className="mt-3 grid shrink-0 grid-cols-[repeat(4,184px)] gap-4 max-xl:grid-cols-4 max-sm:grid-cols-2 max-sm:gap-3">
             {[
               { label: "Mastered", value: counts.mastered, teal: true },
               { label: "In progress", value: counts.inProgress, dot: true },
+              { label: "Ready to start", value: counts.ready },
               { label: "Locked", value: counts.locked, lock: true },
             ].map((s) => (
               <div key={s.label} className="rounded-2xl border border-hairline bg-card px-5 py-3">
@@ -354,15 +358,15 @@ function MasteryMap() {
             ))}
           </div>
 
-          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px] gap-4 pb-2">
+          <div className="mt-3 grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_340px] gap-4 pb-2 max-lg:grid-cols-1">
             {/* Canvas */}
-            <section className="relative flex min-h-0 flex-col rounded-2xl border border-hairline bg-card p-4">
+            <section className="relative flex min-h-0 min-w-0 flex-col rounded-2xl border border-hairline bg-card p-4">
               <div className="min-h-0 flex-1 overflow-auto">
                 <SkillTree nodes={nodes} links={links} height={height} scale={scale} onPick={go} />
               </div>
 
-              <div className="mt-2 flex shrink-0 items-center">
-                <div className="inline-flex items-center gap-5 rounded-xl border border-hairline bg-card px-4 py-2">
+              <div className="mt-2 flex shrink-0 items-center max-md:flex-wrap max-md:gap-3">
+                <div className="inline-flex items-center gap-5 rounded-xl border max-md:flex-wrap max-md:gap-x-4 max-md:gap-y-1.5 border-hairline bg-card px-4 py-2">
                   <span className="inline-flex items-center gap-2 font-mono text-[12px] text-foreground">
                     <span className="flex h-4 w-4 items-center justify-center rounded-full bg-primary">
                       <Check className="h-2.5 w-2.5 text-primary-foreground" strokeWidth={3.4} />
@@ -372,6 +376,10 @@ function MasteryMap() {
                   <span className="inline-flex items-center gap-2 font-mono text-[12px] text-foreground">
                     <span className="h-4 w-4 rounded-full border-2 border-hairline border-t-primary border-l-primary" />
                     In progress
+                  </span>
+                  <span className="inline-flex items-center gap-2 font-mono text-[12px] text-foreground">
+                    <span className="h-4 w-4 rounded-full border-2 border-hairline" />
+                    Ready
                   </span>
                   <span className="inline-flex items-center gap-2 font-mono text-[12px] text-foreground">
                     <Lock className="h-3.5 w-3.5 text-muted-foreground" strokeWidth={1.8} />

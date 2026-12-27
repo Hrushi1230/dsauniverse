@@ -16,8 +16,8 @@ import { getAlgorithm, getAlgorithms } from "@/content/algorithms";
 import { getLesson } from "@/content/lessons";
 import { getPath, getPaths } from "@/content/paths";
 import { getQuest } from "@/content/quests";
-import { demoLearner as mockUser } from "@/content/demo-learner";
 import { useHydrated } from "@/hooks/useHydrated";
+import { useLearnerName } from "@/hooks/useLearnerName";
 import { nextBestAction, sortRecommended } from "@/lib/recommend";
 import { xpToNextLevel } from "@/lib/xp";
 import {
@@ -76,7 +76,7 @@ function StreakCard({ streak, active }: { streak: number; active: boolean[] }) {
         <div className="font-mono text-[13px] text-foreground">
           Streak · {streak} {streak === 1 ? "day" : "days"}
         </div>
-        <div className="mt-2 flex items-center gap-2">
+        <div className="mt-2 flex items-center gap-2 max-xl:gap-1 max-md:gap-2">
           {WEEK.map((d, i) => (
             <div key={i} className="flex flex-col items-center gap-1.5">
               <span className="font-mono text-[11px] text-muted-foreground">{d}</span>
@@ -125,7 +125,7 @@ function Ring({ pct }: { pct: number }) {
         fill="none"
         stroke="var(--primary)"
         strokeWidth="5"
-        strokeLinecap="round"
+        strokeLinecap={pct > 0 ? "round" : "butt"}
         strokeDasharray={`${(c * pct) / 100} ${c}`}
         transform="rotate(-90 28 28)"
       />
@@ -324,34 +324,38 @@ function DashboardPage() {
     awardXp(quest.xp, `quest:${quest.id}`);
   }, [awardXp, claimQuest, setQuestProgress, quest.id, quest.target, quest.xp]);
 
-  const firstName = mockUser.name.split(" ")[0];
+  const name = useLearnerName();
   const toNext = xpToNextLevel(p.xp);
+  const isNew = p.xp === 0 && Object.keys(p.activity).length === 0;
 
   return (
-    <div className="flex h-screen overflow-hidden bg-paper text-foreground">
+    <div className="flex h-dvh overflow-hidden bg-paper text-foreground">
       <AppSidebar active="Dashboard" />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppTopBar title="Dashboard" />
 
-        <main className="flex-1 overflow-y-auto px-8 pt-4 pb-2">
+        <main className="flex-1 overflow-y-auto px-8 pt-4 pb-2 max-sm:px-4">
           <h1 className="text-[30px] font-semibold leading-none tracking-[-0.025em] text-foreground">
-            Welcome back, {firstName}
+            {isNew ? "Welcome" : "Welcome back"}, {name.first}
             <TealPeriod />
           </h1>
           <p className="mt-2 font-mono text-[13.5px] text-muted-foreground">
-            You&apos;re {toNext} XP from Level {p.level + 1} — keep the streak alive.
+            You&apos;re {toNext} XP from Level {p.level + 1} —{" "}
+            {p.streak.current > 0 ? "keep the streak alive." : "your first lesson starts a streak."}
           </p>
 
           {/* Continue learning */}
-          <div className="mt-4 rounded-2xl border border-hairline bg-card px-6 py-3">
-            <div className="text-[16px] font-semibold text-foreground">Continue learning</div>
+          <div className="mt-4 rounded-2xl border border-hairline bg-card px-6 py-3 max-sm:px-4">
+            <div className="text-[16px] font-semibold text-foreground">
+              {isNew ? "Start learning" : "Continue learning"}
+            </div>
             {continueCard ? (
-              <div className="mt-3 flex items-center gap-5">
+              <div className="mt-3 flex items-center gap-5 max-md:flex-wrap max-md:gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-hairline bg-card">
                   <Grid2x2 className="h-6 w-6 text-primary" strokeWidth={1.6} />
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-md:basis-[calc(100%-76px)]">
                   <div className="text-[20px] font-semibold text-foreground">
                     {continueCard.name}
                   </div>
@@ -371,17 +375,18 @@ function DashboardPage() {
                 <Link
                   to="/algorithms/$slug"
                   params={{ slug: continueCard.slug }}
-                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 max-md:w-full max-md:justify-center font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
                 >
-                  Resume lesson <ArrowRight className="h-4 w-4" />
+                  {continueCard.pct > 0 ? "Resume lesson" : "Start lesson"}{" "}
+                  <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
             ) : (
-              <div className="mt-3 flex items-center gap-5">
+              <div className="mt-3 flex items-center gap-5 max-md:flex-wrap max-md:gap-4">
                 <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl border border-hairline bg-card">
                   <Grid2x2 className="h-6 w-6 text-primary" strokeWidth={1.6} />
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 flex-1 max-md:basis-[calc(100%-76px)]">
                   <div className="text-[20px] font-semibold text-foreground">
                     Pick your first algorithm
                   </div>
@@ -391,7 +396,7 @@ function DashboardPage() {
                 </div>
                 <Link
                   to="/explore"
-                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+                  className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 max-md:w-full max-md:justify-center font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
                 >
                   Browse algorithms <ArrowRight className="h-4 w-4" />
                 </Link>
@@ -400,7 +405,7 @@ function DashboardPage() {
           </div>
 
           {/* Stats row */}
-          <div className="mt-3.5 grid grid-cols-3 gap-3.5">
+          <div className="mt-3.5 grid grid-cols-3 gap-3.5 max-md:grid-cols-1">
             <StreakCard streak={p.streak.current} active={weekActive} />
             <div className="rounded-2xl border border-hairline bg-card px-5 py-4">
               <div className="font-mono text-[13px] text-foreground">
@@ -414,7 +419,9 @@ function DashboardPage() {
                       ? "Goal reached!"
                       : goalPct >= 60
                         ? "Almost there!"
-                        : "Good start."}
+                        : weekMinutes > 0
+                          ? "Good start."
+                          : "Nothing yet."}
                   </div>
                   <div className="mt-0.5 font-mono text-[12.5px] text-muted-foreground">
                     {minutesLeft === 0
@@ -450,8 +457,8 @@ function DashboardPage() {
           </div>
 
           {/* Lower body */}
-          <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-3.5">
-            <div className="rounded-2xl border border-hairline bg-card px-6 py-3">
+          <div className="mt-3.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1.05fr)] gap-3.5 max-xl:grid-cols-1">
+            <div className="rounded-2xl border border-hairline bg-card px-6 py-3 max-sm:px-4">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Today&apos;s plan</span>
                 <Link to="/explore" className="font-mono text-[12.5px] text-primary">
@@ -471,24 +478,27 @@ function DashboardPage() {
                     <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-hairline bg-card">
                       <Icon className="h-4 w-4 text-primary" strokeWidth={1.7} />
                     </span>
-                    <span className="truncate text-[14.5px] text-foreground">{title}</span>
+                    <span className="truncate text-[14.5px] text-foreground max-sm:whitespace-normal">
+                      {title}
+                    </span>
                     {due && (
                       <span className="shrink-0 rounded-md bg-primary-tint px-2 py-0.5 font-mono text-[11px] text-primary">
                         Due now
                       </span>
                     )}
-                    <span className="ml-auto shrink-0 rounded-lg border border-hairline px-3 py-1 font-mono text-[12px] text-foreground">
+                    <span className="ml-auto shrink-0 rounded-lg border border-hairline px-3 max-sm:px-2 py-1 font-mono text-[12px] text-foreground">
                       {time}
                     </span>
                     <span className="inline-flex shrink-0 items-center gap-1.5 font-mono text-[12.5px] text-primary">
-                      Start <ArrowRight className="h-3.5 w-3.5" />
+                      <span className="max-sm:sr-only">Start</span>{" "}
+                      <ArrowRight className="h-3.5 w-3.5" />
                     </span>
                   </Link>
                 ))}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-hairline bg-card px-6 py-3">
+            <div className="rounded-2xl border border-hairline bg-card px-6 py-3 max-sm:px-4">
               <div className="flex items-center justify-between">
                 <span className="text-[16px] font-semibold text-foreground">Your path</span>
                 <Link
@@ -498,7 +508,7 @@ function DashboardPage() {
                   View full path <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
-              <div className="mt-4 flex items-start">
+              <div className="mt-4 flex items-start max-sm:-mx-4 max-sm:mt-0 max-sm:overflow-x-auto max-sm:px-4 max-sm:pb-1 max-sm:pt-6">
                 {pathNodes.map((node, i) => {
                   const badge = (
                     <span
@@ -515,7 +525,10 @@ function DashboardPage() {
                     </span>
                   );
                   return (
-                    <div key={node.n} className="flex min-w-0 flex-1 flex-col items-center">
+                    <div
+                      key={node.n}
+                      className="flex min-w-0 flex-1 flex-col items-center max-sm:min-w-[112px]"
+                    >
                       <div className="flex w-full items-center">
                         <span
                           className={[
@@ -584,22 +597,22 @@ function DashboardPage() {
           </div>
 
           {/* Daily quest */}
-          <div className="mt-3 flex items-center gap-5 rounded-2xl bg-primary-tint/60 px-6 py-3.5">
+          <div className="mt-3 flex items-center gap-5 rounded-2xl bg-primary-tint/60 px-6 max-lg:flex-wrap max-lg:gap-4 max-sm:px-4 py-3.5">
             <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-primary-tint">
               <Target className="h-6 w-6 text-primary" strokeWidth={1.6} />
             </span>
-            <div>
+            <div className="max-lg:flex-1">
               <div className="text-[16px] font-semibold text-foreground">Daily quest</div>
               <div className="mt-0.5 font-mono text-[13px] text-muted-foreground">
                 {quest.description.replace(/\.$/, "")} to earn{" "}
                 <span className="text-primary">+{quest.xp} XP</span>
               </div>
             </div>
-            <div className="ml-auto flex items-center gap-3">
+            <div className="ml-auto flex items-center gap-3 max-lg:w-full max-lg:whitespace-nowrap">
               <span className="font-mono text-[13px] text-foreground">
                 {questProgress} / {quest.target}
               </span>
-              <div className="h-2 w-[200px] overflow-hidden rounded-full bg-secondary">
+              <div className="h-2 w-[200px] overflow-hidden max-lg:w-auto max-lg:flex-1 rounded-full bg-secondary">
                 <div
                   className="h-full rounded-full bg-primary transition-[width] duration-500"
                   style={{ width: `${(questProgress / quest.target) * 100}%` }}
@@ -610,7 +623,7 @@ function DashboardPage() {
               <button
                 type="button"
                 onClick={claim}
-                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 max-md:w-full max-md:justify-center font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
               >
                 Claim +{quest.xp} XP <ArrowRight className="h-4 w-4" />
               </button>
@@ -622,7 +635,7 @@ function DashboardPage() {
               <Link
                 to="/practice/$slug"
                 params={{ slug: "two-sum" }}
-                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
+                className="inline-flex h-12 shrink-0 items-center gap-2 rounded-xl bg-primary px-6 max-md:w-full max-md:justify-center font-mono text-[14px] font-medium text-primary-foreground transition-colors hover:bg-primary-glow"
               >
                 Go to practice <ArrowRight className="h-4 w-4" />
               </Link>
@@ -631,7 +644,7 @@ function DashboardPage() {
         </main>
 
         <footer className="flex h-[44px] shrink-0 items-center justify-center">
-          <p className="font-mono text-[12px] text-muted-foreground">
+          <p className="text-center font-mono text-[12px] text-muted-foreground max-sm:px-4 max-sm:text-[11px]">
             © 2026 Algora &nbsp;·&nbsp; Welcome aboard &nbsp;·&nbsp; Reduced-motion friendly
           </p>
         </footer>

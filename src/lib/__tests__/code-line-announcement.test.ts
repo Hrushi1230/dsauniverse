@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import * as fs from "node:fs";
 import * as path from "node:path";
 import { listModules } from "@/engine/registry";
+import { algorithms } from "@/content/algorithms";
 
 describe("Code line screen reader announcements with aria-current='step' (Criterion S7.6)", () => {
   describe("CodePane contracts in WorkspacePanels.tsx", () => {
@@ -25,7 +26,7 @@ describe("Code line screen reader announcements with aria-current='step' (Criter
   describe("Engine codeLine alignment across all algorithm modules and presets", () => {
     it("ensures every step in every algorithm module has a valid 1-based codeLine within bounds", () => {
       const allModules = listModules();
-      expect(allModules.length).toBe(13);
+      expect(allModules.length).toBe(algorithms.length);
 
       for (const mod of allModules) {
         expect(mod.presets.length).toBeGreaterThan(0);

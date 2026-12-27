@@ -211,7 +211,7 @@ export const achievements: Achievement[] = [
   {
     id: "level-10",
     name: "Double Digits",
-    description: "Reach account level 10.",
+    description: "Reach level 10.",
     icon: "Star",
     tier: "gold",
     xp: 300,

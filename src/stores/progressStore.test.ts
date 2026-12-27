@@ -3,12 +3,14 @@ import { getAlgorithms } from "@/content/algorithms";
 import { getLessons } from "@/content/lessons";
 import { getProblems } from "@/content/problems";
 import {
+  baselineProgress,
   dayKey,
   calendarDaysBetween,
   useProgressStore,
   migrateProgressState,
 } from "@/stores/progressStore";
 import type { ProgressData } from "@/stores/progressStore";
+import { evaluateAchievements } from "@/lib/achievements";
 import { xpForLevel } from "@/lib/xp";
 
 const store = useProgressStore;
@@ -21,6 +23,29 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.useRealTimers();
+});
+
+describe("a new learner", () => {
+  it.each([
+    ["store", () => store.getInitialState()],
+    ["pre-hydration snapshot", () => baselineProgress],
+  ])("%s starts with nothing earned", (_label, read) => {
+    const s = read();
+    expect(s).toMatchObject({ xp: 0, level: 1, activePathSlug: null, bookmarks: [] });
+    expect(s.streak).toEqual({ current: 0, longest: 0, lastActiveISO: null, freezesLeft: 2 });
+    for (const key of [
+      "algorithms",
+      "lessons",
+      "problems",
+      "reviewCards",
+      "quests",
+      "achievements",
+      "activity",
+    ] as const) {
+      expect(s[key], key).toEqual({});
+    }
+    expect(evaluateAchievements(s).filter((a) => a.unlocked)).toEqual([]);
+  });
 });
 
 describe("streaks (local calendar days)", () => {

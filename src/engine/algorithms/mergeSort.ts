@@ -110,32 +110,74 @@ const CODE_BY_LANG: Record<"js" | "ts" | "py", string[]> = {
   ],
 };
 
+interface Marks {
+  compare?: number[];
+  /** the cell just copied out of its run */
+  taken?: number;
+  /** cells already copied out of their runs */
+  consumed?: number[];
+  sorted?: [number, number];
+  /** the two fronts, drawn as i and j under the main row */
+  fronts?: { i?: number; j?: number };
+}
+
+interface Output {
+  from: number;
+  slots: number;
+  values: number[];
+  sources: number[];
+  /** the slot written by this step */
+  latest?: number;
+  allSorted?: boolean;
+}
+
 function frameFor(
   values: number[],
   ranges: ArrayFrame["ranges"],
-  marks: { compare?: number[]; write?: number; sorted?: [number, number] } | null,
+  marks: Marks | null,
+  out?: Output,
 ): ArrayFrame {
   const states: Record<number, CellState> = {};
   for (let i = 0; i < values.length; i += 1) states[i] = "idle";
   if (marks?.sorted) {
     for (let i = marks.sorted[0]; i <= marks.sorted[1]; i += 1) states[i] = "sorted";
   }
+  for (const c of marks?.consumed ?? []) states[c] = "visited";
   for (const c of marks?.compare ?? []) states[c] = "compare";
-  if (marks?.write !== undefined) states[marks.write] = "active";
+  if (marks?.taken !== undefined) states[marks.taken] = "active";
 
   const pointers: ArrayFrame["pointers"] = [];
-  if (marks?.write !== undefined) pointers.push({ name: "k", index: marks.write, color: "accent" });
+  if (marks?.fronts?.i !== undefined) pointers.push({ name: "i", index: marks.fronts.i });
+  if (marks?.fronts?.j !== undefined) {
+    pointers.push({ name: "j", index: marks.fronts.j, color: "warning" });
+  }
 
   // Merging shows two brackets (left half + right half), the rest of the run
   // shows one. Reserving both keeps the canvas height constant across steps.
-  return {
+  const frame: ArrayFrame = {
     kind: "array",
     values: [...values],
     states,
     pointers,
     ranges: [...ranges],
     rangeRows: 2,
+    reserveBuffer: true,
   };
+  if (out) {
+    const bufStates: Record<number, CellState> = {};
+    out.values.forEach((_, s) => {
+      bufStates[s] = out.allSorted ? "sorted" : s === out.latest ? "active" : "visited";
+    });
+    frame.buffer = {
+      from: out.from,
+      slots: out.slots,
+      values: [...out.values],
+      states: bufStates,
+      sources: [...out.sources],
+      label: "merged output",
+    };
+  }
+  return frame;
 }
 
 function auxFor(log: string[]): AuxPanel[] {
@@ -208,85 +250,116 @@ function run(parsed: Record<string, unknown>): AlgorithmRun {
     const right = values.slice(mid + 1, hi + 1);
     let i = 0;
     let j = 0;
-    let k = lo;
+    const slots = hi - lo + 1;
+    // The main row is left alone while merging, so both runs stay readable; the
+    // output is built underneath and copied back once it is complete.
+    const out: Output = { from: lo, slots, values: [], sources: [] };
+    const consumed: number[] = [];
+    const fronts = (): Marks["fronts"] => ({
+      ...(i < left.length ? { i: lo + i } : {}),
+      ...(j < right.length ? { j: mid + 1 + j } : {}),
+    });
 
     b.emit({
       frame: frameFor(
         values,
         [
           { from: lo, to: mid, label: "sorted left", tone: "tint" },
-          { from: mid + 1, to: hi, label: "sorted right", tone: "tint" },
+          { from: mid + 1, to: hi, label: "sorted right", tone: "warning" },
         ],
-        null,
+        { fronts: fronts() },
+        out,
       ),
       aux: auxFor(log),
       codeLine: 8,
-      narration: `Both halves are sorted now, so we merge them back into one sorted run.`,
+      narration: `Both halves are sorted now. We merge them by repeatedly taking the smaller front value into a new output run below.`,
       phase: "merge",
       isMilestone: true,
     });
+
+    const place = (value: number, source: number): void => {
+      out.values.push(value);
+      out.sources.push(source);
+      out.latest = out.values.length - 1;
+      b.bump("writes");
+    };
 
     while (i < left.length && j < right.length) {
       b.bump("comparisons");
       const takeLeft = left[i]! <= right[j]!;
       const value = takeLeft ? left[i]! : right[j]!;
+      const loser = takeLeft ? right[j]! : left[i]!;
+      const source = takeLeft ? lo + i : mid + 1 + j;
+      const other = takeLeft ? mid + 1 + j : lo + i;
+      const frontsNow = fronts();
+      place(value, source);
       b.emit({
-        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], {
-          compare: [lo + i, mid + 1 + j],
-          write: k,
-        }),
+        frame: frameFor(
+          values,
+          [{ from: lo, to: hi, label: "merging", tone: "tint" }],
+          { compare: [other], taken: source, consumed, fronts: frontsNow },
+          out,
+        ),
         aux: auxFor(log),
         codeLine: takeLeft ? 14 : 16,
-        narration: `${value} is the smaller of the two front values, so it goes into the merged run next.`,
+        narration: takeLeft
+          ? `${value} is not bigger than ${loser}, so ${value} from the left run is copied into the output.`
+          : `${value} is smaller than ${loser}, so ${value} from the right run is copied into the output.`,
         phase: "merge",
       });
-      values[k] = value;
-      b.bump("writes");
+      consumed.push(source);
       if (takeLeft) i += 1;
       else j += 1;
-      k += 1;
     }
 
     while (i < left.length) {
-      values[k] = left[i]!;
-      b.bump("writes");
+      place(left[i]!, lo + i);
       b.emit({
-        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], {
-          write: k,
-        }),
+        frame: frameFor(
+          values,
+          [{ from: lo, to: hi, label: "merging", tone: "tint" }],
+          { taken: lo + i, consumed, fronts: fronts() },
+          out,
+        ),
         aux: auxFor(log),
         codeLine: 17,
-        narration: `The right half ran out, so the leftover ${left[i]!} is copied across as it is.`,
+        narration: `The right run ran out, so the leftover ${left[i]!} is copied across as it is.`,
         phase: "merge",
       });
+      consumed.push(lo + i);
       i += 1;
-      k += 1;
     }
     while (j < right.length) {
-      values[k] = right[j]!;
-      b.bump("writes");
+      place(right[j]!, mid + 1 + j);
       b.emit({
-        frame: frameFor(values, [{ from: lo, to: hi, label: "merging", tone: "tint" }], {
-          write: k,
-        }),
+        frame: frameFor(
+          values,
+          [{ from: lo, to: hi, label: "merging", tone: "tint" }],
+          { taken: mid + 1 + j, consumed, fronts: fronts() },
+          out,
+        ),
         aux: auxFor(log),
         codeLine: 17,
-        narration: `The left half ran out, so the leftover ${right[j]!} is copied across as it is.`,
+        narration: `The left run ran out, so the leftover ${right[j]!} is copied across as it is.`,
         phase: "merge",
       });
+      consumed.push(mid + 1 + j);
       j += 1;
-      k += 1;
     }
 
+    for (let t = 0; t < slots; t += 1) values[lo + t] = out.values[t]!;
     b.bump("merges");
     log.push(`merged [${lo}..${hi}] -> [${values.slice(lo, hi + 1).join(", ")}]`);
     b.emit({
-      frame: frameFor(values, [{ from: lo, to: hi, label: "sorted run", tone: "tint" }], {
-        sorted: [lo, hi],
-      }),
+      frame: frameFor(
+        values,
+        [{ from: lo, to: hi, label: "sorted run", tone: "tint" }],
+        { sorted: [lo, hi] },
+        { ...out, allSorted: true },
+      ),
       aux: auxFor(log),
       codeLine: 7,
-      narration: `The piece from ${lo} to ${hi} is now a single sorted run.`,
+      narration: `The output is copied back over positions ${lo} to ${hi}, which is now a single sorted run.`,
       phase: "merge",
       isMilestone: true,
     });

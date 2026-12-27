@@ -69,13 +69,50 @@ export interface PrefsState {
 }
 
 const defaultProfile: ProfileData = {
-  fullName: "Arjun Rao",
-  username: "@arjun",
-  email: "arjun@example.com",
-  country: "India",
-  bio: "CS undergrad · loves graphs & DP · building projects on the side.",
-  twoFactorEnabled: true,
+  fullName: "",
+  username: "",
+  email: "",
+  country: "",
+  bio: "",
+  twoFactorEnabled: false,
 };
+
+/** Brings preferences saved by an older version up to date. */
+export function migratePrefsState(persisted: unknown, version: number): PrefsState {
+  if (version < 2) {
+    /* v1 had no profile/billing/notifications — fill with defaults */
+    const old = persisted as Record<string, unknown>;
+    return {
+      ...old,
+      profile: { ...defaultProfile },
+      billingPlan: "free",
+      notificationPrefs: {
+        streakReminders: { email: true, push: true },
+        achievements: { email: true, push: true },
+        pathUpdates: { email: true, push: false },
+        leaderboard: { email: false, push: true },
+        weeklyRecap: { email: true, push: false },
+      },
+      quietHoursStart: "22:00",
+      quietHoursEnd: "08:00",
+    } as unknown as PrefsState;
+  }
+  const state = persisted as PrefsState;
+  if (version < 3) {
+    /* v2 shipped a sample person and asked for an email that was never used.
+       Keep a name the learner typed; drop the rest. */
+    const typedName = state.profile?.fullName;
+    return {
+      ...state,
+      billingPlan: "free",
+      profile: {
+        ...defaultProfile,
+        fullName: typedName && typedName !== "Arjun Rao" ? typedName : "",
+      },
+    };
+  }
+  return state;
+}
 
 export const usePrefsStore = create<PrefsState>()(
   persist(
@@ -92,7 +129,7 @@ export const usePrefsStore = create<PrefsState>()(
       profile: { ...defaultProfile },
 
       /* ---- billing ---- */
-      billingPlan: "pro-annual",
+      billingPlan: "free",
 
       /* ---- notification preferences ---- */
       notificationPrefs: {
@@ -138,28 +175,8 @@ export const usePrefsStore = create<PrefsState>()(
     }),
     {
       name: "algora-prefs",
-      version: 2,
-      migrate: (persisted: unknown, version: number) => {
-        if (version < 2) {
-          /* v1 had no profile/billing/notifications — fill with defaults */
-          const old = persisted as Record<string, unknown>;
-          return {
-            ...old,
-            profile: { ...defaultProfile },
-            billingPlan: "pro-annual",
-            notificationPrefs: {
-              streakReminders: { email: true, push: true },
-              achievements: { email: true, push: true },
-              pathUpdates: { email: true, push: false },
-              leaderboard: { email: false, push: true },
-              weeklyRecap: { email: true, push: false },
-            },
-            quietHoursStart: "22:00",
-            quietHoursEnd: "08:00",
-          };
-        }
-        return persisted as PrefsState;
-      },
+      version: 3,
+      migrate: migratePrefsState,
     },
   ),
 );

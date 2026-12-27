@@ -39,7 +39,7 @@ export function CounterStrip({ className }: CounterStripProps): React.ReactEleme
   if (entries.length === 0) return null;
 
   return (
-    <ul className={cn("flex items-center gap-4", className)}>
+    <ul className={cn("flex flex-wrap items-center gap-x-4 gap-y-2", className)}>
       {entries.map(([name, value]) => (
         <li key={name} className="flex min-w-14 flex-col items-start leading-tight">
           <CounterValue value={value} instant={reducedMotion} />

@@ -60,6 +60,9 @@ const clamp = (value: number, low: number, high: number): number =>
 /** Half the rendered width of a mono label, used to keep captions on canvas. */
 const labelHalfWidth = (text: string): number => (text.length * LABEL_FONT * MONO_ADVANCE) / 2;
 const CELL_W_MAX = 46;
+/** Largest scale-up of a short row, and the share of the width it may fill. */
+const MAX_ZOOM = 2.2;
+const FILL_SHARE = 0.86;
 const BAR_W_MAX = 26;
 
 function stateOf(frame: ArrayFrame, index: number): CellState {
@@ -82,6 +85,11 @@ function describe(frame: ArrayFrame): string {
   for (const p of frame.pointers) parts.push(`Pointer ${p.name} at position ${p.index + 1}.`);
   for (const r of frame.ranges) {
     parts.push(`${r.label ?? "Range"} covers positions ${r.from + 1} to ${r.to + 1}.`);
+  }
+  if (frame.buffer) {
+    parts.push(
+      `Merged output so far: ${frame.buffer.values.length > 0 ? frame.buffer.values.join(", ") : "empty"}.`,
+    );
   }
   if (frame.swapPair) {
     parts.push(`Swapping positions ${frame.swapPair[0] + 1} and ${frame.swapPair[1] + 1}.`);
@@ -197,24 +205,35 @@ const MIN_VIEW_WIDTH = 280;
  * one viewBox unit is one CSS pixel and the 11px labels render at 11px. A fixed
  * 800-unit viewBox scaled them down to about 4px on a phone.
  */
-function useContainerWidth(): [React.RefObject<HTMLDivElement | null>, number] {
+function useContainerWidth(): [React.RefObject<HTMLDivElement | null>, number, number, number] {
   const ref = React.useRef<HTMLDivElement | null>(null);
   const [w, setW] = React.useState(MAX_VIEW_WIDTH);
+  // Server and first client render agree on 800; the real height arrives with
+  // the first measurement.
+  const [vh, setVh] = React.useState(800);
+  // Height of the box this drawing sits in. 0 means "unknown"; it is only a limit
+  // when the box has a size of its own (a content-sized box simply equals the
+  // drawing, which is a fixed point and never shrinks it).
+  const [area, setArea] = React.useState(0);
   React.useEffect(() => {
     const el = ref.current;
     if (!el || typeof ResizeObserver === "undefined") return;
-    const ro = new ResizeObserver((entries) => {
-      const next = Math.round(entries[0]?.contentRect.width ?? MAX_VIEW_WIDTH);
+    const parent = el.parentElement;
+    const ro = new ResizeObserver(() => {
+      const next = Math.round(el.getBoundingClientRect().width);
       if (next > 0) setW(next);
+      setVh(window.innerHeight);
+      setArea(parent ? parent.clientHeight : 0);
     });
     ro.observe(el);
+    if (parent) ro.observe(parent);
     return () => ro.disconnect();
   }, []);
-  return [ref, w];
+  return [ref, w, vh, area];
 }
 
 export function ArrayView({ frame, className, ids }: ArrayViewProps): React.ReactElement {
-  const [containerRef, containerWidth] = useContainerWidth();
+  const [containerRef, containerWidth, viewportHeight, areaHeight] = useContainerWidth();
   // Instant under reduced motion or when the player jumps (scrub, First/Last).
   const { transition, instant: reduced, motionMs } = useVizMotion();
   const n = frame.values.length;
@@ -239,7 +258,39 @@ export function ArrayView({ frame, className, ids }: ArrayViewProps): React.Reac
 
   /* geometry */
   const gap = 6;
-  const width = Math.min(MAX_VIEW_WIDTH, Math.max(MIN_VIEW_WIDTH, containerWidth));
+  const pxWidth = Math.min(MAX_VIEW_WIDTH, Math.max(MIN_VIEW_WIDTH, containerWidth));
+  /* A short row of cells used to sit as a small island in a wide panel. When the
+     row at natural size fills well under the width it has, the whole drawing is
+     scaled up (never down, and never for bar charts, whose height grows with it)
+     so the thing being taught is the largest thing on screen. */
+  const naturalBoxW = Math.min(CELL_W_MAX, (pxWidth - Math.max(0, n - 1) * gap) / Math.max(1, n));
+  const naturalChars = Math.max(1, ...frame.values.map((v) => String(v).length));
+  const naturalBars = allNumeric && naturalBoxW < naturalChars * VALUE_FONT * MONO_ADVANCE + 10;
+  const naturalContent = Math.max(1, n) * naturalBoxW + Math.max(0, n - 1) * gap;
+  /* ...and never past about a third of the screen's height, so a big array on a
+     short laptop cannot push the controls off screen. */
+  const naturalHeight =
+    26 +
+    Math.max(1, frame.rangeRows ?? frame.ranges.length) * 16 +
+    52 +
+    34 +
+    (frame.pointerNotes ? NOTE_ROW : 0) +
+    (frame.reserveBuffer || frame.buffer ? 84 : 0);
+  const widthScale = Math.max(1, containerWidth / pxWidth);
+  const zoomForHeight =
+    (viewportHeight * (frame.reserveBuffer || frame.buffer ? 0.31 : 0.28)) /
+    (naturalHeight * widthScale);
+  // What the box actually leaves, when it has a size of its own: fit it exactly.
+  const zoomForArea = areaHeight > 0 ? areaHeight / (naturalHeight * widthScale) : Infinity;
+  const zoom = naturalBars
+    ? 1
+    : Math.min(
+        MAX_ZOOM,
+        zoomForHeight,
+        zoomForArea,
+        Math.max(1, (pxWidth * FILL_SHARE) / naturalContent),
+      );
+  const width = pxWidth / zoom;
   /**
    * Cells shrink to fit instead of overflowing, and bars take over only once a
    * box can no longer hold its own digits. The old fixed `n >= 12` cutoff flipped
@@ -262,14 +313,19 @@ export function ArrayView({ frame, className, ids }: ArrayViewProps): React.Reac
      alternate between one and two ranges, which used to resize the canvas
      between steps. */
   const rangeRows = Math.max(1, frame.rangeRows ?? frame.ranges.length);
-  const topBand = 22 + rangeRows * 16; // ranges (stacked to avoid label overlap)
+  const topBand = 26 + rangeRows * 16; // ranges (stacked to avoid label overlap)
   const bodyH = barMode ? 150 : 52;
   const pointerPad = barMode ? 16 : 4; // clears the value labels printed under bars
   /* Reserved for the whole run when any frame carries a note, so the canvas does
      not change height between a probe step and a narrowing step. */
   const noteRow = frame.pointerNotes ? NOTE_ROW : 0;
   const bottomBand = pointerPad + 30 + noteRow; // caret + label baseline at +26, plus descender
-  const height = topBand + bodyH + bottomBand;
+  /* An output row under the main one (merge sort). Reserved for the whole run so
+     the canvas does not grow when the first output value appears. */
+  const hasBuffer = Boolean(frame.buffer) || Boolean(frame.reserveBuffer);
+  const bufferTop = topBand + bodyH + bottomBand + 6;
+  const bufferY = bufferTop + 16;
+  const height = hasBuffer ? bufferY + 52 + 10 : topBand + bodyH + bottomBand;
 
   const x = (i: number): number => offsetX + i * (cellW + gap);
   const numeric = frame.values.map((v) => (typeof v === "number" ? v : 0));
@@ -295,7 +351,7 @@ export function ArrayView({ frame, className, ids }: ArrayViewProps): React.Reac
           const span = Math.max(0, x(range.to) + cellW - left);
           const stroke =
             range.tone === "warning" ? "var(--viz-frontier-ink)" : "var(--viz-edge-active)";
-          const y = topBand - 14 - (rangeRows - 1 - rangeIndex) * 16;
+          const y = topBand - 18 - (rangeRows - 1 - rangeIndex) * 16;
           /* Centred on the bracket, but pulled back inside the canvas when the
              window shrinks near an edge — a 1-cell window at index 15 would
              otherwise centre a 200px caption 80px past the right edge. */
@@ -311,7 +367,7 @@ export function ArrayView({ frame, className, ids }: ArrayViewProps): React.Reac
               x1={0}
               y1={y}
               x2={0}
-              y2={y + 6}
+              y2={y + 3}
               stroke={stroke}
               strokeWidth={1.5}
               strokeLinecap="round"
@@ -330,8 +386,8 @@ export function ArrayView({ frame, className, ids }: ArrayViewProps): React.Reac
               {tick}
               <motion.line
                 x1={0}
-                y1={y + 6}
-                y2={y + 6}
+                y1={y + 3}
+                y2={y + 3}
                 stroke={stroke}
                 strokeWidth={1.5}
                 strokeLinecap="round"
@@ -493,6 +549,74 @@ export function ArrayView({ frame, className, ids }: ArrayViewProps): React.Reac
             </motion.g>
           );
         })}
+
+        {/* output row: values travel here from the cell they were taken from */}
+        {frame.buffer ? (
+          <g>
+            <text
+              x={x(frame.buffer.from)}
+              y={bufferTop + 8}
+              fontSize={10}
+              fontFamily="var(--font-mono)"
+              fill="var(--viz-idle-ink)"
+            >
+              {frame.buffer.label ?? "output"}
+            </text>
+            {Array.from({ length: frame.buffer.slots }, (_, slot) => {
+              const bx = x(frame.buffer!.from + slot);
+              const value = frame.buffer!.values[slot];
+              if (value === undefined) {
+                return (
+                  <rect
+                    key={`ghost-${slot}`}
+                    x={bx}
+                    y={bufferY}
+                    width={cellW}
+                    height={52}
+                    rx={8}
+                    fill="none"
+                    stroke="var(--viz-edge)"
+                    strokeWidth={1}
+                    strokeDasharray="4 4"
+                  />
+                );
+              }
+              const st = frame.buffer!.states?.[slot] ?? "visited";
+              const src = frame.buffer!.sources?.[slot];
+              const fromDx = src === undefined ? 0 : x(src) - bx;
+              const fromDy = src === undefined ? 0 : topBand - bufferY;
+              return (
+                <motion.g
+                  key={`buf-${slot}`}
+                  initial={reduced ? false : { x: fromDx, y: fromDy, opacity: 0.4 }}
+                  animate={{ x: 0, y: 0, opacity: 1 }}
+                  transition={transition}
+                >
+                  <rect
+                    x={bx}
+                    y={bufferY}
+                    width={cellW}
+                    height={52}
+                    rx={8}
+                    fill={FILL[st]}
+                    stroke="var(--viz-edge)"
+                    strokeWidth={1}
+                  />
+                  <text
+                    x={bx + cellW / 2}
+                    y={bufferY + 31}
+                    textAnchor="middle"
+                    fontSize={valueFont}
+                    fontFamily="var(--font-mono)"
+                    fill={INK[st]}
+                  >
+                    {String(value)}
+                  </text>
+                </motion.g>
+              );
+            })}
+          </g>
+        ) : null}
 
         {/* pointers below */}
         {frame.pointers.map((pointer, pointerIndex) => {

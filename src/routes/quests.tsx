@@ -87,7 +87,7 @@ function Ring({ value, total }: { value: number; total: number }) {
         fill="none"
         stroke="var(--primary)"
         strokeWidth={7}
-        strokeLinecap="round"
+        strokeLinecap={filled > 0 ? "round" : "butt"}
         strokeDasharray={`${c * filled} ${c}`}
         transform="rotate(-90 52 52)"
       />
@@ -174,14 +174,14 @@ function Quests() {
   };
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <AppSidebar active="Compete" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={[]} search />
 
-        <main className="flex min-h-0 flex-1 flex-col overflow-hidden px-8 py-4">
-          <div className="flex shrink-0 items-start justify-between">
+        <main className="flex min-h-0 flex-1 flex-col overflow-y-auto px-8 py-4 max-lg:block max-sm:px-4">
+          <div className="flex shrink-0 items-start justify-between max-md:flex-col max-md:gap-3">
             <div>
               <h1 className="text-[30px] font-semibold leading-none tracking-tight text-foreground">
                 Quests
@@ -201,7 +201,7 @@ function Quests() {
                 key={t}
                 onClick={() => setTab(t)}
                 aria-pressed={tab === t}
-                className={`h-11 w-[116px] font-mono text-[13.5px] transition-colors ${
+                className={`h-11 w-[116px] font-mono max-sm:flex-1 text-[13.5px] transition-colors ${
                   i > 0 ? "border-l border-hairline" : ""
                 } ${
                   tab === t
@@ -228,12 +228,15 @@ function Quests() {
                 const Icon = ICONS[row.quest.icon] ?? Target;
                 const isStreak = row.quest.id === "daily-streak";
                 return (
-                  <div key={row.quest.id} className="flex items-center gap-4 px-5 py-3">
+                  <div
+                    key={row.quest.id}
+                    className="flex items-center gap-4 px-5 py-3 max-md:flex-wrap max-md:gap-y-3 max-md:px-4"
+                  >
                     <span className="flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-xl border border-hairline bg-primary-tint/60">
                       <Icon className="h-6 w-6 text-primary" strokeWidth={1.7} />
                     </span>
 
-                    <div className="min-w-0 flex-1">
+                    <div className="min-w-0 flex-1 max-md:basis-[calc(100%-68px)]">
                       <div className="text-[15px] font-semibold leading-tight text-foreground">
                         {row.quest.title}
                       </div>
@@ -248,7 +251,7 @@ function Quests() {
                       </div>
                     </div>
 
-                    <span className="flex w-[86px] shrink-0 items-center justify-center gap-1.5 font-mono text-[13px] text-foreground">
+                    <span className="flex w-[86px] shrink-0 items-center justify-center max-md:ml-[68px] max-md:w-auto max-sm:ml-0 gap-1.5 font-mono text-[13px] text-foreground">
                       {isStreak ? state.streak.current : `${row.current} / ${row.target}`}
                       {isStreak && <Flame className="h-4 w-4 text-primary" strokeWidth={1.8} />}
                     </span>
@@ -257,16 +260,16 @@ function Quests() {
                       +{row.quest.xp} XP
                     </span>
 
-                    <div className="flex w-[150px] shrink-0 items-center justify-end gap-3">
+                    <div className="flex w-[150px] shrink-0 items-center justify-end gap-3 max-md:ml-auto max-md:w-auto">
                       {row.complete ? (
                         <>
-                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary">
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary max-sm:hidden">
                             <Check className="h-3 w-3 text-primary-foreground" strokeWidth={3.4} />
                           </span>
                           <button
                             disabled={row.claimed}
                             onClick={() => claim(row)}
-                            className={`h-9 rounded-lg px-5 font-mono text-[13px] ${
+                            className={`h-9 rounded-lg px-5 max-lg:h-11 font-mono text-[13px] ${
                               row.claimed
                                 ? "border border-hairline bg-card text-muted-foreground"
                                 : "bg-primary text-primary-foreground hover:bg-primary-glow"
@@ -278,7 +281,7 @@ function Quests() {
                       ) : (
                         <Link
                           to="/explore"
-                          className="inline-flex items-center gap-2 font-mono text-[13px] text-primary hover:underline"
+                          className="inline-flex items-center gap-2 font-mono text-[13px] text-primary hover:underline max-lg:min-h-11"
                         >
                           Go <ArrowRight className="h-4 w-4" strokeWidth={2} />
                         </Link>
@@ -292,15 +295,18 @@ function Quests() {
 
           {/* Weekly challenge */}
           {featured && (
-            <div className="mt-3 flex shrink-0 items-center gap-6 rounded-2xl border border-hairline bg-primary-tint/60 px-7 py-4">
-              <GraphMasterGlyph />
-              <div className="min-w-0 flex-1">
+            <div className="mt-3 flex shrink-0 items-center gap-6 rounded-2xl max-md:flex-wrap max-md:justify-between max-md:gap-4 max-md:px-5 border border-hairline bg-primary-tint/60 px-7 py-4">
+              <span className="contents max-md:hidden">
+                <GraphMasterGlyph />
+              </span>
+              <div className="min-w-0 flex-1 max-md:basis-full">
                 <div className="font-mono text-[13px] text-primary">Weekly challenge</div>
                 <div className="mt-1 text-[19px] font-semibold leading-tight text-foreground">
                   {featured.quest.title} — {featured.quest.description.replace(/\.$/, "")}
                 </div>
                 <p className="mt-1 font-mono text-[12.5px] text-muted-foreground">
-                  Keep going to finish before the weekly reset.
+                  {featured.current > 0 ? "Keep going to finish" : "Finish it"} before the weekly
+                  reset.
                 </p>
                 <div className="mt-2 inline-flex items-center gap-2 font-mono text-[12.5px] text-foreground">
                   <CalendarDays className="h-4 w-4 text-primary" strokeWidth={1.8} />
@@ -320,7 +326,7 @@ function Quests() {
                   to="/explore"
                   className="inline-flex h-12 shrink-0 items-center rounded-xl bg-primary px-7 font-mono text-[14px] text-primary-foreground hover:bg-primary-glow"
                 >
-                  Continue
+                  {featured.current > 0 ? "Continue" : "Start"}
                 </Link>
               )}
             </div>

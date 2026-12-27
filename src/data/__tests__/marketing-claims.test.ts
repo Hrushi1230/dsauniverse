@@ -17,7 +17,16 @@ import {
   pricingCatalogClaim,
   universitySocialProofClaim,
 } from "@/data/marketing-claims";
+import { lessons } from "@/data/lessons";
+import { problems } from "@/data/problems";
 import type { MetricMarketingClaim } from "@/data/marketing-claims";
+
+describe("claims that are counts", () => {
+  it("match the catalog", () => {
+    expect(Number(heroProofStats[2]!.value)).toBe(problems.length);
+    expect(Number(heroProofStats[1]!.value)).toBe(lessons.length);
+  });
+});
 
 describe("marketing claims registry & audit (S10.3 / S10.4 — G10 Content Integrity)", () => {
   it("substantiates 100% of marketing claims with empirical evidence and zero unverified claims", () => {
@@ -91,10 +100,10 @@ describe("marketing claims registry & audit (S10.3 / S10.4 — G10 Content Integ
   it("exports properly structured substantiated grouped constants for page consumption", () => {
     expect(heroProofStats.map((s) => s.rawText)).toEqual([
       "100% in-browser",
-      "30+ lessons",
-      "60fps animation",
+      "30 lessons",
+      "59 practice questions",
     ]);
-    expect(authHeroStats.map((s) => s.value)).toEqual(["100%", "30+", "60fps"]);
+    expect(authHeroStats.map((s) => s.value)).toEqual(["100%", "30", "59"]);
 
     expect(campusHeroStats.map((s) => s.rawText)).toEqual([
       "CS1 & CS2 syllabus ready",

@@ -28,7 +28,7 @@ function runProblem(problem: Problem, solution: string): WorkerMessage {
   try {
     const js = stripTypes(solution);
     const entry = entryName(js)!;
-    new Function("self", workerSource(js, entry, problem.io))(mockSelf);
+    new Function("self", workerSource(js, entry, problem.io, problem.judge))(mockSelf);
 
     let message: unknown = null;
     mockSelf.postMessage = (data: unknown) => {
@@ -52,7 +52,7 @@ function rowsOf(message: WorkerMessage): WorkerRows {
 function expectAccepted(slug: string, solution: string): void {
   const problem = getProblem(slug)!;
   expect(problem, `${slug} is not in the catalog`).toBeDefined();
-  const results = toResults(problem.tests, rowsOf(runProblem(problem, solution)));
+  const results = toResults(problem.tests, rowsOf(runProblem(problem, solution)), problem.judge);
   const failures = results
     .filter((r) => r.outcome !== "pass")
     .map((r) => `${r.id}: ${r.outcome} actual=${r.actual} expected=${r.expected}`);
@@ -84,7 +84,7 @@ describe("catalog io descriptors match their tests", () => {
   const withIo = getProblems().filter((p) => p.io);
 
   it("declares io on exactly the problems whose starter code names a node class", () => {
-    const needsIo = getProblems().filter((p) => /TreeNode|ListNode/.test(p.starterCode.ts));
+    const needsIo = getProblems().filter((p) => /TreeNode|ListNode|_Node/.test(p.starterCode.ts));
     expect(withIo.map((p) => p.slug).sort()).toEqual(needsIo.map((p) => p.slug).sort());
   });
 
@@ -269,7 +269,7 @@ describe("marshalling rejects wrong answers rather than passing everything", () 
       rowsOf(runProblem(problem, "function reverseList(head) { return head; }")),
     );
     // [] reversed is still [], so the empty case legitimately passes.
-    expect(results.filter((r) => r.outcome === "fail").length).toBe(2);
+    expect(results.slice(0, 3).map((r) => r.outcome)).toEqual(["fail", "fail", "pass"]);
     expect(summarize(results).verdict).toBe("failed");
   });
 
@@ -279,7 +279,8 @@ describe("marshalling rejects wrong answers rather than passing everything", () 
       problem.tests,
       rowsOf(runProblem(problem, "function maxDepth(root) { return 1; }")),
     );
-    expect(results.every((r) => r.outcome === "fail")).toBe(true);
+    expect(results.slice(0, 2).map((r) => r.outcome)).toEqual(["fail", "fail"]);
+    expect(summarize(results).verdict).toBe("failed");
   });
 
   it("reports a thrown error instead of silently accepting", () => {

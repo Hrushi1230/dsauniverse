@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ProblemIo, ProblemTest } from "@/content/types";
+import type { Problem, ProblemTest } from "@/content/types";
 import {
   entryName,
   stripTypes,
@@ -28,10 +28,12 @@ const idleResults = (tests: ProblemTest[]): TestResult[] => toResults(tests, [])
  * Executes user code against a problem's tests inside a throwaway Web Worker
  * with a hard timeout, so an infinite loop can never freeze the page.
  *
- * `io` is the problem's argument marshalling descriptor — pass it for problems
- * whose starter code declares `TreeNode`/`ListNode` parameters.
+ * The problem says how: `io` builds node arguments, `judge` how to call and compare,
+ * and the starter code names the function or class to grade.
  */
-export function useTestRunner(tests: ProblemTest[], io?: ProblemIo) {
+export function useTestRunner(problem: Problem) {
+  const { tests, io, judge } = problem;
+  const wanted = entryName(problem.starterCode.js);
   const [state, setState] = useState<RunnerState>({
     status: "idle",
     results: idleResults(tests),
@@ -71,7 +73,7 @@ export function useTestRunner(tests: ProblemTest[], io?: ProblemIo) {
 
       if (lang === "py") {
         return fail(
-          "Python runs in the reader only for now — switch to JavaScript or TypeScript to run the tests.",
+          "Python can't be run here yet. Switch to JavaScript or TypeScript to run the tests.",
         );
       }
       if (typeof window === "undefined" || typeof Worker === "undefined") {
@@ -84,16 +86,16 @@ export function useTestRunner(tests: ProblemTest[], io?: ProblemIo) {
       } catch {
         return fail("Could not parse your TypeScript. Try the JavaScript tab.");
       }
-      const entry = entryName(js);
+      const entry = entryName(js, wanted);
       if (!entry)
-        return fail("No function declaration found — keep the provided function signature.");
+        return fail(`Nothing to run: keep ${wanted ?? "the function"} from the starter code.`);
 
       cleanup();
       setState({ status: "running", results: idleResults(selected), summary: null, error: null });
 
       return new Promise<RunnerState>((resolve) => {
         const url = URL.createObjectURL(
-          new Blob([workerSource(js, entry, io)], { type: "text/javascript" }),
+          new Blob([workerSource(js, entry, io, judge)], { type: "text/javascript" }),
         );
         const worker = new Worker(url);
         workerRef.current = worker;
@@ -118,7 +120,7 @@ export function useTestRunner(tests: ProblemTest[], io?: ProblemIo) {
             });
             return;
           }
-          const results = toResults(selected, data.results);
+          const results = toResults(selected, data.results, judge);
           finish({ status: "done", results, summary: summarize(results), error: null });
         };
 
@@ -143,7 +145,7 @@ export function useTestRunner(tests: ProblemTest[], io?: ProblemIo) {
         worker.postMessage({ tests: selected });
       });
     },
-    [cleanup, tests, io],
+    [cleanup, tests, io, judge, wanted],
   );
 
   return { ...state, run, reset };

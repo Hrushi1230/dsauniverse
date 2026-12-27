@@ -130,7 +130,7 @@ function ChallengeResults() {
 
   if (!problem) {
     return (
-      <div className="flex h-screen w-full overflow-hidden bg-background">
+      <div className="flex h-dvh w-full overflow-hidden bg-background">
         <AppSidebar active="Practice" collapsible />
         <div className="flex min-w-0 flex-1 flex-col">
           <AppWorkspaceBar crumbs={["Practice", "Results"]} />
@@ -172,23 +172,23 @@ function ChallengeResults() {
   ];
 
   return (
-    <div className="flex h-screen w-full overflow-hidden bg-background">
+    <div className="flex h-dvh w-full overflow-hidden bg-background">
       <AppSidebar active="Practice" collapsible />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AppWorkspaceBar crumbs={["Practice", problem.title, "Results"]} />
 
-        <main className="flex min-h-0 flex-1 items-start justify-center overflow-hidden px-6 py-4">
-          <section className="relative w-full max-w-[900px] rounded-2xl border border-hairline bg-card px-8 pb-6 pt-5">
+        <main className="flex min-h-0 flex-1 items-start justify-center overflow-y-auto px-6 py-4 max-sm:px-4">
+          <section className="relative w-full max-w-[900px] rounded-2xl border border-hairline bg-card px-8 pb-6 pt-5 max-sm:px-4">
             <Flecks />
 
             {/* Header */}
-            <div className="relative flex items-center justify-center gap-6">
+            <div className="relative flex items-center justify-center gap-6 max-sm:flex-col max-sm:gap-3 max-sm:text-center">
               <span className="flex h-[74px] w-[74px] shrink-0 items-center justify-center rounded-full bg-primary-tint">
                 <Check className="h-9 w-9 text-primary" strokeWidth={2.4} />
               </span>
               <div>
-                <h1 className="flex items-baseline gap-1.5 font-mono text-[38px] font-medium leading-none tracking-tight text-foreground">
+                <h1 className="flex items-baseline gap-1.5 font-mono text-[38px] max-sm:justify-center max-sm:text-[26px] font-medium leading-none tracking-tight text-foreground">
                   All tests passed
                   <span className="h-[9px] w-[9px] rounded-[2px] bg-primary" />
                 </h1>
@@ -201,7 +201,7 @@ function ChallengeResults() {
             </div>
 
             {/* Stats */}
-            <div className="mt-6 grid grid-cols-4 gap-4">
+            <div className="mt-6 grid grid-cols-4 gap-4 max-sm:grid-cols-2 max-sm:gap-3">
               {stats.map((s) => (
                 <div
                   key={s.label}
@@ -228,11 +228,11 @@ function ChallengeResults() {
             </div>
 
             {/* Complexity */}
-            <div className="mt-4 flex items-center gap-5 rounded-2xl border border-hairline bg-card px-5 py-4">
+            <div className="mt-4 flex items-center gap-5 rounded-2xl max-md:flex-wrap max-md:gap-4 border border-hairline bg-card px-5 py-4">
               <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary-tint">
                 <LineChart className="h-5 w-5 text-primary" strokeWidth={1.9} />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-md:basis-[calc(100%-60px)]">
                 <div className="font-mono text-[12.5px] text-muted-foreground">Complexity</div>
                 <div className="mt-0.5 font-mono text-[19px] font-medium text-foreground">
                   Time {algorithm?.timeAvg ?? "O(n)"} <span className="text-primary">·</span> Space{" "}
@@ -249,11 +249,11 @@ function ChallengeResults() {
             </div>
 
             {/* XP strip */}
-            <div className="mt-4 flex items-center gap-4 rounded-2xl border border-hairline bg-primary-tint/50 px-5 py-3.5">
+            <div className="mt-4 flex items-center gap-4 rounded-2xl max-md:flex-wrap max-md:justify-between border border-hairline bg-primary-tint/50 px-5 py-3.5">
               <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary">
                 <Star className="h-4.5 w-4.5 text-primary-foreground" strokeWidth={1.9} />
               </span>
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 max-md:basis-[calc(100%-56px)]">
                 <div className="font-mono text-[13.5px] text-foreground">
                   Lvl {level} <span className="text-primary">·</span>{" "}
                   <span className="text-muted-foreground">
@@ -275,7 +275,7 @@ function ChallengeResults() {
             {/* What's next */}
             <div className="mt-4 rounded-2xl border border-hairline bg-card p-4">
               <h2 className="text-[15px] font-semibold text-foreground">What&rsquo;s next</h2>
-              <div className="mt-3 grid grid-cols-2 gap-4">
+              <div className="mt-3 grid grid-cols-2 gap-4 max-md:grid-cols-1">
                 {[
                   nextProblem
                     ? {
@@ -336,7 +336,7 @@ function ChallengeResults() {
             </div>
 
             {/* Footer buttons */}
-            <div className="mt-5 flex items-center">
+            <div className="mt-5 flex items-center max-md:flex-col-reverse max-md:items-stretch max-md:gap-3 max-md:*:justify-center">
               <Link
                 to="/practice/$slug"
                 params={{ slug: problem.slug }}
@@ -347,7 +347,7 @@ function ChallengeResults() {
               <Link
                 to="/algorithms/$slug"
                 params={{ slug: problem.algorithmSlug }}
-                className="mx-auto inline-flex h-11 items-center rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint"
+                className="mx-auto inline-flex h-11 max-md:mx-0 items-center rounded-xl border border-primary bg-card px-6 font-sans text-[14px] font-medium text-primary hover:bg-primary-tint"
               >
                 View walkthrough
               </Link>

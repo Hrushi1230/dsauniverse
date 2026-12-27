@@ -17,7 +17,7 @@ export function SpeedControl({ className }: SpeedControlProps): React.ReactEleme
       role="radiogroup"
       aria-label="Playback speed"
       className={cn(
-        "relative flex h-6 w-32 items-center max-md:h-11 max-md:w-56 pointer-coarse:h-11",
+        "relative flex h-6 w-28 items-center max-md:h-11 max-md:w-56 pointer-coarse:h-11",
         className,
       )}
     >
