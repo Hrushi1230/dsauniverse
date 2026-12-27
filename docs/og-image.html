@@ -1,0 +1,128 @@
+<!doctype html>
+<!--
+  Source of public/og-image.png, the picture shown when an Algora link is shared.
+  Open at 1200 x 630 and screenshot. Colours are the tokens in src/styles.css.
+-->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Algora link preview</title>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;600&family=JetBrains+Mono:wght@500;600&display=swap"
+    />
+    <style>
+      body {
+        margin: 0;
+        width: 1200px;
+        height: 630px;
+        overflow: hidden;
+        background: #f7f9f8;
+        color: #0e1513;
+        font-family: "Instrument Sans", sans-serif;
+        position: relative;
+      }
+      .copy {
+        position: absolute;
+        left: 72px;
+        top: 72px;
+        bottom: 72px;
+        width: 500px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font:
+          500 40px "JetBrains Mono",
+          monospace;
+        letter-spacing: -0.02em;
+      }
+      h1 {
+        margin: 0;
+        font-weight: 600;
+        font-size: 88px;
+        line-height: 1;
+        letter-spacing: -0.035em;
+      }
+      h1 span {
+        color: #0e9c86;
+      }
+      p {
+        margin: 0;
+        font-size: 30px;
+        line-height: 1.35;
+        color: #5b6763;
+      }
+      .card {
+        position: absolute;
+        left: 620px;
+        top: 56px;
+        width: 522px;
+        height: 516px;
+        background: #ffffff;
+        border: 2px solid #e4e9e7;
+        border-radius: 32px;
+      }
+      text {
+        font:
+          600 30px "JetBrains Mono",
+          monospace;
+        text-anchor: middle;
+        dominant-baseline: central;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="copy">
+      <div class="brand">
+        <svg width="56" height="56" viewBox="0 0 32 32" fill="none">
+          <line x1="8" y1="22" x2="24" y2="10" stroke="#0e9c86" stroke-width="2" />
+          <circle cx="8" cy="22" r="4" fill="#fff" stroke="#0e9c86" stroke-width="2" />
+          <circle cx="24" cy="10" r="4" fill="#0e9c86" stroke="#0e9c86" stroke-width="2" />
+        </svg>
+        algora
+      </div>
+      <h1>See the algorithm think<span>.</span></h1>
+      <p>Data structures and algorithms, one animated step at a time.</p>
+    </div>
+    <div class="card">
+      <svg width="522" height="516" viewBox="0 0 522 516" fill="none">
+        <g stroke="#c9d2cf" stroke-width="4">
+          <path d="M261 88 141 220M141 220 81 352M141 220 201 352M381 220 441 352" />
+        </g>
+        <g stroke="#0e9c86" stroke-width="7">
+          <path d="M261 88 381 220 321 352" />
+        </g>
+        <g fill="#eef2f1" stroke="#c9d2cf" stroke-width="3">
+          <circle cx="141" cy="220" r="40" />
+          <circle cx="81" cy="352" r="40" />
+          <circle cx="201" cy="352" r="40" />
+          <circle cx="441" cy="352" r="40" />
+        </g>
+        <g fill="#b8ded6" stroke="#0b7f6d" stroke-width="3">
+          <circle cx="261" cy="88" r="40" />
+          <circle cx="381" cy="220" r="40" />
+        </g>
+        <circle cx="321" cy="352" r="52" fill="#ffffff" stroke="#b8ded6" stroke-width="6" />
+        <circle cx="321" cy="352" r="42" fill="#0e9c86" />
+        <g fill="#5b6763">
+          <text x="141" y="220">30</text>
+          <text x="81" y="352">20</text>
+          <text x="201" y="352">40</text>
+          <text x="441" y="352">80</text>
+        </g>
+        <g fill="#0b4f44">
+          <text x="261" y="88">50</text>
+          <text x="381" y="220">70</text>
+        </g>
+        <text x="321" y="352" fill="#ffffff">60</text>
+        <rect x="32" y="430" width="458" height="58" rx="18" fill="#e6f5f2" />
+        <text x="261" y="460" fill="#0b4f44" style="font-size: 25px">find 60: 50 → 70 → 60</text>
+      </svg>
+    </div>
+  </body>
+</html>

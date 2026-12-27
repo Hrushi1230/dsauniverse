@@ -103,7 +103,7 @@ export const Route = createFileRoute("/explore")({
           "Filter and open step-through visualizers for BFS, Dijkstra, Quicksort, DP tables and more.",
       },
       { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
 });

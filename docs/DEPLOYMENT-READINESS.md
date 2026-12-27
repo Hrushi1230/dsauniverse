@@ -197,10 +197,10 @@ deploy from git today ships the old code. And because the repo syncs to Lovable
    with the largest effect.
 4. **No `sitemap.xml`** (verified 404) despite a `robots.txt` that explicitly welcomes
    Googlebot, Bingbot, Twitterbot and facebookexternalhit.
-5. **No `og:image`.** [\_\_root.tsx](../src/routes/__root.tsx) sets
+5. **No `og:image`.** _Fixed: `public/og-image.png`, drawn from [og-image.html](og-image.html)._ [\_\_root.tsx](../src/routes/__root.tsx) sets
    `twitter:card: summary_large_image` with no image to fill it, so every shared link renders as
    a blank card. Self-inflicted first-impression damage.
-6. **`/dev/engine` is publicly reachable.** It carries `robots: noindex, nofollow`, so it will
+6. **`/dev/engine` is publicly reachable.** _Fixed: outside a dev server the route is not found._ It carries `robots: noindex, nofollow`, so it will
    not be indexed, but an internal regression harness is served on the production domain. Gate
    it or drop the route from the production build.
 7. **Auth routes are five dead ends.** `/login`, `/auth`, `/forgot-password`, `/reset-password`,

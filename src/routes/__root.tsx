@@ -10,6 +10,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
+import { PREVIEW_IMAGE } from "../data/site";
 import { Toaster } from "../components/ui/sonner";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { MotionConfig } from "framer-motion";
@@ -93,7 +94,15 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "Gamified algorithm mastery through synchronized visualization, code, and plain-English explanation.",
       },
       { property: "og:type", content: "website" },
+      { property: "og:site_name", content: "Algora" },
+      { property: "og:image", content: PREVIEW_IMAGE.url },
+      { property: "og:image:type", content: "image/png" },
+      { property: "og:image:width", content: String(PREVIEW_IMAGE.width) },
+      { property: "og:image:height", content: String(PREVIEW_IMAGE.height) },
+      { property: "og:image:alt", content: PREVIEW_IMAGE.alt },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: PREVIEW_IMAGE.url },
+      { name: "twitter:image:alt", content: PREVIEW_IMAGE.alt },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

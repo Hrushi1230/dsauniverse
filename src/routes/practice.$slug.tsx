@@ -59,7 +59,7 @@ export const Route = createFileRoute("/practice/$slug")({
         { property: "og:title", content: `${problem.title} practice challenge — Algora` },
         { property: "og:description", content: description },
         { property: "og:type", content: "website" },
-        { name: "twitter:card", content: "summary" },
+        { name: "twitter:card", content: "summary_large_image" },
       ],
     };
   },

@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { referenceSolutions } from "../src/lib/__tests__/referenceSolutions";
 import { algorithms } from "../src/data/algorithms";
+import { PREVIEW_IMAGE } from "../src/data/site";
 import { UNBUILT_PAGES } from "../src/lib/unbuilt";
 
 /** Everything the site offers must work, and nothing may claim what does not exist. */
@@ -65,6 +66,25 @@ test("every quoted lesson count is the number of lessons a student can open", as
     }
   }
   expect(quoted).toBeGreaterThanOrEqual(3);
+});
+
+test("a shared link shows one large preview picture", async ({ page, request }) => {
+  for (const path of ["/", "/explore", "/algorithms/bubble-sort", "/practice/two-sum"]) {
+    const html = await (await request.get(path)).text();
+    expect(html.match(/property="og:image"/g), path).toHaveLength(1);
+    expect(html, path).toContain(`property="og:image" content="${PREVIEW_IMAGE.url}"`);
+    expect(html.match(/name="twitter:card" content="[^"]+"/g), path).toEqual([
+      'name="twitter:card" content="summary_large_image"',
+    ]);
+  }
+  await page.goto("/");
+  const size = await page.evaluate(async (src) => {
+    const image = new Image();
+    image.src = src;
+    await image.decode();
+    return [image.naturalWidth, image.naturalHeight];
+  }, new URL(PREVIEW_IMAGE.url).pathname);
+  expect(size).toEqual([PREVIEW_IMAGE.width, PREVIEW_IMAGE.height]);
 });
 
 test("starting needs only a name, which the app then uses", async ({ page }) => {
