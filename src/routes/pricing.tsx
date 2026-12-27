@@ -2,7 +2,6 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Check } from "lucide-react";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
 import { algorithms } from "@/content/algorithms";
-import { lessons } from "@/content/lessons";
 import { problems } from "@/content/problems";
 
 export const Route = createFileRoute("/pricing")({
@@ -25,7 +24,7 @@ export const Route = createFileRoute("/pricing")({
 });
 
 const INCLUDED = [
-  `${algorithms.length} algorithms and ${lessons.length} lessons`,
+  `${algorithms.length} lessons, each with its own animation`,
   `${problems.length} practice questions, each with its own animation`,
   "Answer checking for JavaScript and TypeScript",
   "Spaced-repetition review",

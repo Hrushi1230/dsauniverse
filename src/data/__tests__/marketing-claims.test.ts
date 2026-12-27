@@ -17,14 +17,20 @@ import {
   pricingCatalogClaim,
   universitySocialProofClaim,
 } from "@/data/marketing-claims";
-import { lessons } from "@/data/lessons";
+import { algorithms } from "@/data/algorithms";
 import { problems } from "@/data/problems";
+import { getModule } from "@/engine/registry";
 import type { MetricMarketingClaim } from "@/data/marketing-claims";
 
 describe("claims that are counts", () => {
   it("match the catalog", () => {
     expect(Number(heroProofStats[2]!.value)).toBe(problems.length);
-    expect(Number(heroProofStats[1]!.value)).toBe(lessons.length);
+  });
+
+  it("count only lessons that have a page and an animation, not every written record", () => {
+    const openable = algorithms.filter((a) => getModule(a.slug));
+    expect(Number(heroProofStats[1]!.value)).toBe(openable.length);
+    expect(heroProofStats[1]!.rawText).toBe(`${openable.length} lessons`);
   });
 });
 
@@ -100,10 +106,10 @@ describe("marketing claims registry & audit (S10.3 / S10.4 — G10 Content Integ
   it("exports properly structured substantiated grouped constants for page consumption", () => {
     expect(heroProofStats.map((s) => s.rawText)).toEqual([
       "100% in-browser",
-      "30 lessons",
+      "26 lessons",
       "59 practice questions",
     ]);
-    expect(authHeroStats.map((s) => s.value)).toEqual(["100%", "30", "59"]);
+    expect(authHeroStats.map((s) => s.value)).toEqual(["100%", "26", "59"]);
 
     expect(campusHeroStats.map((s) => s.rawText)).toEqual([
       "CS1 & CS2 syllabus ready",
