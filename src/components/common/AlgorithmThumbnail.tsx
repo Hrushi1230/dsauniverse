@@ -2,7 +2,7 @@ import * as React from "react";
 import * as Icons from "lucide-react";
 import { FrameView } from "@/components/viz/FrameView";
 import { CATEGORY_META, getAlgorithm } from "@/content/algorithms";
-import type { AlgorithmRun } from "@/engine/types";
+import type { AlgorithmRun, Frame } from "@/engine/types";
 import { getModule, getModuleForProblem, hasModule, hasModuleForProblem } from "@/engine/registry";
 import { cn } from "@/lib/utils";
 import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
@@ -44,6 +44,55 @@ function computeRun(slug: string, problemSlug?: string): AlgorithmRun | null {
   return run;
 }
 
+/** Width a frame is drawn at before being shrunk: the narrowest canvas renderers are built for. */
+const STAGE_WIDTH = 340;
+/** Scenes fill the box they are given, so they need one; other renderers set their own height. */
+const SCENE_STAGE = { width: 420, height: 300 };
+
+/**
+ * Draws a frame at full size, then shrinks the finished picture to fit its box.
+ * Letting a renderer lay itself out in a thumbnail-sized box instead makes its
+ * labels collide and cuts off whatever does not fit.
+ */
+function FittedFrame({ frame }: { frame: Frame }): React.ReactElement {
+  const boxRef = React.useRef<HTMLDivElement | null>(null);
+  const stageRef = React.useRef<HTMLDivElement | null>(null);
+  const [scale, setScale] = React.useState<number | null>(null);
+  const isScene = frame.kind === "scene";
+
+  React.useEffect(() => {
+    const box = boxRef.current;
+    const stage = stageRef.current;
+    if (!box || !stage) return;
+    const fit = (): void => {
+      if (stage.offsetHeight === 0) return;
+      setScale(
+        Math.min(1, box.clientWidth / stage.offsetWidth, box.clientHeight / stage.offsetHeight),
+      );
+    };
+    fit();
+    const observer = new ResizeObserver(fit);
+    observer.observe(box);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <div ref={boxRef} className="relative size-full overflow-hidden">
+      <div
+        ref={stageRef}
+        className="absolute left-1/2 top-1/2"
+        style={{
+          ...(isScene ? SCENE_STAGE : { width: STAGE_WIDTH }),
+          transform: `translate(-50%, -50%) scale(${scale ?? 0})`,
+        }}
+      >
+        <FrameView frame={frame} className={isScene ? "size-full" : "w-full"} />
+      </div>
+    </div>
+  );
+}
+
 /** At most three thumbnails may animate at once. */
 let activeAnimations = 0;
 const MAX_CONCURRENT = 3;
@@ -73,7 +122,8 @@ export function AlgorithmThumbnail({
   const hostRef = React.useRef<HTMLDivElement | null>(null);
   const [visible, setVisible] = React.useState(false);
   const [run, setRun] = React.useState<AlgorithmRun | null>(null);
-  const [index, setIndex] = React.useState(0);
+  /* null = at rest */
+  const [index, setIndex] = React.useState<number | null>(null);
   const rafRef = React.useRef<number | null>(null);
   const ownsSlotRef = React.useRef(false);
 
@@ -101,7 +151,7 @@ export function AlgorithmThumbnail({
 
   React.useEffect(() => {
     if (!visible || !runnable) return;
-    setIndex(0);
+    setIndex(null);
     setRun(computeRun(slug, problemSlug));
   }, [visible, runnable, slug, problemSlug]);
 
@@ -141,12 +191,15 @@ export function AlgorithmThumbnail({
 
   const reset = React.useCallback(() => {
     stop();
-    setIndex(0);
+    setIndex(null);
   }, [stop]);
 
   React.useEffect(() => stop, [stop]);
 
-  const frame = run?.steps[Math.min(index, Math.max(0, run.steps.length - 1))]?.frame;
+  /* At rest a card shows the middle of its run: many first steps are still empty (a stack before
+     its first push), and an empty box says nothing about the lesson. */
+  const last = Math.max(0, (run?.steps.length ?? 1) - 1);
+  const frame = run?.steps[Math.min(index ?? Math.ceil(last / 2), last)]?.frame;
 
   return (
     <div
@@ -162,11 +215,7 @@ export function AlgorithmThumbnail({
       )}
     >
       <div className="absolute inset-0 flex items-center justify-center p-2">
-        {frame ? (
-          <FrameView frame={frame} className="max-h-full w-full" />
-        ) : (
-          <CategoryFallback slug={slug} />
-        )}
+        {frame ? <FittedFrame frame={frame} /> : <CategoryFallback slug={slug} />}
       </div>
     </div>
   );

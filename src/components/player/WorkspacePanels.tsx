@@ -5,16 +5,20 @@ import { AnimatePresence, motion } from "framer-motion";
 import { Button } from "@/components/common/Button";
 import { EmptyState } from "@/components/common/EmptyState";
 import { CounterStrip } from "@/components/player/CounterStrip";
+import { trackArrayIdentities } from "@/lib/arrayIdentity";
+import { isSingleStep, stepMotionMs } from "@/lib/motionTiming";
+import { VizTimingContext } from "@/components/viz/vizTiming";
 import { CandidateTrail } from "@/components/player/CandidateTrail";
 import { resolveCodeLine } from "@/engine/builder";
 import { PlaybackBar } from "@/components/player/PlaybackBar";
 import { StepScrubber } from "@/components/player/StepScrubber";
 import { FrameView } from "@/components/viz/FrameView";
-import { legendRows } from "@/components/viz/tokens";
+import { runLegendRows, statesInFrame } from "@/components/viz/tokens";
 import { getAlgorithm } from "@/content/algorithms";
 import { getProblem } from "@/content/problems";
 import type { Algorithm } from "@/content/types";
-import type { AlgorithmModule, InputField, AuxPanel, Frame } from "@/engine/types";
+import type { AlgorithmModule, AuxPanel, Frame } from "@/engine/types";
+import { randomInput } from "@/lib/random-input";
 import { cn } from "@/lib/utils";
 import { rangeSummary } from "@/lib/candidates";
 import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
@@ -280,29 +284,6 @@ export function ExplainPane({ className }: { className?: string }): React.ReactE
 
 /* ---------------- input tab ---------------- */
 
-function randomValue(field: InputField): string {
-  switch (field.kind) {
-    case "numbers": {
-      const count = 8;
-      return Array.from({ length: count }, () => 1 + Math.floor(Math.random() * 98)).join(", ");
-    }
-    case "number": {
-      const span = field.max - field.min;
-      return String(field.min + Math.floor(Math.random() * (span + 1)));
-    }
-    case "select": {
-      const pick = field.options[Math.floor(Math.random() * field.options.length)];
-      return String(pick ?? field.default);
-    }
-    case "text":
-      return String(field.default);
-    case "graph":
-    case "grid":
-    default:
-      return String(field.default);
-  }
-}
-
 export interface InputPaneProps {
   module: AlgorithmModule;
   slug: string;
@@ -421,8 +402,7 @@ export function InputPane({ module: mod, slug, onRun }: InputPaneProps): React.R
           variant="secondary"
           leadingIcon={Dices}
           onClick={() => {
-            const next: Record<string, string> = {};
-            for (const field of mod.inputs) next[field.name] = randomValue(field);
+            const next = randomInput(mod, draft, (n) => Math.floor(Math.random() * n));
             setDraft(next);
             run(next);
           }}
@@ -584,9 +564,132 @@ const FRAME_VIEW_LABEL: Record<Frame["kind"], string> = {
   graph: "Graph view",
   grid: "Grid view",
   table: "Table view",
+  scene: "Scene view",
 };
 
-export interface VisualStageProps {
+export /**
+ * What just happened, in words, directly under the animation. The sentence is
+ * the lesson, so it is large; the longer "why" is one tap away. Height is
+ * reserved for two lines so the canvas above does not jump between steps.
+ */
+interface LegendEntry {
+  state: string;
+  label: string;
+  fill: string;
+  dashed?: boolean;
+}
+
+/** The colour key, one row per state; entries not on screen right now are dimmed. */
+function LegendItems({
+  rows,
+  present,
+}: {
+  rows: readonly LegendEntry[];
+  present: ReadonlySet<string>;
+}): React.ReactElement {
+  return (
+    <>
+      {rows.map((row) => (
+        <span
+          key={row.state}
+          className={cn(
+            "flex items-center gap-2 transition-opacity",
+            !present.has(row.state) && "opacity-40",
+          )}
+        >
+          <span
+            aria-hidden="true"
+            className={cn(
+              "flex h-3 w-3 shrink-0 items-center justify-center rounded-full border border-hairline",
+              row.dashed && "border-dashed border-slate",
+            )}
+            style={{ backgroundColor: row.fill }}
+          />
+          {row.label}
+        </span>
+      ))}
+    </>
+  );
+}
+
+/**
+ * On a tall, wide stage the key sits above the drawing. On a short or narrow one (a 13"
+ * laptop, a phone) it would wrap to two to five rows and take a quarter of the drawing's
+ * height, so it folds into a "Key" button in the sentence card's top row instead.
+ */
+function LegendKey({
+  rows,
+  present,
+}: {
+  rows: readonly LegendEntry[];
+  present: ReadonlySet<string>;
+}): React.ReactElement | null {
+  if (rows.length === 0) return null;
+  return (
+    <details className="group tall:@xl:hidden">
+      <summary className="inline-flex h-8 cursor-pointer list-none items-center rounded-full border border-hairline bg-card px-3 text-[12.5px] font-medium text-accent-strong hover:border-primary/50 pointer-coarse:h-11 [&::-webkit-details-marker]:hidden">
+        Key
+      </summary>
+      <div className="absolute bottom-full left-4 z-30 mb-2 flex w-max max-w-[min(24rem,calc(100%-2rem))] flex-col gap-2 rounded-xl border border-hairline bg-card p-3 font-mono text-[12px] text-ink shadow-sm">
+        <LegendItems rows={rows} present={present} />
+      </div>
+    </details>
+  );
+}
+
+function NarrationCard({
+  notice,
+  headerExtra,
+  legend,
+  present,
+}: {
+  notice?: string;
+  headerExtra?: React.ReactNode;
+  legend: readonly LegendEntry[];
+  present: ReadonlySet<string>;
+}): React.ReactElement | null {
+  const step = useCurrentStep();
+  const index = usePlayerStore((s) => s.index);
+  const total = usePlayerStore((s) => s.run?.steps.length ?? 0);
+  const [showWhy, setShowWhy] = React.useState(false);
+  // A new step starts collapsed, so "Why?" never lingers on a different sentence.
+  React.useEffect(() => setShowWhy(false), [index]);
+  if (!step) return null;
+  return (
+    <section
+      aria-label="What is happening"
+      className="relative z-20 mx-4 mb-2 mt-1 shrink-0 rounded-xl border border-hairline bg-tint px-4 py-2.5 sm:mx-8"
+    >
+      {/* as tall as the "Why?" button even without one, so the drawing keeps its height */}
+      <div className="flex min-h-6 flex-wrap items-center gap-x-4 gap-y-1 pointer-coarse:min-h-9">
+        <span className="font-mono text-[11px] uppercase tracking-wide text-slate">
+          Step {index + 1} of {total}
+        </span>
+        {step.detail ? (
+          <button
+            type="button"
+            onClick={() => setShowWhy((v) => !v)}
+            aria-expanded={showWhy}
+            className="-my-1 min-h-8 text-[12.5px] font-medium text-accent-strong hover:underline pointer-coarse:min-h-11"
+          >
+            {showWhy ? "Hide why" : "Why?"}
+          </button>
+        ) : null}
+        <LegendKey rows={legend} present={present} />
+        {notice ? <span className="text-[12px] text-slate sm:ml-auto">{notice}</span> : null}
+        {headerExtra ? (
+          <span className={cn("min-w-0 max-w-full", !notice && "sm:ml-auto")}>{headerExtra}</span>
+        ) : null}
+      </div>
+      <p className="mt-1 min-h-[3rem] text-[16px] leading-[1.5] text-ink">{step.narration}</p>
+      {showWhy && step.detail ? (
+        <p className="mt-1 text-[13.5px] leading-[1.6] text-slate">{step.detail}</p>
+      ) : null}
+    </section>
+  );
+}
+
+interface VisualStageProps {
   /** Undefined means this slug has no engine module yet. */
   module: AlgorithmModule | undefined;
   algoName: string;
@@ -594,6 +697,12 @@ export interface VisualStageProps {
   showPlaybackBar?: boolean;
   showScrubber?: boolean;
   minHeightClass?: string;
+  /** Shown beside the step number, e.g. that this is a general walkthrough. */
+  notice?: string;
+  /** The stage has a height of its own (it does not grow with its contents), so the drawing may fill it exactly. */
+  canvasBounded?: boolean;
+  /** A small control placed in the sentence card's top row (costs no height). */
+  headerExtra?: React.ReactNode;
   className?: string;
 }
 
@@ -602,7 +711,10 @@ export function VisualStage({
   algoName,
   showPlaybackBar = true,
   showScrubber = true,
-  minHeightClass = "min-h-[420px]",
+  minHeightClass = "min-h-[260px] lg:tall:min-h-0",
+  notice,
+  headerExtra,
+  canvasBounded = false,
   className,
 }: VisualStageProps): React.ReactElement {
   const step = useCurrentStep();
@@ -610,12 +722,89 @@ export function VisualStage({
   const index = usePlayerStore((s) => s.index);
 
   const frame = step?.frame;
-  const legend = frame && run ? legendRows(frame, run.slug) : [];
+  // Motion budget for this step: shrinks with speed, and only one-step moves
+  // animate. Scrub, First/Last and a new run jump to the finished state.
+  const speed = usePrefsStore((s) => s.playbackSpeed);
+  const prevIndex = React.useRef<{ run: unknown; index: number } | null>(null);
+  const previous =
+    prevIndex.current && prevIndex.current.run === run ? prevIndex.current.index : null;
+  const timing = React.useMemo(
+    () => ({
+      motionMs: stepMotionMs(speed),
+      jump: !isSingleStep(previous, index) && previous !== index,
+    }),
+    [speed, previous, index],
+  );
+  React.useEffect(() => {
+    prevIndex.current = { run, index };
+  });
+  // One pass over the run gives every array element a stable id, so a value
+  // that changes slot slides there (computed once per run, not per step).
+  const arrayIds = React.useMemo(
+    () =>
+      run
+        ? trackArrayIdentities(
+            run.steps.map((s) =>
+              s.frame.kind === "array"
+                ? s.frame.values
+                : s.frame.kind === "tree"
+                  ? s.frame.nodes.map((n) => n.label)
+                  : null,
+            ),
+          )
+        : [],
+    [run],
+  );
+  // The run's whole vocabulary, so the legend never changes height mid-run; entries
+  // not on screen right now are dimmed. A very long vocabulary falls back to only
+  // what is showing, so the legend cannot eat the canvas.
+  const runLegend = React.useMemo(
+    () =>
+      run
+        ? runLegendRows(
+            run.steps.map((st) => st.frame),
+            run.slug,
+          )
+        : [],
+    [run],
+  );
+  const presentStates = frame ? statesInFrame(frame) : new Set<string>();
+  const legend =
+    runLegend.length > 7 ? runLegend.filter((r) => presentStates.has(r.state)) : runLegend;
   const viewLabel = frame ? FRAME_VIEW_LABEL[frame.kind] : "Visualization";
   // Pointers and ranges only exist on array frames; the other kinds carry their
   // state in the aux panels already rendered on the left.
   const pointers = frame?.kind === "array" ? frame.pointers : [];
   const ranges = frame?.kind === "array" ? frame.ranges : [];
+  // Mirrors the kinds rendered below, so an empty column never steals width.
+  const hasPanels = (step?.aux ?? []).some(
+    (p) =>
+      p.kind === "queue" ||
+      p.kind === "stack" ||
+      p.kind === "cost" ||
+      (p.kind === "keyvalue" && p.label === "Visited order"),
+  );
+
+  // The side-panel column scrolls when its panels outgrow a short stage. Fade its bottom
+  // edge ONLY while there is really more below, so a panel that fits is never dimmed.
+  const panelColumnRef = React.useRef<HTMLDivElement | null>(null);
+  const [moreBelow, setMoreBelow] = React.useState(false);
+  React.useEffect(() => {
+    const el = panelColumnRef.current;
+    if (!el) {
+      setMoreBelow(false);
+      return;
+    }
+    const update = (): void => setMoreBelow(el.scrollHeight - el.scrollTop - el.clientHeight > 12);
+    update();
+    el.addEventListener("scroll", update, { passive: true });
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    ro?.observe(el);
+    return () => {
+      el.removeEventListener("scroll", update);
+      ro?.disconnect();
+    };
+  }, [step?.aux, hasPanels]);
 
   if (!mod) {
     return (
@@ -632,7 +821,7 @@ export function VisualStage({
   return (
     <div
       className={cn(
-        "flex min-w-0 flex-col rounded-2xl border border-hairline bg-card shadow-sm relative overflow-hidden",
+        "@container flex min-w-0 flex-col rounded-2xl border border-hairline bg-card shadow-sm relative overflow-clip",
         className,
       )}
     >
@@ -640,183 +829,211 @@ export function VisualStage({
         {step ? `Step ${index + 1} of ${run?.steps.length ?? 0}: ${step.narration}` : ""}
       </div>
 
-      {/* Floating Left Panels (Queue/Visited) */}
-      <div className="absolute left-6 top-16 flex flex-col gap-4 z-10 pointer-events-none">
-        {step?.aux?.map((panel, panelIndex) => {
-          if (panel.kind === "queue" || panel.kind === "stack") {
-            return (
-              <div
-                key={`queue-${panelIndex}`}
-                className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[200px] pointer-events-auto"
-              >
-                <span className="mb-2 font-mono text-[12px] font-semibold text-ink flex items-center gap-2">
-                  <svg
-                    aria-hidden="true"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    className="text-primary"
-                  >
-                    <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
-                    <line x1="9" y1="3" x2="9" y2="21" />
-                  </svg>
-                  {panel.label}
-                </span>
-                <span className="font-mono text-[10px] text-slate uppercase mb-1">↑ Front</span>
-                <div className="flex gap-2 min-h-[40px] items-center">
-                  {panel.items.map((item, i) => (
-                    <motion.div
-                      key={item.id}
-                      layout
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      className="flex h-9 w-9 items-center justify-center rounded-md border border-[#F2DEB4] bg-[#FDF5E6] font-mono text-[14px] text-ink shadow-sm"
-                    >
-                      {item.label}
-                    </motion.div>
-                  ))}
-                  {panel.items.length === 0 && (
-                    <span className="text-slate/50 text-xs italic">Empty</span>
-                  )}
-                </div>
-                <span className="font-mono text-[10px] text-slate uppercase mt-1">↓ Back</span>
-              </div>
-            );
-          }
-          /* Cost of each input item at the current candidate answer, plus the
-             total against its budget. Only "binary search the answer" modules
-             emit this kind, so no existing visualizer changes. */
-          if (panel.kind === "cost") {
-            return (
-              <div
-                key={`cost-${panelIndex}`}
-                className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[200px] pointer-events-auto"
-              >
-                <span className="mb-2 font-mono text-[12px] font-semibold text-ink">
-                  {panel.label}
-                </span>
-                <ul className="flex flex-col gap-1">
-                  {panel.rows.map((row) => (
-                    <li
-                      key={row.id}
-                      className="flex items-baseline justify-between gap-2 font-mono text-[11px]"
-                    >
-                      <span className="text-slate">{row.item}</span>
-                      <span className="tabular-nums text-ink">{row.cost}</span>
-                    </li>
-                  ))}
-                </ul>
-                {panel.total ? (
-                  <div className="mt-2 flex flex-col gap-1 border-t border-hairline pt-2 font-mono text-[11px]">
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-slate">{panel.total.label}</span>
-                      <span
-                        className={cn(
-                          "tabular-nums font-semibold",
-                          panel.total.ok ? "text-primary" : "text-error",
-                        )}
-                      >
-                        {panel.total.value}
-                      </span>
-                    </span>
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-slate">allowed</span>
-                      <span className="tabular-nums text-ink">
-                        {panel.total.budget}
-                        {/* Never colour alone: the verdict carries a glyph too (S7.2). */}
-                        <span aria-hidden="true" className="ml-1">
-                          {panel.total.ok ? "✓" : "✕"}
-                        </span>
-                      </span>
-                    </span>
-                    <span className="sr-only">
-                      {panel.total.ok ? "within the budget" : "over the budget"}
-                    </span>
-                  </div>
-                ) : null}
-              </div>
-            );
-          }
-          if (panel.kind === "keyvalue" && panel.label === "Visited order") {
-            return (
-              <div
-                key={`visited-${panelIndex}`}
-                className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[240px] pointer-events-auto mt-2"
-              >
-                <span className="mb-2 font-mono text-[12px] font-semibold text-ink">
-                  Visited order
-                </span>
-                <div className="flex flex-wrap items-center gap-1.5 min-h-[28px]">
-                  {panel.rows.map((row, i) => (
-                    <React.Fragment key={row.k}>
-                      <motion.div
-                        layout
-                        initial={{ opacity: 0, scale: 0.8 }}
-                        animate={{ opacity: 1, scale: 1 }}
-                        className="flex h-6 w-6 items-center justify-center rounded-full border border-primary/20 bg-tint font-mono text-[11px] text-ink"
-                      >
-                        {row.v}
-                      </motion.div>
-                      {i < panel.rows.length - 1 && (
-                        <ArrowRight size={12} className="text-primary/40" />
-                      )}
-                    </React.Fragment>
-                  ))}
-                  {panel.rows.length === 0 && (
-                    <span className="text-slate/50 text-xs italic">None</span>
-                  )}
-                </div>
-              </div>
-            );
-          }
-          return null;
-        })}
-      </div>
-
-      {/* Floating Legend (Top Right) — derived from the frame on screen */}
+      {/* View label and legend — both reflect the frame actually rendered */}
+      {/* The frame type is not something a student needs to read; it stays for screen readers. */}
+      <span className="sr-only">{viewLabel}</span>
       {legend.length > 0 && (
-        <div className="absolute right-6 top-16 flex flex-col gap-2.5 rounded-xl border border-hairline bg-white/80 p-4 shadow-sm backdrop-blur-sm z-10 font-mono text-[11px] text-ink pointer-events-none">
-          {legend.map((row) => (
-            <span key={row.state} className="flex items-center gap-3">
-              <span
-                aria-hidden="true"
-                className="flex h-3 w-3 shrink-0 items-center justify-center rounded-full border border-hairline"
-                style={{ backgroundColor: row.fill }}
-              />
-              {row.label}
-            </span>
-          ))}
+        <div className="relative z-20 hidden flex-wrap items-center gap-3 px-4 pb-0 pt-3 tall:@xl:flex">
+          <div className="flex flex-row flex-wrap gap-x-5 gap-y-2 rounded-xl border border-hairline bg-card px-3 py-2 font-mono text-[12px] text-ink">
+            <LegendItems rows={legend} present={presentStates} />
+          </div>
         </div>
       )}
 
-      {/* View label — reflects the frame actually rendered */}
-      <div className="flex items-center justify-between p-4 pb-0 relative z-20">
-        <div className="flex items-center gap-2">
-          <span className="inline-flex h-8 items-center gap-2 rounded-full border border-hairline bg-white px-4 font-mono text-[12px] text-slate shadow-sm">
-            {viewLabel}
-          </span>
+      {/* Panels sit beside the canvas, never on top of it */}
+      <div className="flex min-h-0 flex-1 flex-col @xl:flex-row">
+        {hasPanels && (
+          <div
+            ref={panelColumnRef}
+            className={cn(
+              "z-10 flex flex-row flex-wrap gap-4 px-4 pt-4 @xl:w-[256px] @xl:shrink-0 @xl:flex-col @xl:flex-nowrap @xl:overflow-y-auto @xl:pb-2 @xl:pr-0",
+              moreBelow &&
+                "@xl:[mask-image:linear-gradient(to_bottom,black_calc(100%-28px),transparent)]",
+            )}
+          >
+            {step?.aux?.map((panel, panelIndex) => {
+              if (panel.kind === "queue" || panel.kind === "stack") {
+                return (
+                  <div
+                    key={`queue-${panelIndex}`}
+                    className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[200px] max-w-full pointer-events-auto @xl:w-full"
+                  >
+                    <span className="mb-2 font-mono text-[12px] font-semibold text-ink flex items-center gap-2">
+                      <svg
+                        aria-hidden="true"
+                        width="14"
+                        height="14"
+                        viewBox="0 0 24 24"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth="2"
+                        className="text-primary"
+                      >
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+                        <line x1="9" y1="3" x2="9" y2="21" />
+                      </svg>
+                      {panel.label}
+                    </span>
+                    <span className="font-mono text-[10px] text-slate uppercase mb-1">↑ Front</span>
+                    <div className="flex gap-2 min-h-[40px] items-center">
+                      {panel.items.map((item, i) => (
+                        <motion.div
+                          key={item.id}
+                          layout
+                          initial={{ opacity: 0, scale: 0.8 }}
+                          animate={{ opacity: 1, scale: 1 }}
+                          className="flex h-9 w-9 items-center justify-center rounded-md border border-[#F2DEB4] bg-[#FDF5E6] font-mono text-[14px] text-ink shadow-sm"
+                        >
+                          {item.label}
+                        </motion.div>
+                      ))}
+                      {panel.items.length === 0 && (
+                        <span className="text-slate/50 text-xs italic">Empty</span>
+                      )}
+                    </div>
+                    <span className="font-mono text-[10px] text-slate uppercase mt-1">↓ Back</span>
+                  </div>
+                );
+              }
+              /* Cost of each input item at the current candidate answer, plus the
+             total against its budget. Only "binary search the answer" modules
+             emit this kind, so no existing visualizer changes. */
+              if (panel.kind === "cost") {
+                return (
+                  <div
+                    key={`cost-${panelIndex}`}
+                    className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[200px] max-w-full pointer-events-auto @xl:w-full"
+                  >
+                    <span className="mb-2 font-mono text-[13px] font-semibold text-ink">
+                      {panel.label}
+                    </span>
+                    <ul className="flex flex-col gap-1">
+                      {panel.rows.map((row) => (
+                        <li
+                          key={row.id}
+                          className="flex items-baseline justify-between gap-2 font-mono text-[12px]"
+                        >
+                          <span className="text-slate">{row.item}</span>
+                          <span className="tabular-nums text-ink">{row.cost}</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {panel.total ? (
+                      <div className="mt-2 flex flex-col gap-1 border-t border-hairline pt-2 font-mono text-[12px]">
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="text-slate">{panel.total.label}</span>
+                          <span
+                            className={cn(
+                              "tabular-nums font-semibold",
+                              panel.total.ok
+                                ? "text-primary"
+                                : panel.total.progress
+                                  ? "text-ink"
+                                  : "text-error",
+                            )}
+                          >
+                            {panel.total.value}
+                          </span>
+                        </span>
+                        <span className="flex items-baseline justify-between gap-2">
+                          <span className="text-slate">{panel.total.budgetLabel ?? "allowed"}</span>
+                          <span className="tabular-nums text-ink">
+                            {panel.total.budget}
+                            {/* Never colour alone: the verdict carries a glyph too (S7.2). */}
+                            <span aria-hidden="true" className="ml-1">
+                              {panel.total.ok ? "✓" : panel.total.progress ? "" : "✕"}
+                            </span>
+                          </span>
+                        </span>
+                        <span className="sr-only">
+                          {panel.total.progress
+                            ? panel.total.ok
+                              ? "at or above the target"
+                              : "still below the target"
+                            : panel.total.ok
+                              ? "within the budget"
+                              : "over the budget"}
+                        </span>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              }
+              if (panel.kind === "keyvalue" && panel.label === "Visited order") {
+                return (
+                  <div
+                    key={`visited-${panelIndex}`}
+                    className="flex flex-col rounded-xl border border-hairline bg-white/80 p-3 shadow-sm backdrop-blur-sm w-[240px] max-w-full pointer-events-auto @xl:w-full @xl:mt-2"
+                  >
+                    <span className="mb-2 font-mono text-[12px] font-semibold text-ink">
+                      Visited order
+                    </span>
+                    <div className="flex flex-wrap items-center gap-1.5 min-h-[28px]">
+                      {panel.rows.map((row, i) => (
+                        <React.Fragment key={row.k}>
+                          <motion.div
+                            layout
+                            initial={{ opacity: 0, scale: 0.8 }}
+                            animate={{ opacity: 1, scale: 1 }}
+                            className="flex h-6 w-6 items-center justify-center rounded-full border border-primary/20 bg-tint font-mono text-[11px] text-ink"
+                          >
+                            {row.v}
+                          </motion.div>
+                          {i < panel.rows.length - 1 && (
+                            <ArrowRight size={12} className="text-primary/40" />
+                          )}
+                        </React.Fragment>
+                      ))}
+                      {panel.rows.length === 0 && (
+                        <span className="text-slate/50 text-xs italic">None</span>
+                      )}
+                    </div>
+                  </div>
+                );
+              }
+              return null;
+            })}
+          </div>
+        )}
+
+        {/* Canvas */}
+        <div
+          className={cn(
+            "relative z-0 flex min-w-0 flex-1 items-center justify-center px-4",
+            minHeightClass,
+          )}
+        >
+          {step ? (
+            <VizTimingContext.Provider value={timing}>
+              <FrameView
+                frame={step.frame}
+                className={cn(
+                  "max-h-[max(250px,calc(100svh-430px))] lg:tall:max-h-full",
+                  canvasBounded && "lg:max-h-full",
+                )}
+                arrayIds={arrayIds[index]}
+              />
+            </VizTimingContext.Provider>
+          ) : (
+            <p className="t-small text-slate">Preparing the visualization…</p>
+          )}
         </div>
       </div>
 
-      {/* Canvas */}
-      <div className="flex flex-1 items-center justify-center min-h-0 relative z-0">
-        {step ? (
-          <FrameView frame={step.frame} className="max-h-full" />
-        ) : (
-          <p className="t-small text-slate">Preparing the visualization…</p>
-        )}
-      </div>
+      <NarrationCard
+        notice={notice}
+        headerExtra={headerExtra}
+        legend={legend}
+        present={presentStates}
+      />
 
       {/* Timeline and Playback Controls (Bottom Area) */}
-      <div className="mt-auto flex shrink-0 flex-col pt-4 pb-6 px-8 relative z-20">
+      <div className="relative z-20 mt-auto flex shrink-0 flex-col px-4 pb-2 pt-1 @xl:pb-0 sm:px-8">
         {/* Status strip — mirrors the frame and counters, not hardcoded text.
             Three fixed columns: the outer two are width-locked so the trail in
             the middle cannot shove the pointers or the counters sideways as it
             grows. */}
-        <div className="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 font-mono text-[12px] text-ink mb-6">
+        <div className="mb-2 grid grid-cols-1 items-center gap-3 font-mono text-[12px] text-ink @xl:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] @xl:gap-6">
           <div className="flex min-w-0 items-center gap-6">
             {pointers.length > 0 && (
               <span className="flex items-center gap-2">
@@ -843,7 +1060,7 @@ export function VisualStage({
             )}
             {/* The window's extent is drawn on the array itself; repeating the
                 index range here just doubled it. The size is the useful part. */}
-            {ranges.length > 0 && (
+            {ranges.some((r) => r.label) && (
               <span className="flex min-w-0 items-center gap-2">
                 <svg
                   aria-hidden="true"
@@ -858,28 +1075,27 @@ export function VisualStage({
                   <rect x="3" y="5" width="18" height="14" rx="2" ry="2" />
                   <path d="M3 10h18" />
                 </svg>
-                <span className="truncate tabular-nums">
-                  {ranges.map((r) => rangeSummary(r)).join(" · ")}
+                <span className="break-words tabular-nums">
+                  {ranges
+                    .filter((r) => r.label)
+                    .map((r) => rangeSummary(r))
+                    .join(" · ")}
                 </span>
               </span>
             )}
           </div>
 
           {/* C2: the halving, as a number you can watch shrink. */}
-          <CandidateTrail className="justify-self-center" />
+          <CandidateTrail className="@xl:justify-self-center" />
 
           {/* A5: the engine has always computed these; now they are shown. */}
-          <CounterStrip className="justify-self-end" />
+          <CounterStrip className="@xl:justify-self-end" />
         </div>
 
         <StepScrubber />
-
-        <div className="mt-6 flex justify-center w-full">
-          {showPlaybackBar && (
-            <PlaybackBar className="border-0 bg-transparent p-0 shadow-none static w-full" />
-          )}
-        </div>
       </div>
+
+      {showPlaybackBar && <PlaybackBar docked />}
     </div>
   );
 }

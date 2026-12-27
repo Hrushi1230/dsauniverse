@@ -12,6 +12,19 @@ export function isTypingTarget(target: EventTarget | null): boolean {
 }
 
 /**
+ * True when Space on this element already means "activate it". The player must
+ * leave Space alone there: otherwise focusing "Next step" and pressing Space
+ * toggled playback instead of stepping.
+ */
+export function isActivationTarget(target: EventTarget | null): boolean {
+  if (typeof HTMLElement === "undefined" || !(target instanceof HTMLElement)) return false;
+  const tag = target.tagName.toLowerCase();
+  if (tag === "button" || tag === "a" || tag === "summary") return true;
+  const role = target.getAttribute("role");
+  return role === "button" || role === "tab" || role === "radio" || role === "switch";
+}
+
+/**
  * Pure keyboard event dispatcher for algorithm playback controls.
  * Separated from window listeners to enable rigorous automated unit testing without DOM hacks.
  */
@@ -78,6 +91,8 @@ export function usePlayerKeys(enabled: boolean = true): void {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isTypingTarget(event.target)) return;
+      if ((event.key === " " || event.key === "Spacebar") && isActivationTarget(event.target))
+        return;
 
       const player = storeApi.getState();
       const prefs = usePrefsStore.getState();

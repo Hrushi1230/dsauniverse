@@ -142,9 +142,9 @@ function ExploreCard({
         to="/algorithms/$slug"
         params={params}
         search={linkSearch}
-        className="group flex flex-1 items-start gap-4 px-5 pb-4 pt-5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+        className="group flex flex-1 items-start gap-4 px-5 pb-4 pt-5 max-sm:gap-3.5 max-sm:px-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
       >
-        <div className="h-[112px] w-[150px] shrink-0">
+        <div className="h-[112px] w-[150px] shrink-0 max-sm:h-[96px] max-sm:w-[120px]">
           <AlgorithmThumbnail
             slug={item.thumbnailSlug}
             problemSlug={item.kind === "question" ? item.slug : undefined}
@@ -176,7 +176,7 @@ function ExploreCard({
           to="/algorithms/$slug"
           params={params}
           search={linkSearch}
-          className="ml-2 inline-flex shrink-0 items-center gap-1.5 font-mono text-[12.5px] text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          className="ml-2 inline-flex shrink-0 items-center max-lg:-my-3 max-lg:min-h-11 gap-1.5 font-mono text-[12.5px] text-primary hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
           Open <ArrowRight className="h-3.5 w-3.5" strokeWidth={1.9} />
         </Link>
@@ -298,13 +298,13 @@ function ExplorePage(): React.ReactElement {
     search.sort !== "recommended";
 
   return (
-    <div className="flex h-screen overflow-hidden bg-paper text-foreground">
+    <div className="flex h-dvh overflow-hidden bg-paper text-foreground">
       <AppSidebar active="Explore" />
 
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
         <AppTopBar title="Explore" searchValue={queryInput} onSearchChange={setQueryInput} />
 
-        <main className="flex-1 overflow-y-auto px-8 pb-10 pt-7">
+        <main className="flex-1 overflow-y-auto px-8 pb-10 pt-7 max-sm:px-4 max-sm:pt-5">
           <h1 className="text-[34px] font-semibold leading-none tracking-[-0.025em] text-foreground">
             Explore algorithms
             <TealPeriod />
@@ -315,11 +315,11 @@ function ExplorePage(): React.ReactElement {
 
           {/* Filter bar */}
           <div className="mt-5 rounded-2xl border border-hairline bg-card px-5 py-4">
-            <div className="flex items-start justify-between gap-8">
+            <div className="flex items-start justify-between gap-8 max-md:flex-col-reverse max-md:items-stretch max-md:gap-4">
               <div className="pt-0.5 font-mono text-[12px] text-muted-foreground">Category</div>
 
-              <div className="flex items-end gap-6">
-                <div className="shrink-0">
+              <div className="flex items-end gap-6 max-md:gap-3">
+                <div className="shrink-0 max-md:min-w-0 max-md:flex-1">
                   <label
                     htmlFor="explore-difficulty"
                     className="mb-2 block font-mono text-[12px] text-muted-foreground"
@@ -330,7 +330,7 @@ function ExplorePage(): React.ReactElement {
                     id="explore-difficulty"
                     value={search.difficulty}
                     onChange={(e) => patch({ difficulty: e.target.value, page: 1 })}
-                    className="h-11 w-[136px] rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13.5px] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-[136px] max-md:w-full rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13.5px] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {(["all", ...DIFFICULTIES] as string[]).map((d) => (
                       <option key={d} value={d}>
@@ -340,7 +340,7 @@ function ExplorePage(): React.ReactElement {
                   </select>
                 </div>
 
-                <div className="shrink-0">
+                <div className="shrink-0 max-md:min-w-0 max-md:flex-1">
                   <label
                     htmlFor="explore-sort"
                     className="mb-2 block font-mono text-[12px] text-muted-foreground"
@@ -351,7 +351,7 @@ function ExplorePage(): React.ReactElement {
                     id="explore-sort"
                     value={search.sort}
                     onChange={(e) => patch({ sort: e.target.value as SortKey, page: 1 })}
-                    className="h-11 w-[194px] rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13.5px] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    className="h-11 w-[194px] max-md:w-full rounded-xl border border-hairline bg-card px-3.5 font-mono text-[13.5px] text-foreground hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                   >
                     {SORTS.map((s) => (
                       <option key={s.value} value={s.value}>
@@ -363,7 +363,7 @@ function ExplorePage(): React.ReactElement {
               </div>
             </div>
 
-            <div className="mt-2.5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-2.5 flex flex-wrap items-center gap-2.5 max-sm:-mx-5 max-sm:flex-nowrap max-sm:overflow-x-auto max-sm:px-5">
               {(["all", ...CATEGORY_KEYS] as (Category | "all")[]).map((c) => {
                 const active = activeCategory === c;
                 return (
@@ -373,7 +373,7 @@ function ExplorePage(): React.ReactElement {
                     aria-pressed={active}
                     onClick={() => patch({ category: c === "all" ? [] : [c], page: 1 })}
                     className={[
-                      "h-11 whitespace-nowrap rounded-xl px-5 font-mono text-[13.5px] transition-colors",
+                      "h-11 shrink-0 whitespace-nowrap rounded-xl px-5 font-mono text-[13.5px] transition-colors",
                       active
                         ? "bg-primary text-primary-foreground"
                         : "border border-hairline bg-card text-foreground hover:bg-secondary",
@@ -421,7 +421,7 @@ function ExplorePage(): React.ReactElement {
               {pageCount > 1 && (
                 <nav
                   aria-label="Pagination"
-                  className="mt-8 flex items-center justify-center gap-2.5"
+                  className="mt-8 flex flex-wrap items-center justify-center gap-2.5 max-sm:gap-1"
                 >
                   <button
                     type="button"
@@ -436,7 +436,7 @@ function ExplorePage(): React.ReactElement {
                     p === "gap" ? (
                       <span
                         key={`gap-${i}`}
-                        className="w-8 text-center font-mono text-[13.5px] text-muted-foreground"
+                        className="w-8 text-center max-sm:w-5 font-mono text-[13.5px] text-muted-foreground"
                       >
                         …
                       </span>

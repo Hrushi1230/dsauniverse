@@ -1,3 +1,6 @@
+import { algorithms } from "@/content/algorithms";
+import { lessons } from "@/content/lessons";
+import { problems } from "@/content/problems";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
   Play,
@@ -8,8 +11,7 @@ import {
   ArrowRight,
   Code2,
   BookOpen,
-  Star,
-  Lock,
+  ListChecks,
   MessageSquare,
   Repeat,
   BarChart3,
@@ -285,34 +287,18 @@ export default function VisualizerMarketingPage() {
                 <div className="pt-4 border-t border-hairline mt-2">
                   <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-1">
-                      <button
-                        type="button"
-                        aria-label="Step to start"
-                        className="p-1.5 rounded border border-hairline bg-card text-ink hover:bg-paper transition-colors"
-                      >
+                      <span className="p-1.5 rounded border border-hairline bg-card text-ink">
                         <SkipBack size={13} strokeWidth={1.5} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Step back"
-                        className="p-1.5 rounded border border-hairline bg-card text-ink hover:bg-paper transition-colors"
-                      >
+                      </span>
+                      <span className="p-1.5 rounded border border-hairline bg-card text-ink">
                         <ChevronDown size={13} strokeWidth={1.5} className="rotate-90" />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Pause"
-                        className="p-1.5 rounded border border-hairline bg-card text-ink hover:bg-paper transition-colors"
-                      >
+                      </span>
+                      <span className="p-1.5 rounded border border-hairline bg-card text-ink">
                         <Pause size={13} strokeWidth={1.5} />
-                      </button>
-                      <button
-                        type="button"
-                        aria-label="Step forward"
-                        className="p-1.5 rounded border border-hairline bg-card text-ink hover:bg-paper transition-colors"
-                      >
+                      </span>
+                      <span className="p-1.5 rounded border border-hairline bg-card text-ink">
                         <SkipForward size={13} strokeWidth={1.5} />
-                      </button>
+                      </span>
                     </div>
 
                     {/* Timeline Nodes */}
@@ -498,18 +484,18 @@ export default function VisualizerMarketingPage() {
             <div className="rounded-2xl border border-hairline bg-card p-6 shadow-1">
               <div className="flex items-center justify-between gap-4">
                 <div className="flex items-center gap-1.5">
-                  <button className="p-2 rounded border border-hairline bg-paper text-ink">
+                  <span className="p-2 rounded border border-hairline bg-paper text-ink">
                     <SkipBack size={14} strokeWidth={1.5} />
-                  </button>
-                  <button className="p-2 rounded border border-hairline bg-paper text-ink">
+                  </span>
+                  <span className="p-2 rounded border border-hairline bg-paper text-ink">
                     <ChevronDown size={14} strokeWidth={1.5} className="rotate-90" />
-                  </button>
-                  <button className="p-2 rounded border border-hairline bg-paper text-ink">
+                  </span>
+                  <span className="p-2 rounded border border-hairline bg-paper text-ink">
                     <Pause size={14} strokeWidth={1.5} />
-                  </button>
-                  <button className="p-2 rounded border border-hairline bg-paper text-ink">
+                  </span>
+                  <span className="p-2 rounded border border-hairline bg-paper text-ink">
                     <SkipForward size={14} strokeWidth={1.5} />
-                  </button>
+                  </span>
                 </div>
 
                 <div className="flex flex-1 items-center justify-between px-4 relative max-w-[280px]">
@@ -647,10 +633,10 @@ export default function VisualizerMarketingPage() {
           </div>
         </section>
 
-        {/* -------------------- "Every algorithm, visualized" Grid -------------------- */}
+        {/* -------------------- Grid of things to watch -------------------- */}
         <section className="my-20 text-center max-w-[1240px] mx-auto">
           <h2 className="font-display text-[28px] sm:text-[34px] font-semibold text-ink">
-            Every algorithm, visualized
+            Algorithms and questions you can watch
           </h2>
 
           <div className="mt-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4 sm:gap-5">
@@ -661,8 +647,8 @@ export default function VisualizerMarketingPage() {
               { label: "Quicksort", icon: BarChart3, featured: true },
               { label: "Merge Sort", icon: GitMerge, featured: true },
               { label: "Binary Search", icon: Search },
-              { label: "DP Table", icon: Grid, pro: true },
-              { label: "Union-Find", icon: Layers, pro: true },
+              { label: "DP Table", icon: Grid },
+              { label: "Union-Find", icon: Layers },
               { label: "Heap", icon: Tv },
               { label: "And more", icon: MoreHorizontal },
             ].map((algo, idx) => (
@@ -680,11 +666,6 @@ export default function VisualizerMarketingPage() {
                     Featured
                   </span>
                 )}
-                {algo.pro && (
-                  <span className="absolute top-2.5 right-2.5 flex items-center gap-0.5 text-accent-strong font-mono text-[9px] font-semibold bg-tint px-1.5 py-0.5 rounded">
-                    <Lock size={9} strokeWidth={1.5} /> Pro
-                  </span>
-                )}
                 <algo.icon size={26} strokeWidth={1.5} className="text-accent-strong mb-3" />
                 <span className="font-sans text-sm font-semibold text-ink">{algo.label}</span>
               </Link>
@@ -700,7 +681,7 @@ export default function VisualizerMarketingPage() {
                 <Code2 size={20} strokeWidth={1.5} />
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-ink">60+</div>
+                <div className="font-display text-2xl font-bold text-ink">{algorithms.length}</div>
                 <div className="font-sans text-xs text-slate">algorithms</div>
               </div>
             </div>
@@ -710,18 +691,18 @@ export default function VisualizerMarketingPage() {
                 <BookOpen size={20} strokeWidth={1.5} />
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-ink">480</div>
+                <div className="font-display text-2xl font-bold text-ink">{lessons.length}</div>
                 <div className="font-sans text-xs text-slate">lessons</div>
               </div>
             </div>
 
             <div className="flex items-center justify-center gap-3.5 py-3 md:py-0">
               <div className="h-10 w-10 rounded-xl bg-tint border border-accent-strong/20 flex items-center justify-center text-accent-strong">
-                <Star size={20} strokeWidth={1.5} />
+                <ListChecks size={20} strokeWidth={1.5} />
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-ink">4.9★</div>
-                <div className="font-sans text-xs text-slate">average rating</div>
+                <div className="font-display text-2xl font-bold text-ink">{problems.length}</div>
+                <div className="font-sans text-xs text-slate">practice questions</div>
               </div>
             </div>
           </div>
@@ -745,11 +726,11 @@ export default function VisualizerMarketingPage() {
                   to="/auth"
                   className="rounded-lg bg-accent-strong hover:bg-accent-strong/90 text-white font-sans text-sm font-medium px-6 py-3 transition-colors shadow-sm"
                 >
-                  Create free account
+                  Start free
                 </Link>
               </div>
               <p className="font-mono text-xs text-slate-soft mt-3">
-                No credit card. Reduced-motion friendly.
+                No account needed. Reduced-motion friendly.
               </p>
             </div>
 

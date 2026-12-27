@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { UNBUILT_PAGES } from "@/lib/unbuilt";
 import { useEffect, useRef, useState } from "react";
 import { Mail, Check } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
@@ -6,6 +7,10 @@ import useHydrated from "@/hooks/useHydrated";
 import { usePrefsStore } from "@/stores/prefsStore";
 
 export const Route = createFileRoute("/verify-email")({
+  // Designed but not built yet: see UNBUILT_PAGES.
+  beforeLoad: () => {
+    throw redirect({ to: UNBUILT_PAGES["/verify-email"] });
+  },
   component: VerifyEmailPage,
   head: () => ({
     meta: [

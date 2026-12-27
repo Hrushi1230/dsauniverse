@@ -134,10 +134,11 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
         onPointerLeave={() => setHoverIndex(null)}
         onKeyDown={onKeyDown}
         className={cn(
-          "relative h-6 w-full cursor-pointer touch-none select-none rounded-lg",
+          "relative h-6 w-full cursor-pointer touch-none select-none rounded-lg max-md:h-11 pointer-coarse:h-11",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 focus-visible:ring-offset-2",
         )}
       >
@@ -178,7 +179,7 @@ export function StepScrubber({ className }: StepScrubberProps): React.ReactEleme
         {/* thumb */}
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-sm ring-2 ring-card"
+          className="pointer-events-none absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary shadow-sm ring-2 ring-card max-md:size-4 pointer-coarse:size-4"
           style={{ left: `${pct(index)}%` }}
         />
 

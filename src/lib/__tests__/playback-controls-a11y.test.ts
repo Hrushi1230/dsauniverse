@@ -66,12 +66,9 @@ describe("Playback Controls Accessible Names Audit (WCAG 2.1 SC 4.1.2 & SC 1.1.1
     expect(content).toContain("value={language}");
   });
 
-  it("ensures landing page interactive player preview buttons have accessible names and shortcut hints", () => {
+  it("draws the landing page player as a picture, with no buttons that do nothing", () => {
     const indexPath = path.join(srcDir, "routes", "index.tsx");
     const content = fs.readFileSync(indexPath, "utf-8");
-
-    expect(content).toContain('aria-label="Pause (Space)"');
-    expect(content).toContain('aria-label="Play (Space)"');
-    expect(content).toContain('aria-label="Next step (→)"');
+    expect(content).not.toContain("<button");
   });
 });

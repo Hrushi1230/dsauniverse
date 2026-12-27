@@ -24,11 +24,9 @@ function lastArray(run: AlgorithmRun): (number | string)[] {
 }
 
 describe("registry", () => {
-  it("registers thirteen modules whose slugs all exist in the content layer", () => {
+  it("gives every algorithm in the content layer a module of its own", () => {
     const slugs = listModules().map((m) => m.slug);
-    expect(slugs).toHaveLength(13);
-    const known = new Set(algorithms.map((a) => a.slug));
-    for (const slug of slugs) expect(known.has(slug), `${slug} exists in data`).toBe(true);
+    expect([...slugs].sort()).toEqual(algorithms.map((a) => a.slug).sort());
   });
 
   it("keeps every step within pseudocode range with non-empty narration", () => {

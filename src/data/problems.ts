@@ -1,6 +1,7 @@
+import { hiddenTests } from "./hiddenTests";
 import type { Problem } from "./types";
 
-export const problems: Problem[] = [
+const catalog: Problem[] = [
   {
     slug: "two-sum",
     algorithmSlug: "two-pointers",
@@ -111,6 +112,7 @@ export const problems: Problem[] = [
       { id: "t2", input: [1, 1], expected: 1, hidden: false },
       { id: "t3", input: [2126753390, 1702766719], expected: 1702766719, hidden: true },
     ],
+    judge: { call: "first-bad-version" },
     hints: [
       "Notice that the versions form a monotonic predicate: false, false, ..., true, true.",
       "Use binary search: if mid is bad, the first bad version is at mid or to the left.",
@@ -155,6 +157,7 @@ export const problems: Problem[] = [
       { id: "t2", input: [[1], 1, [], 0], expected: [1], hidden: false },
       { id: "t3", input: [[0], 0, [1], 1], expected: [1], hidden: false },
     ],
+    judge: { answer: "in-place" },
     hints: [
       "Since nums1 has empty space at the end, fill it starting from the back (largest elements first).",
       "Maintain three pointers: p1 at m-1, p2 at n-1, and p at m+n-1.",
@@ -539,7 +542,7 @@ export const problems: Problem[] = [
       {
         input: "nums = [4, 3, 2, 1]",
         output: "6",
-        explanation: "4 swaps pass 1, 2 swaps pass 2, total 6.",
+        explanation: "3 swaps in pass 1, 2 in pass 2 and 1 in pass 3, total 6.",
       },
       { input: "nums = [1, 2, 3]", output: "0", explanation: "Already sorted." },
     ],
@@ -608,6 +611,7 @@ export const problems: Problem[] = [
       { id: "t1", input: [[2, 0, 2, 1, 1, 0]], expected: [0, 0, 1, 1, 2, 2], hidden: false },
       { id: "t2", input: [[2, 0, 1]], expected: [0, 1, 2], hidden: false },
     ],
+    judge: { answer: "in-place" },
     hints: [
       "Maintain three pointers: low, mid, and high.",
       "Swap 0s with low, 2s with high, and advance mid on 1s.",
@@ -1031,6 +1035,7 @@ export const problems: Problem[] = [
         hidden: false,
       },
     ],
+    judge: { call: "class", voidMethods: ["push", "pop"] },
     hints: ["Maintain a companion min-stack that pushes min(val, currentMin) on every push."],
     xp: 80,
   },
@@ -1129,6 +1134,7 @@ export const problems: Problem[] = [
         hidden: false,
       },
     ],
+    judge: { call: "class", voidMethods: ["push"] },
     hints: [
       "Use an `inStack` for pushes and an `outStack` for pops/peeks.",
       "Transfer elements from inStack to outStack only when outStack is empty.",
@@ -1161,6 +1167,7 @@ export const problems: Problem[] = [
       { id: "t1", input: [[2, 7, 11, 15], 9], expected: [0, 1], hidden: false },
       { id: "t2", input: [[3, 2, 4], 6], expected: [1, 2], hidden: false },
     ],
+    judge: { order: "any" },
     hints: [
       "Store seen values mapped to their indices in a hash map.",
       "For each element x, check if (target - x) is already in the map.",
@@ -1201,6 +1208,7 @@ export const problems: Problem[] = [
       },
       { id: "t2", input: [[""]], expected: [[""]], hidden: false },
     ],
+    judge: { order: "any-groups" },
     hints: [
       "Sort each string alphabetically to generate a canonical hash key.",
       "Group strings with identical sorted keys into a list in your hash table.",
@@ -1373,6 +1381,7 @@ export const problems: Problem[] = [
       { id: "t1", input: [[1, 1, 1, 2, 2, 3], 2], expected: [1, 2], hidden: false },
       { id: "t2", input: [[1], 1], expected: [1], hidden: false },
     ],
+    judge: { order: "any" },
     hints: [
       "Count element frequencies with a hash table.",
       "Use a min-heap of size k or bucket sort by frequency.",
@@ -1386,7 +1395,7 @@ export const problems: Problem[] = [
     title: "Clone Graph",
     difficulty: "medium",
     statementMarkdown:
-      "Given a reference of a node in a connected undirected graph, return a deep copy (clone) of the graph.",
+      "Given a reference of a node in a connected undirected graph, return a deep copy (clone) of the graph.\n\nEach node has a number `val` and a list `neighbors`. Make a new one with `new Node(val)`.",
     constraints: [
       "The number of nodes in the graph is in range [0, 100].",
       "1 <= Node.val <= 100",
@@ -1420,6 +1429,7 @@ export const problems: Problem[] = [
         hidden: false,
       },
     ],
+    io: { args: ["graph"], returns: "graph" },
     hints: [
       "Use a map from original node to cloned node to prevent duplicate creations and infinite cycles during DFS.",
     ],
@@ -1753,6 +1763,7 @@ export const problems: Problem[] = [
       { id: "t5", input: [[2, 2, 2, 2]], expected: 1, hidden: true },
       { id: "t6", input: [[-3, -1, -1, 0, 0, 0, 5]], expected: 4, hidden: true },
     ],
+    judge: { answer: "kept-unique" },
     hints: [
       "Sorted input is the whole trick: equal values are always adjacent, so you never need a set.",
       "Keep a write index k starting at 1, since the first element is always unique.",
@@ -2243,7 +2254,186 @@ export const problems: Problem[] = [
     ],
     xp: 140,
   },
+
+  {
+    slug: "selection-sort-k-passes",
+    algorithmSlug: "selection-sort",
+    title: "Selection Sort After K Passes",
+    difficulty: "easy",
+    statementMarkdown:
+      "Selection sort works in passes. Pass `i` (counting from 0) finds the smallest number from index `i` to the end and swaps it with the number at index `i`. If the smallest number appears more than once, it takes the leftmost one.\n\nGiven an array of integers `nums` and an integer `k`, run only the first `k` passes and return the array as it looks then.",
+    constraints: ["1 <= nums.length <= 500", "-1000 <= nums[i] <= 1000", "0 <= k <= nums.length"],
+    examples: [
+      {
+        input: "nums = [5, 2, 4, 1, 3], k = 2",
+        output: "[1, 2, 4, 5, 3]",
+        explanation: "Pass 0 swaps 1 with 5. Pass 1 finds 2 already in its place.",
+      },
+      {
+        input: "nums = [3, 1, 2], k = 0",
+        output: "[3, 1, 2]",
+        explanation: "No pass has run yet.",
+      },
+    ],
+    starterCode: {
+      js: "function afterPasses(nums, k) {\n  // your code here\n}",
+      ts: "function afterPasses(nums: number[], k: number): number[] {\n  // your code here\n  return nums;\n}",
+      py: "from typing import List\n\nclass Solution:\n    def afterPasses(self, nums: List[int], k: int) -> List[int]:\n        # your code here\n        pass",
+    },
+    tests: [
+      {
+        id: "t1",
+        input: [[5, 2, 4, 1, 3], 2],
+        expected: [1, 2, 4, 5, 3],
+        hidden: false,
+      },
+      {
+        id: "t2",
+        input: [[3, 1, 2], 0],
+        expected: [3, 1, 2],
+        hidden: false,
+      },
+      {
+        id: "t3",
+        input: [[2, 3, 1], 3],
+        expected: [1, 2, 3],
+        hidden: false,
+      },
+    ],
+    hints: [
+      "Use two loops: the outer one runs k times, the inner one looks for the smallest number that is left.",
+      "Remember the index of the smallest number, not only its value. You need the index to swap.",
+      "Compare with < and not <=, so that the leftmost of equal numbers wins.",
+    ],
+    oneLiner: "Run selection sort for k passes and stop.",
+    estMinutes: 12,
+    xp: 50,
+  },
+
+  {
+    slug: "count-smaller-numbers",
+    algorithmSlug: "counting-sort",
+    title: "How Many Numbers Are Smaller?",
+    difficulty: "easy",
+    statementMarkdown:
+      "Given an array of integers `nums`, return an array `answer` where `answer[i]` is how many numbers in `nums` are smaller than `nums[i]`.\n\nComparing every pair works, but it is slow. The values are never above 100, so you can count each value first, as counting sort does.",
+    constraints: ["1 <= nums.length <= 500", "0 <= nums[i] <= 100"],
+    examples: [
+      {
+        input: "nums = [6, 2, 4, 2, 3]",
+        output: "[4, 0, 3, 0, 2]",
+        explanation:
+          "Four numbers are smaller than 6, none is smaller than 2, three are smaller than 4 and two are smaller than 3.",
+      },
+      {
+        input: "nums = [7, 7, 7]",
+        output: "[0, 0, 0]",
+        explanation: "Equal numbers are not smaller.",
+      },
+    ],
+    starterCode: {
+      js: "function smallerNumbers(nums) {\n  // your code here\n}",
+      ts: "function smallerNumbers(nums: number[]): number[] {\n  // your code here\n  return [];\n}",
+      py: "from typing import List\n\nclass Solution:\n    def smallerNumbers(self, nums: List[int]) -> List[int]:\n        # your code here\n        pass",
+    },
+    tests: [
+      {
+        id: "t1",
+        input: [[6, 2, 4, 2, 3]],
+        expected: [4, 0, 3, 0, 2],
+        hidden: false,
+      },
+      {
+        id: "t2",
+        input: [[7, 7, 7]],
+        expected: [0, 0, 0],
+        hidden: false,
+      },
+      {
+        id: "t3",
+        input: [[3, 0, 1]],
+        expected: [2, 0, 1],
+        hidden: false,
+      },
+    ],
+    hints: [
+      "Count how often each value from 0 to 100 appears.",
+      "The numbers smaller than v are the numbers smaller than v - 1 plus those equal to v - 1.",
+      "Fill one running total from left to right, then look up each number of nums in it.",
+    ],
+    oneLiner: "Count values once, then read every answer from a running total.",
+    estMinutes: 15,
+    xp: 60,
+  },
+
+  {
+    slug: "build-min-heap",
+    algorithmSlug: "heap-insert",
+    title: "Build a Min-Heap by Inserting",
+    difficulty: "medium",
+    statementMarkdown:
+      "Start with an empty min-heap that is stored in an array. Insert the numbers of `nums` one by one, in order, and return the array at the end.\n\nTo insert a number, add it at the end of the array. While its parent is larger, swap the two. The parent of index `i` is at `(i - 1) / 2`, rounded down.",
+    constraints: ["1 <= nums.length <= 500", "-1000 <= nums[i] <= 1000"],
+    examples: [
+      {
+        input: "nums = [5, 3, 8, 1]",
+        output: "[1, 3, 8, 5]",
+        explanation: "3 rises above 5. 8 stays below 3. 1 rises above 5 and then above 3.",
+      },
+      {
+        input: "nums = [1, 2, 3]",
+        output: "[1, 2, 3]",
+        explanation: "No number is smaller than its parent.",
+      },
+    ],
+    starterCode: {
+      js: "function buildHeap(nums) {\n  // your code here\n}",
+      ts: "function buildHeap(nums: number[]): number[] {\n  // your code here\n  return [];\n}",
+      py: "from typing import List\n\nclass Solution:\n    def buildHeap(self, nums: List[int]) -> List[int]:\n        # your code here\n        pass",
+    },
+    tests: [
+      {
+        id: "t1",
+        input: [[5, 3, 8, 1]],
+        expected: [1, 3, 8, 5],
+        hidden: false,
+      },
+      {
+        id: "t2",
+        input: [[1, 2, 3]],
+        expected: [1, 2, 3],
+        hidden: false,
+      },
+      {
+        id: "t3",
+        input: [[4, 1, 3, 2]],
+        expected: [1, 2, 3, 4],
+        hidden: false,
+      },
+    ],
+    hints: [
+      "Write one insert first, then call it for every number.",
+      "Follow the new number with an index i that starts at the last place.",
+      "Stop when i is 0 or the parent is not larger. A sorted array is also a heap, but it is not always this one.",
+    ],
+    oneLiner: "Insert numbers one by one and let each rise to its place.",
+    estMinutes: 20,
+    xp: 80,
+  },
 ];
+
+export const problems: Problem[] = catalog.map((problem) => ({
+  ...problem,
+  tests: [
+    ...problem.tests,
+    ...(hiddenTests[problem.slug] ?? []).map(([input, expected], i) => ({
+      id: `h${i + 1}`,
+      input,
+      expected,
+      hidden: true,
+    })),
+  ],
+}));
 
 export function getProblem(slug: string): Problem | undefined {
   return problems.find((p) => p.slug === slug);

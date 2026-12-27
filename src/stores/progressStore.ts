@@ -1,9 +1,8 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import { algorithms, getAlgorithm } from "@/content/algorithms";
+import { getAlgorithm } from "@/content/algorithms";
 import { getLesson } from "@/content/lessons";
 import { getProblem } from "@/content/problems";
-import { demoLearner as mockUser } from "@/content/demo-learner";
 import { levelFromXp } from "@/lib/xp";
 
 export type AlgorithmStatus = "locked" | "new" | "watched" | "learning" | "practiced" | "mastered";
@@ -188,7 +187,7 @@ const knownAlgorithm = (slug: string): boolean => Boolean(getAlgorithm(slug));
 const knownLesson = (slug: string): boolean => Boolean(getLesson(slug));
 const knownProblem = (slug: string): boolean => Boolean(getProblem(slug));
 
-/* ---------------- default + seed ---------------- */
+/* ---------------- default: every new learner starts at zero ---------------- */
 
 function emptyState(): ProgressData {
   return {
@@ -207,48 +206,11 @@ function emptyState(): ProgressData {
   };
 }
 
-/** Demo seed, applied to the initial state only. Rehydration overwrites it. */
-function seededState(): ProgressData {
-  const base = emptyState();
-  base.xp = mockUser.xp;
-  base.level = levelFromXp(mockUser.xp);
-  base.streak = {
-    current: mockUser.streak,
-    longest: Math.max(mockUser.longestStreak, mockUser.streak),
-    lastActiveISO: null,
-    freezesLeft: 2,
-  };
-  for (const a of mockUser.achievementIds) {
-    base.achievements[a] = { unlockedAt: mockUser.joinedAt, progress: 100 };
-  }
-  for (const row of mockUser.activity) {
-    base.activity[row.date] = {
-      xp: row.xpEarned,
-      minutes: row.minutesActive,
-      steps: 0,
-      solved: row.problemsSolved,
-    };
-  }
-  // Seed per-algorithm rows from the mock category mastery, skipping unknown slugs.
-  for (const algo of algorithms) {
-    const pct = mockUser.mastery[algo.category] ?? 0;
-    if (pct < 50) continue;
-    const entry = blankAlgorithm(mockUser.joinedAt);
-    entry.stepsWatched = 24;
-    entry.lessonDone = pct >= 70;
-    entry.quizScore = pct >= 80 ? 100 : null;
-    entry.masteryPct = computeMasteryPct(entry);
-    entry.status = statusFor(entry);
-    base.algorithms[algo.slug] = entry;
-  }
-  return base;
-}
-
 /**
  * Deterministic pre-hydration snapshot. Identical on server and client, so UI that
  * reads persisted progress can render this until `useHydrated()` flips to true.
  */
-export const baselineProgress: ProgressData = seededState();
+export const baselineProgress: ProgressData = emptyState();
 
 /* ---------------- store migration (v1 -> v2) ---------------- */
 
@@ -325,7 +287,7 @@ export const useProgressStore = create<ProgressState>()(
       };
 
       return {
-        ...seededState(),
+        ...emptyState(),
 
         awardXp: (amount, _reason) => {
           const delta = Number.isFinite(amount) ? Math.round(amount) : 0;

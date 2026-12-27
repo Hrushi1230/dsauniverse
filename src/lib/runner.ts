@@ -6,7 +6,7 @@
  * `src/hooks/useTestRunner.ts`.
  */
 
-import type { ProblemTest } from "@/content/types";
+import type { ProblemJudge, ProblemTest } from "@/content/types";
 import { IO_PREAMBLE_SOURCE, type ProblemIo } from "@/lib/problem-io";
 
 export type RunnerLang = "js" | "ts" | "py";
@@ -55,7 +55,9 @@ export function deepEqual(a: unknown, b: unknown): boolean {
   }
   if (Array.isArray(a) || Array.isArray(b)) {
     if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
-    return a.every((v, i) => deepEqual(v, b[i]));
+    // By index, not `every`: that skips holes, so `new Array(3)` would equal anything.
+    for (let i = 0; i < a.length; i += 1) if (!deepEqual(a[i], b[i])) return false;
+    return true;
   }
   if (a && b && typeof a === "object" && typeof b === "object") {
     const ka = Object.keys(a as Record<string, unknown>);
@@ -70,17 +72,47 @@ export function deepEqual(a: unknown, b: unknown): boolean {
   return false;
 }
 
+/** The value with every order the problem leaves open put into one fixed order. */
+function canonical(value: unknown, order: ProblemJudge["order"]): unknown {
+  if (!order || !Array.isArray(value)) return value;
+  const byText = (list: unknown[]): unknown[] =>
+    [...list].sort((a, b) => {
+      const [x, y] = [formatValue(a), formatValue(b)];
+      return x < y ? -1 : x > y ? 1 : 0;
+    });
+  return byText(
+    order === "any-groups" ? value.map((g) => (Array.isArray(g) ? byText(g) : g)) : value,
+  );
+}
+
 /* ------------------------------ entry point ------------------------------ */
 
-/** First top-level function name declared in the source, or null. */
-export function entryName(code: string): string | null {
-  const fn = /(?:^|\n)\s*(?:export\s+)?(?:async\s+)?function\s+([A-Za-z_$][\w$]*)/.exec(code);
-  if (fn?.[1]) return fn[1];
-  const arrow =
-    /(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(/.exec(
-      code,
+const DECLARED = [
+  /(?:^|\n)\s*(?:export\s+)?(?:default\s+)?(?:async\s+)?function\s*\*?\s*([A-Za-z_$][\w$]*)/,
+  /(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s+)?function\b/,
+  /(?:^|\n)\s*(?:export\s+)?(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?(?:\(|[A-Za-z_$][\w$]*\s*=>)/,
+  /(?:^|\n)\s*(?:export\s+)?class\s+([A-Za-z_$][\w$]*)/,
+];
+
+/**
+ * Name of the function or class to grade, or null when nothing is declared.
+ *
+ * `wanted` is the name in the problem's starter code. When the user still declares
+ * it, that is the one graded wherever it stands, so helpers may come first.
+ */
+export function entryName(code: string, wanted?: string | null): string | null {
+  if (wanted) {
+    const name = wanted.replace(/\$/g, "\\$");
+    const declared = new RegExp(
+      `(?:^|[\\s;}])(?:function\\s*\\*?|class|const|let|var)\\s+${name}(?![\\w$])`,
     );
-  return arrow?.[1] ?? null;
+    if (declared.test(code)) return wanted;
+  }
+  for (const pattern of DECLARED) {
+    const match = pattern.exec(code);
+    if (match?.[1]) return match[1];
+  }
+  return null;
 }
 
 /* ------------------------------ TS stripping ------------------------------ */
@@ -114,9 +146,16 @@ export interface RunRequest {
  * `io` describes how to turn a test's flat JSON into the `TreeNode`/`ListNode`
  * arguments the starter code declares, and how to turn the return value back
  * into something comparable with `expected`. Omit it and inputs are applied raw,
- * which is what all but ten catalog problems want.
+ * which is what most catalog problems want.
+ *
+ * `judge` covers problems that are not a plain function call; see `ProblemJudge`.
  */
-export function workerSource(code: string, entry: string, io?: ProblemIo): string {
+export function workerSource(
+  code: string,
+  entry: string,
+  io?: ProblemIo,
+  judge?: ProblemJudge,
+): string {
   const argCodecs = io ? JSON.stringify(io.args) : "null";
   const returnCodec = io ? JSON.stringify(io.returns) : '"raw"';
   return `
@@ -146,6 +185,28 @@ console.log = function() {
 
 ${IO_PREAMBLE_SOURCE}
 
+/* A plain copy that can be compared and posted: typed arrays and sets become arrays. */
+function __plain(value) {
+  if (typeof value === 'function') throw new Error('Your code returned a function, not a value');
+  if (typeof value === 'symbol') throw new Error('Your code returned a symbol, not a value');
+  if (value instanceof Promise) throw new Error('Your code returned a promise. Return the value itself');
+  if ((ArrayBuffer.isView(value) && !(value instanceof DataView)) || value instanceof Set || Array.isArray(value)) {
+    return Array.from(value, __plain);
+  }
+  return value;
+}
+
+/* One instance, one result per call. A method that returns nothing gives null. */
+function __runCalls(Type, calls, voids) {
+  var target = new Type();
+  return calls.map(function (call) {
+    var name = call[0];
+    if (typeof target[name] !== 'function') throw new Error('No method named ' + name + ' was found');
+    var out = target[name].apply(target, call.slice(1));
+    return out === undefined || voids.indexOf(name) >= 0 ? null : out;
+  });
+}
+
 ${code}
 
 self.onmessage = function (event) {
@@ -154,6 +215,7 @@ self.onmessage = function (event) {
   var fn = typeof ${entry} === 'function' ? ${entry} : null;
   var __argCodecs = ${argCodecs};
   var __returnCodec = ${returnCodec};
+  var __judge = ${JSON.stringify(judge ?? {})};
 
   if (!fn) {
     self.postMessage({ kind: 'compile-error', message: 'No function named ' + "${entry}" + ' was found.' });
@@ -166,16 +228,34 @@ self.onmessage = function (event) {
     __logs = [];
     try {
       var __inputs = __marshalArgs(JSON.parse(JSON.stringify(test.input)), __argCodecs);
-      var __raw = fn.apply(null, __inputs);
-      var actual = __raw === undefined ? null : __marshalReturn(__raw, __returnCodec);
-      results.push({
+      var __raw;
+      if (__judge.call === 'class') {
+        __raw = __runCalls(fn, __inputs, __judge.voidMethods || []);
+      } else if (__judge.call === 'first-bad-version') {
+        var __bad = __inputs[1];
+        var __solve = fn(function (version) { return version >= __bad; });
+        if (typeof __solve !== 'function') throw new Error('Return the inner function(n), as in the starter code');
+        __raw = __solve(__inputs[0]);
+      } else {
+        __raw = fn.apply(null, __inputs);
+      }
+      if (__judge.answer === 'in-place') __raw = __inputs[0];
+      var __took = __now() - started;
+      var actual = __raw === undefined ? null : __plain(__marshalReturn(__raw, __returnCodec));
+      var __row = {
         id: test.id,
         ok: true,
         actual: actual,
         undef: __raw === undefined,
-        ms: __now() - started,
+        ms: __took,
         logs: __logs.slice()
-      });
+      };
+      if (__judge.answer === 'kept-unique' && typeof __raw === 'number') {
+        __row.kept = __plain(__inputs[0].slice(0, Math.max(0, __raw)));
+      }
+      /* A value that cannot be posted must fail its own test, not the whole run. */
+      if (typeof structuredClone === 'function') structuredClone(__row);
+      results.push(__row);
     } catch (err) {
       results.push({ 
         id: test.id, 
@@ -202,7 +282,10 @@ export function toResults(
     message?: string;
     ms: number;
     logs?: string[];
+    /** `kept-unique` only: the first `k` slots of the first argument after the call */
+    kept?: unknown[];
   }>,
+  judge?: ProblemJudge,
 ): TestResult[] {
   return tests.map((test) => {
     const row = raw.find((r) => r.id === test.id);
@@ -219,10 +302,18 @@ export function toResults(
       };
     }
     const actual = row.undef ? undefined : row.actual;
+    const right = deepEqual(
+      canonical(actual, judge?.order),
+      canonical(test.expected, judge?.order),
+    );
+    const unique = judge?.answer === "kept-unique" ? [...new Set(test.input[0] as unknown[])] : [];
+    const keptWrong = judge?.answer === "kept-unique" && right && !deepEqual(row.kept, unique);
     return {
       id: test.id,
-      outcome: deepEqual(actual, test.expected) ? "pass" : "fail",
-      actual: formatValue(actual),
+      outcome: right && !keptWrong ? "pass" : "fail",
+      actual: keptWrong
+        ? `${formatValue(actual)}, but nums starts ${formatValue(row.kept)} instead of ${formatValue(unique)}`
+        : formatValue(actual),
       expected,
       ms: Math.round(row.ms),
       logs: row.logs,

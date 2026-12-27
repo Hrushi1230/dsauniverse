@@ -1,9 +1,8 @@
 import * as React from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { cn } from "@/lib/utils";
+import { useVizMotion } from "@/components/viz/vizTiming";
 import type { AuxPanel, CellState } from "@/engine/types";
-
-const EASE: [number, number, number, number] = [0.22, 1, 0.36, 1];
 
 export interface AuxPanelsProps {
   aux: AuxPanel[] | undefined;
@@ -11,8 +10,8 @@ export interface AuxPanelsProps {
 }
 
 export function AuxPanels({ aux, className }: AuxPanelsProps): React.ReactElement | null {
-  const reduced = useReducedMotion() ?? false;
-  const transition = reduced ? { duration: 0 } : { duration: 0.35, ease: EASE };
+  // Instant under reduced motion or when the player jumps (scrub, First/Last).
+  const { transition, instant: reduced } = useVizMotion();
 
   if (!aux || aux.length === 0) return null;
 

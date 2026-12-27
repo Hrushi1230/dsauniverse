@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FILL, legendLabel, legendRows, statesInFrame } from "./tokens";
+import { FILL, legendLabel, legendRows, runLegendRows, statesInFrame } from "./tokens";
 import type { CellState, Frame } from "@/engine/types";
 
 const arrayFrame = (states: Record<number, CellState>): Frame => ({
@@ -28,6 +28,39 @@ describe("statesInFrame", () => {
   it("collects the states present in an array frame", () => {
     const states = statesInFrame(arrayFrame({ 0: "idle", 1: "compare", 2: "idle", 3: "excluded" }));
     expect(states).toEqual(new Set(["idle", "compare", "excluded"]));
+  });
+
+  it("collects the per-wall states of a scene frame, so scenes get a legend too", () => {
+    const scene: Frame = {
+      kind: "scene",
+      scene: "water-tank",
+      stage: "setup",
+      heights: [3, 1, 2],
+      pair: { left: 0, right: 2 },
+      level: null,
+      best: null,
+      verdict: null,
+      drop: null,
+      pointers: [
+        { name: "L", index: 0 },
+        { name: "R", index: 2 },
+      ],
+      states: { 0: "active", 1: "idle", 2: "active" },
+    };
+    expect(statesInFrame(scene)).toEqual(new Set(["active", "idle"]));
+    expect(legendRows(scene, "container-with-most-water").map((r) => r.state)).toEqual([
+      "active",
+      "idle",
+    ]);
+  });
+
+  it("includes the second row's states, so the legend can explain them", () => {
+    const frame: Frame = {
+      ...(arrayFrame({ 0: "idle", 1: "idle" }) as Extract<Frame, { kind: "array" }>),
+      buffer: { from: 0, slots: 2, values: [1, 2], states: { 0: "visited", 1: "compare" } },
+    };
+    expect(statesInFrame(frame)).toEqual(new Set(["idle", "visited", "compare"]));
+    expect(legendRows(frame, "merge-sorted-arrays").map((r) => r.state)).toContain("visited");
   });
 
   it("collects node states from graph and tree frames", () => {
@@ -76,5 +109,28 @@ describe("legendRows", () => {
     const rows = legendRows(arrayFrame({ 0: "compare", 1: "excluded" }), "binary-search");
     expect(rows.find((r) => r.state === "compare")?.label).toBe("Midpoint");
     expect(rows.find((r) => r.state === "excluded")?.fill).toBe(FILL.excluded);
+  });
+});
+
+describe("runLegendRows", () => {
+  const frame = (states: Record<number, CellState>): Frame => ({
+    kind: "array",
+    values: Object.keys(states).map(Number),
+    states,
+    pointers: [],
+    ranges: [],
+  });
+
+  it("lists every state the run ever shows, in the stable order, so the legend height never changes", () => {
+    const early = frame({ 0: "idle", 1: "active" });
+    const late = frame({ 0: "found", 1: "visited" });
+    const rows = runLegendRows([early, late], "bubble-sort").map((r) => r.state);
+    expect(rows).toEqual(["active", "found", "visited", "idle"]);
+    // the same list no matter which frame is on screen
+    expect(runLegendRows([late, early], "bubble-sort").map((r) => r.state)).toEqual(rows);
+  });
+
+  it("is empty when the whole run is one plain state (nothing to explain)", () => {
+    expect(runLegendRows([frame({ 0: "idle", 1: "idle" })], "bubble-sort")).toEqual([]);
   });
 });

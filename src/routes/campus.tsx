@@ -1,4 +1,5 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, redirect } from "@tanstack/react-router";
+import { UNBUILT_PAGES } from "@/lib/unbuilt";
 import { SiteFooter, SiteNav } from "@/components/site-chrome";
 import { UniversityStrip } from "@/components/university-lockups";
 import {
@@ -9,6 +10,10 @@ import {
 } from "@/content/marketing-claims";
 
 export const Route = createFileRoute("/campus")({
+  // Designed but not built yet: see UNBUILT_PAGES.
+  beforeLoad: () => {
+    throw redirect({ to: UNBUILT_PAGES["/campus"] });
+  },
   head: () => ({
     meta: [
       { title: "Algora for Campus — Visual Algorithm Learning for CS Departments" },
@@ -518,7 +523,7 @@ function CtaBand() {
 function CampusPage() {
   return (
     <div className="min-h-screen bg-paper">
-      <SiteNav active="For educators" />
+      <SiteNav />
       <main id="main-content">
         <Hero />
         <UniversityStrip label="Trusted by students and clubs at" />

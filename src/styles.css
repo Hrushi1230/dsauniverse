@@ -3,6 +3,9 @@
 @import "tw-animate-css";
 
 @custom-variant dark (&:is(.dark *));
+/* Viewport is tall enough for the fixed-height player shell. Shorter screens let
+   the page scroll instead, so the animation canvas keeps a usable minimum height. */
+@custom-variant tall (@media (min-height: 820px));
 
 @theme inline {
   --radius-xs: 4px;

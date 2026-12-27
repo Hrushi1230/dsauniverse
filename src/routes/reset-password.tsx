@@ -1,4 +1,5 @@
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate, redirect } from "@tanstack/react-router";
+import { UNBUILT_PAGES } from "@/lib/unbuilt";
 import { useState } from "react";
 import { Check, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { AlgoraGlyph } from "@/components/site-chrome";
@@ -8,6 +9,10 @@ import useHydrated from "@/hooks/useHydrated";
 import { usePrefsStore } from "@/stores/prefsStore";
 
 export const Route = createFileRoute("/reset-password")({
+  // Designed but not built yet: see UNBUILT_PAGES.
+  beforeLoad: () => {
+    throw redirect({ to: UNBUILT_PAGES["/reset-password"] });
+  },
   component: ResetPasswordPage,
   head: () => ({
     meta: [

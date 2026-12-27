@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { algorithms } from "../src/data/algorithms";
 import { problems } from "../src/data/problems";
 import { getModule, getModuleForProblem } from "../src/engine/registry";
-import type { AlgorithmModule, ArrayFrame } from "../src/engine/types";
+import type { AlgorithmModule, Frame } from "../src/engine/types";
 
 /**
  * Proves every searching card actually animates in a browser.
@@ -44,6 +44,34 @@ function firstPresetRun(mod: AlgorithmModule) {
   return mod.run(parsed.parsed);
 }
 
+/** Texts the engine's frame says must be on the canvas, and how many shapes at least. */
+function expectedOnCanvas(frame: Frame): { texts: string[]; shapes: number } {
+  if (frame.kind === "array") {
+    return {
+      texts: [...frame.values.map(String), ...frame.pointers.map((p) => p.name)],
+      shapes: frame.values.length,
+    };
+  }
+  if (frame.kind === "scene" && frame.scene === "halving") {
+    const rows = frame.rows.map((row) => frame.values.slice(row.lo, row.lo + row.cells.length));
+    return { texts: rows.flat().map(String), shapes: rows.flat().length };
+  }
+  if (frame.kind === "scene" && frame.scene === "cards") {
+    return { texts: frame.cards.map((c) => c.text), shapes: frame.cards.length };
+  }
+  throw new Error(`no expectation written for a ${frame.kind} frame`);
+}
+
+/** `texts` that are missing from `drawn`, counting repeats. */
+function missingTexts(texts: string[], drawn: string[]): string[] {
+  const left = [...drawn];
+  return texts.filter((t) => {
+    const at = left.indexOf(t);
+    if (at >= 0) left.splice(at, 1);
+    return at < 0;
+  });
+}
+
 const CANVAS = 'svg[role="img"]';
 const NEXT = 'button[aria-label="Next step (→)"]';
 
@@ -61,19 +89,6 @@ test.describe("searching visualizers animate in the browser", () => {
 
       await expect(page.getByText(`step 1 / ${total}`)).toBeVisible();
 
-      /* Every value of the first frame is drawn as text on the canvas. */
-      const frame0 = run.steps[0]!.frame as ArrayFrame;
-      const drawn = await canvas.locator("text").allTextContents();
-      for (const value of frame0.values) {
-        expect(drawn, `value ${String(value)} is not drawn`).toContain(String(value));
-      }
-      for (const pointer of frame0.pointers) {
-        expect(drawn, `pointer ${pointer.name} is not drawn`).toContain(pointer.name);
-      }
-
-      /* One drawn shape per cell, at minimum. */
-      expect(await canvas.locator("rect").count()).toBeGreaterThanOrEqual(frame0.values.length);
-
       /* Walk the whole run. The live region is the player's own statement of
          which step it is on, so this checks the browser and the engine agree at
          every single step — not just that something rendered. */
@@ -84,6 +99,12 @@ test.describe("searching visualizers animate in the browser", () => {
       for (let i = 0; i < total; i += 1) {
         const step = run.steps[i]!;
         await expect(live).toHaveText(`Step ${i + 1} of ${total}: ${step.narration}`);
+        /* Everything the frame holds is drawn, at every step. */
+        const want = expectedOnCanvas(step.frame);
+        expect(want.texts.length, `step ${i + 1} expects nothing`).toBeGreaterThan(0);
+        const drawn = await canvas.locator("text").allTextContents();
+        expect(missingTexts(want.texts, drawn), `not drawn at step ${i + 1}`).toEqual([]);
+        expect(await canvas.locator("rect").count()).toBeGreaterThanOrEqual(want.shapes);
         fillsAt.push(
           await canvas
             .locator("rect")

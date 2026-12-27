@@ -1,32 +1,11 @@
+import { randomInput } from "@/lib/random-input";
 import * as React from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X, Play, Dices } from "lucide-react";
 import { Button } from "@/components/common/Button";
-import type { AlgorithmModule, InputField } from "@/engine/types";
+import type { AlgorithmModule } from "@/engine/types";
 import { usePlayerStore } from "@/stores/playerStore";
 import { useIsReducedMotion } from "@/hooks/useReducedMotionSync";
-
-function randomValue(field: InputField): string {
-  switch (field.kind) {
-    case "numbers": {
-      const count = 8;
-      return Array.from({ length: count }, () => 1 + Math.floor(Math.random() * 98)).join(", ");
-    }
-    case "number": {
-      const span = field.max - field.min;
-      return String(field.min + Math.floor(Math.random() * (span + 1)));
-    }
-    case "select": {
-      const pick = field.options[Math.floor(Math.random() * field.options.length)];
-      return String(pick ?? field.default);
-    }
-    case "text":
-    case "graph":
-    case "grid":
-    default:
-      return String(field.default);
-  }
-}
 
 export interface CustomInputModalProps {
   isOpen: boolean;
@@ -212,8 +191,7 @@ export function CustomInputModal({
                 variant="secondary"
                 leadingIcon={Dices}
                 onClick={() => {
-                  const next: Record<string, string> = {};
-                  for (const field of mod.inputs) next[field.name] = randomValue(field);
+                  const next = randomInput(mod, draft, (n) => Math.floor(Math.random() * n));
                   setDraft(next);
                 }}
               >

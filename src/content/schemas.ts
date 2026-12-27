@@ -194,11 +194,26 @@ export const StarterCodeSchema = z.object({
   py: z.string().min(1, "Python starter code is required"),
 });
 
-export const IoCodecSchema = z.enum(["raw", "list", "list-cycle", "tree", "tree-node", "tree-val"]);
+export const IoCodecSchema = z.enum([
+  "raw",
+  "list",
+  "list-cycle",
+  "tree",
+  "tree-node",
+  "tree-val",
+  "graph",
+]);
 
 export const ProblemIoSchema = z.object({
   args: z.array(IoCodecSchema),
   returns: IoCodecSchema,
+});
+
+export const ProblemJudgeSchema = z.object({
+  call: z.enum(["class", "first-bad-version"]).optional(),
+  voidMethods: z.array(z.string().min(1)).optional(),
+  answer: z.enum(["in-place", "kept-unique"]).optional(),
+  order: z.enum(["any", "any-groups"]).optional(),
 });
 
 export const ProblemSchema = z.object({
@@ -214,6 +229,7 @@ export const ProblemSchema = z.object({
   hints: z.array(z.string().min(1, "Hint cannot be empty")),
   xp: z.number().int().positive("xp must be a positive integer"),
   io: ProblemIoSchema.optional(),
+  judge: ProblemJudgeSchema.optional(),
   oneLiner: z.string().min(1, "oneLiner cannot be empty when present").optional(),
   estMinutes: z
     .number()

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { handlePlayerKeyDown, PLAYER_SPEEDS } from "../usePlayerKeys";
+import { handlePlayerKeyDown, isActivationTarget, PLAYER_SPEEDS } from "../usePlayerKeys";
 import { createPlayerStore } from "@/stores/playerStore";
 
 describe("Criterion S7.3 — Full keyboard playback control", () => {
@@ -92,5 +92,11 @@ describe("Criterion S7.3 — Full keyboard playback control", () => {
     // Unmapped key returns false
     const unhandled = handlePlayerKeyDown("z", false, getPlayer(), setSpeed);
     expect(unhandled).toBe(false);
+  });
+});
+
+describe("isActivationTarget", () => {
+  it("is false for non-elements, so a bare window event still reaches the player", () => {
+    expect(isActivationTarget(null)).toBe(false);
   });
 });

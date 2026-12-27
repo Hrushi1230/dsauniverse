@@ -56,9 +56,15 @@ var __TN = function (val, left, right) {
   this.left = left === undefined ? null : left;
   this.right = right === undefined ? null : right;
 };
+var __GN = function (val, neighbors) {
+  this.val = val === undefined ? 0 : val;
+  this.neighbors = neighbors === undefined ? [] : neighbors;
+};
 var __global = typeof globalThis !== 'undefined' ? globalThis : self;
 __global.ListNode = __LN;
 __global.TreeNode = __TN;
+__global.Node = __GN;
+__global._Node = __GN;
 
 function __listFrom(values) {
   var head = null;
@@ -157,6 +163,46 @@ function __treeFind(root, value) {
   return null;
 }
 
+/* The nodes handed to the user, so a returned "copy" can be checked for sharing. */
+var __graphOriginals = [];
+
+function __graphFrom(adj) {
+  var list = adj || [];
+  var nodes = [];
+  for (var i = 0; i < list.length; i += 1) nodes.push(new __GN(i + 1));
+  for (var j = 0; j < list.length; j += 1) {
+    for (var k = 0; k < list[j].length; k += 1) nodes[j].neighbors.push(nodes[list[j][k] - 1]);
+  }
+  __graphOriginals = nodes;
+  return nodes.length > 0 ? nodes[0] : null;
+}
+
+/* Back to an adjacency list. Neighbour order is not part of the answer, so it is sorted. */
+function __graphTo(start) {
+  if (start === null || start === undefined) return [];
+  var seen = [start];
+  var out = [];
+  for (var i = 0; i < seen.length && i < 10000; i += 1) {
+    var node = seen[i];
+    if (__graphOriginals.indexOf(node) >= 0) {
+      throw new Error('Not a deep copy: node ' + node.val + ' is from the original graph');
+    }
+    if (!node || typeof node.val !== 'number' || !Array.isArray(node.neighbors)) {
+      throw new Error('Expected a graph node with val and neighbors');
+    }
+    if (out[node.val - 1]) throw new Error('Node ' + node.val + ' was copied more than once');
+    var vals = [];
+    for (var j = 0; j < node.neighbors.length; j += 1) {
+      var next = node.neighbors[j];
+      vals.push(next ? next.val : null);
+      if (seen.indexOf(next) < 0) seen.push(next);
+    }
+    out[node.val - 1] = vals.sort(function (a, b) { return a - b; });
+  }
+  for (var m = 0; m < out.length; m += 1) if (!out[m]) out[m] = null;
+  return out;
+}
+
 function __marshalArgs(input, codecs) {
   if (!codecs) return input;
   var args = [];
@@ -170,6 +216,9 @@ function __marshalArgs(input, codecs) {
     } else if (codec === 'list-cycle') {
       args.push(__listCycleFrom(input[slot], input[slot + 1]));
       slot += 2;
+    } else if (codec === 'graph') {
+      args.push(__graphFrom(input[slot]));
+      slot += 1;
     } else if (codec === 'tree') {
       lastTree = __treeFrom(input[slot]);
       args.push(lastTree);
@@ -188,6 +237,7 @@ function __marshalArgs(input, codecs) {
 function __marshalReturn(value, codec) {
   if (codec === 'list') return __listTo(value);
   if (codec === 'tree') return __treeTo(value);
+  if (codec === 'graph') return __graphTo(value);
   if (codec === 'tree-val') {
     return value === null || value === undefined ? null : value.val;
   }

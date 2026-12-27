@@ -8,7 +8,6 @@ import {
   BookOpen,
   Code2,
   CalendarCheck,
-  Star,
   Play,
   ArrowRight,
   Layers,
@@ -181,7 +180,7 @@ function PathTile({ card, onStart }: { card: PathCard; onStart: (card: PathCard)
     >
       {featured && (
         <span className="absolute -top-3.5 right-6 bg-accent-strong text-white font-sans text-xs font-semibold px-3 py-1 rounded-md shadow-sm">
-          Most popular
+          Start here
         </span>
       )}
 
@@ -318,7 +317,7 @@ function MasteryMapSection() {
               Unlock nodes as you master concepts.
             </h2>
             <p className="mt-1 font-sans text-sm text-slate">
-              Your map grows as you learn — no fake progress, only earned mastery.
+              An example. Your own map is under My Path and fills in as you learn.
             </p>
           </div>
           <div className="flex items-center gap-5 font-sans text-xs text-slate">
@@ -479,43 +478,6 @@ function HowItWorks() {
   );
 }
 
-function Testimonials() {
-  const items = [
-    {
-      quote:
-        "\u201CAlgora's visualizer changed the way I understand algorithms. I finally see what's happening step by step.\u201D",
-      author: "— CS student, Georgia Tech",
-    },
-    {
-      quote:
-        "\u201CThe paths are perfectly structured. I went from arrays to graphs without feeling lost.\u201D",
-      author: "— Bootcamp grad",
-    },
-    {
-      quote:
-        "\u201CSpaced repetition actually works. I retain more and stress less before contests.\u201D",
-      author: "— Sophomore, UT Austin",
-    },
-  ];
-  return (
-    <section className="mx-auto my-16 max-w-[1240px] px-6">
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {items.map((t) => (
-          <div key={t.author} className="rounded-2xl border border-hairline bg-card p-6 shadow-1">
-            <div className="flex items-center gap-1 text-highlight">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} size={15} fill="currentColor" strokeWidth={0} />
-              ))}
-            </div>
-            <p className="mt-3 font-sans text-[14px] leading-relaxed text-ink">{t.quote}</p>
-            <p className="mt-4 font-mono text-xs text-slate-soft">{t.author}</p>
-          </div>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 /* -------------------------------------------------------------------------- */
 /* Bottom CTA Banner                                                          */
 /* -------------------------------------------------------------------------- */
@@ -543,7 +505,7 @@ function CtaBand({ onChoose }: { onChoose: () => void }) {
             </button>
           </div>
           <p className="font-mono text-xs text-slate-soft mt-3">
-            No credit card. Reduced-motion friendly.
+            No account needed. Reduced-motion friendly.
           </p>
         </div>
 
@@ -592,7 +554,6 @@ export default function PathsPage() {
         <PathsGrid cards={cards} onStart={onStart} />
         <MasteryMapSection />
         <HowItWorks />
-        <Testimonials />
         <CtaBand onChoose={scrollToGrid} />
       </main>
       <SiteFooter />
