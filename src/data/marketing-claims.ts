@@ -142,17 +142,19 @@ export const MARKETING_CLAIMS: Record<string, MarketingClaim> = {
     id: "hero-lessons",
     type: "catalog_size",
     status: "SUBSTANTIATED",
-    value: "30",
+    value: "26",
     label: "lessons",
-    rawText: "30 lessons",
+    rawText: "26 lessons",
     surfaces: ["/", "/auth", "/login"],
-    flagReason: "Replaced prototype volume estimate with verified initial curriculum slice.",
-    targetResolution: "Substantiated based on actual lesson records in src/data/lessons.ts.",
+    flagReason:
+      "Prior copy read '30 lessons', which counted written records that have no page of their own.",
+    targetResolution: "Substantiated by counting the lesson pages a student can open.",
     evidence:
-      "Curriculum slice in src/data/lessons.ts and src/data/algorithms.ts containing 30 structured interactive lessons.",
-    substantiationMethod: "Direct count verification against curriculum registry.",
-    reviewedAt: "2026-08-03T22:25:00.000Z",
-    reviewedBy: "Algora Content Integrity & Legal Audit Team",
+      "26 records in src/data/algorithms.ts, each with a page at /algorithms/<slug> and its own animation module.",
+    substantiationMethod:
+      "Counted against the catalog and the engine registry in src/data/__tests__/marketing-claims.test.ts.",
+    reviewedAt: "2026-12-27T00:00:00.000Z",
+    reviewedBy: "Automated count in marketing-claims.test.ts",
   },
   "hero-rating": {
     id: "hero-rating",

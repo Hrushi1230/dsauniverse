@@ -1,5 +1,4 @@
 import { algorithms } from "@/content/algorithms";
-import { lessons } from "@/content/lessons";
 import { problems } from "@/content/problems";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import {
@@ -691,8 +690,10 @@ export default function VisualizerMarketingPage() {
                 <BookOpen size={20} strokeWidth={1.5} />
               </div>
               <div>
-                <div className="font-display text-2xl font-bold text-ink">{lessons.length}</div>
-                <div className="font-sans text-xs text-slate">lessons</div>
+                <div className="font-display text-2xl font-bold text-ink">
+                  {algorithms.length + problems.length}
+                </div>
+                <div className="font-sans text-xs text-slate">animations</div>
               </div>
             </div>
 

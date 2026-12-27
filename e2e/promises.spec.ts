@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { referenceSolutions } from "../src/lib/__tests__/referenceSolutions";
+import { algorithms } from "../src/data/algorithms";
 import { UNBUILT_PAGES } from "../src/lib/unbuilt";
 
 /** Everything the site offers must work, and nothing may claim what does not exist. */
@@ -50,6 +51,20 @@ test("no page claims something that does not exist", async ({ page }) => {
     );
     expect(await page.locator('input[type="password"], input[type="email"]').count(), path).toBe(0);
   }
+});
+
+test("every quoted lesson count is the number of lessons a student can open", async ({ page }) => {
+  let quoted = 0;
+  for (const path of ["/", "/auth", "/pricing", "/visualizer"]) {
+    await page.goto(path);
+    await expect(page.locator("main").first()).toBeVisible();
+    const text = await page.locator("body").innerText();
+    for (const [, count] of text.matchAll(/(\d+)\s+lessons\b/gi)) {
+      expect(Number(count), path).toBe(algorithms.length);
+      quoted++;
+    }
+  }
+  expect(quoted).toBeGreaterThanOrEqual(3);
 });
 
 test("starting needs only a name, which the app then uses", async ({ page }) => {
