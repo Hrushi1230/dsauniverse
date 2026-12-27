@@ -71,6 +71,9 @@ wrapper is on the request path in the built worker.
 
 ### 2.3 The visualizer engine — ✅ for what it covers
 
+**Updated 2026-12-27: all 26 algorithms and all 59 questions are now animated. The table below is the
+earlier measurement.**
+
 19 engine modules: 13 keyed by algorithm slug, 6 keyed by question slug
 ([src/engine/registry.ts](../src/engine/registry.ts)). Coverage against the catalog, measured:
 
@@ -218,8 +221,8 @@ to Phase 10 (G12).
 - Missing screens from G6: `/status`, `/help`, the 3-screen roadmap builder, 9 admin screens with
   RBAC and an audit log.
 - Product-metrics instrumentation (P1–P8) — no analytics of any kind is wired.
-- Animation for the remaining 13 algorithms and 35 questions. Largest single gap: trees (7
-  questions) and dp (7 questions), both at zero.
+- ~~Animation for the remaining 13 algorithms and 35 questions.~~ Done 2026-12-27: all 26 lessons
+  and 59 questions have one (see `docs/ui-animation-roadmap.md`).
 - Performance gates 8.1–8.7: LCP, INP, canvas repaint, frame materialisation, SVG element count.
 
 ---

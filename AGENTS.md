@@ -107,3 +107,33 @@ Before finishing any task:
 1. Ensure all Vitest unit tests pass (`bun run test`).
 2. Ensure TypeScript compilation passes with zero errors (`bun run typecheck`).
 3. Ensure ESLint passes (`bun run lint`).
+
+---
+
+## 9. Visualizer quality bar (MANDATORY for any animation, engine-module or player-layout work)
+
+Passing tests is not the same as a student learning, and neither is the same as looking good. The
+full standard, with the research behind it and the defects already shipped once, is in
+**`docs/visualizer-quality-bar.md`**. The design of every question's animation is in
+**`docs/question-animation-catalog.md`**. In short:
+
+- **One question, its own animation.** A question that only plays its parent algorithm teaches the
+  parent. Work one question per step, in the catalog's order, and stop to report.
+- **The screen must say what the sentence says.** Prove it with an independent-oracle sweep and at
+  least three deliberate-bug (mutation) checks that fail and then pass once restored.
+- **Look at it before calling it done.** Open the page at 1440x900, 1280x720 and 390x844, read the
+  screenshots, and list every defect (overlap, clipping, tiny drawing, wrong colour meaning, a legend
+  label that is false in some phase). Numbers alone missed every one of these.
+- **The drawing is the largest thing on screen**, the step sentence sits directly under it, and
+  nothing overlaps or clips at the five test viewports.
+- **Motion carries meaning**, finishes before the next step at every speed, jumps on scrub, and
+  disappears under reduced motion.
+- A report that says "done" must carry evidence for every line of the definition of done in the quality
+  bar, and say plainly what was not verified.
+
+Helpers: skills `/new-question-animation <slug>` and `/visualizer-ui-audit`, agents
+`animation-builder`, `animation-verifier` and `visualizer-ui-auditor` (in `.claude/`).
+
+Layout rule 1 (no UI drift) was relaxed by the owner for the player and practice pages in
+`docs/ui-animation-roadmap.md` (Phases 2 to 4); everywhere else it still applies.
+
